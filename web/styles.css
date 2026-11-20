@@ -122,6 +122,7 @@ body {
   padding: 9px 12px;
   border-radius: 9px;
   cursor: pointer;
+  white-space: nowrap;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
@@ -548,4 +549,11 @@ button {
   .skill-list { max-height: 40vh; }
   .brand h1 { font-size: 1.2rem; }
   .platform { display: none; }
+}
+
+@media (max-width: 400px) {
+  .tab { padding: 8px 6px; font-size: 0.88rem; }
+  .composer { flex-direction: column; }
+  .composer .primary { width: 100%; }
+  .dl-hero .primary { width: 100%; text-align: center; }
 }

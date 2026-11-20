@@ -234,6 +234,12 @@ self.addEventListener("fetch", (event) => {{
   <meta name="mobile-web-app-capable" content="yes" />
   <script>
     if ("serviceWorker" in navigator) {
+      // When a new version takes over (skipWaiting + clients.claim), reload once
+      // so the user never keeps running the previous build from the old cache.
+      var hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (hadController) location.reload();
+      });
       window.addEventListener("load", function () {
         navigator.serviceWorker.register("./sw.js").catch(function () {});
       });
