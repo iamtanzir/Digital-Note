@@ -10,7 +10,10 @@ permissions:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # Native desktop: Windows, Linux, macOS — one Rust codebase, three binaries
+  # Native desktop: Windows, Linux, macOS — one Rust codebase, three binaries.
+  # Linux is built on 22.04 so the glibc requirement stays old enough for
+  # Debian 12 / Ubuntu 22.04 users. macOS gets a universal (Intel + Apple
+  # Silicon) binary so nobody has to think about Rosetta.
   # ---------------------------------------------------------------------------
   native:
     name: Native — ${{ matrix.os }}
@@ -21,7 +24,7 @@ jobs:
         include:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
-          - os: ubuntu-latest
+          - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
           - os: macos-latest
             target: x86_64-apple-darwin
@@ -38,25 +41,41 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libxcb1-dev libxkbcommon-dev libwayland-dev \
-            libatk1.0-dev libgdk-pixbuf-2.0-dev libpango1.0-dev libglib2.0-dev
+            libatk1.0-dev libgdk-pixbuf-2.0-dev libpango1.0-dev libglib2.0-dev \
+            libgtk-3-dev pkg-config
 
       - name: Build
         run: cargo build --release --target ${{ matrix.target }}
+
+      - name: Build universal macOS binary (Intel + Apple Silicon)
+        if: runner.os == 'macOS'
+        run: |
+          rustup target add aarch64-apple-darwin
+          cargo build --release --target aarch64-apple-darwin
+          lipo -create -output digital_note \
+            target/x86_64-apple-darwin/release/digital_note \
+            target/aarch64-apple-darwin/release/digital_note
+          codesign --force --sign - digital_note || true
+          file digital_note
 
       - name: Upload binary
         uses: actions/upload-artifact@v4
         with:
           name: digital-note-${{ matrix.os }}
           path: |
+            digital_note
             target/${{ matrix.target }}/release/digital_note
             target/${{ matrix.target }}/release/digital_note.exe
           if-no-files-found: error
 
   # ---------------------------------------------------------------------------
-  # Web / WASM — runs in any browser on any OS, including iOS
+  # Web / WASM — runs in any browser on any OS, including iOS.
+  # Built with a relative public URL so the same bundle works from
+  # GitHub Pages, a sub-path, and inside the Android/iOS WebView shells.
+  # Then post-processed into an installable, fully offline PWA.
   # ---------------------------------------------------------------------------
   web:
-    name: Web (WASM)
+    name: Web (WASM + PWA)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -72,7 +91,10 @@ jobs:
           version: latest
 
       - name: Build web
-        run: trunk build --release
+        run: trunk build --release --public-url ./
+
+      - name: Make it an offline PWA
+        run: python3 tools/make_pwa.py web/dist
 
       - name: Upload web bundle
         uses: actions/upload-artifact@v4
@@ -81,7 +103,9 @@ jobs:
           path: web/dist
 
   # ---------------------------------------------------------------------------
-  # Android — native APK wrapping the same WASM UI (WebViewAssetLoader)
+  # Android — native APK wrapping the same WASM UI (WebViewAssetLoader).
+  # Signed with a throwaway CI keystore so the APK can actually be installed;
+  # an unsigned APK is rejected by Android.
   # ---------------------------------------------------------------------------
   android:
     name: Android (APK)
@@ -98,6 +122,16 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Install Android SDK packages
+        run: |
+          SDKMANAGER="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+            yes | "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+          fi
 
       - name: Download web bundle
         uses: actions/download-artifact@v4
@@ -111,25 +145,36 @@ jobs:
           cp -R ../downloaded-web/. app/src/main/assets/web/
         working-directory: android
 
-      - name: Generate Gradle wrapper
-        run: gradle wrapper --gradle-version 8.9 --no-daemon
+      - name: Create signing key
+        run: |
+          keytool -genkeypair -v \
+            -keystore app/digitalnote.keystore \
+            -alias digitalnote \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass digitalnote -keypass digitalnote \
+            -dname "CN=Digital Note, O=Digital Note, C=BD"
         working-directory: android
 
-      - name: Build APK
-        run: ./gradlew assembleRelease --no-daemon
+      - name: Build signed APK
+        run: gradle assembleRelease --no-daemon
         working-directory: android
+
+      - name: Verify APK signature
+        run: |
+          APKSIGNER="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name apksigner | sort | tail -n1)"
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: digital-note-android
-          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
   # ---------------------------------------------------------------------------
   # iOS — native app wrapping the same WASM UI (WKWebView + custom URL scheme)
   # Builds on GitHub's macOS runner, so no locally owned Mac is required.
-  # The IPA is UNSIGNED; signing needs an Apple Developer account.
+  # The IPA is UNSIGNED; installing it needs an Apple signing identity.
   # ---------------------------------------------------------------------------
   ios:
     name: iOS (unsigned IPA)
@@ -181,6 +226,46 @@ jobs:
           if-no-files-found: error
 
   # ---------------------------------------------------------------------------
+  # GitHub Pages — the "just open the link" install for phones and desktops.
+  # This is the only path that works on iPhone without an Apple developer
+  # account, and it installs as an offline app (Add to Home Screen).
+  # ---------------------------------------------------------------------------
+  pages:
+    name: Deploy PWA
+    needs: web
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download web bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: digital-note-web
+          path: site
+
+      - name: Disable Jekyll processing
+        run: touch site/.nojekyll
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  # ---------------------------------------------------------------------------
   # Release — publishes human-friendly downloads on the GitHub Releases page
   # so anyone can grab the right file for their OS without touching Actions.
   # ---------------------------------------------------------------------------
@@ -198,13 +283,16 @@ jobs:
 
       - name: Prepare release files
         run: |
+          set -e
           mkdir -p release
-          cp artifacts/digital-note-windows-latest/digital_note.exe   release/DigitalNote-Windows-x64.exe
-          cp artifacts/digital-note-ubuntu-latest/digital_note         release/DigitalNote-Linux-x64
-          cp artifacts/digital-note-macos-latest/digital_note          release/DigitalNote-macOS-x64
-          cp artifacts/digital-note-android/app-release-unsigned.apk   release/DigitalNote-Android.apk
+          cp artifacts/digital-note-windows-latest/digital_note.exe  release/DigitalNote-Windows-x64.exe
+          cp artifacts/digital-note-ubuntu-22.04/digital_note          release/DigitalNote-Linux-x64
+          cp artifacts/digital-note-macos-latest/digital_note          release/DigitalNote-macOS-universal
+          cp artifacts/digital-note-android/*.apk                      release/DigitalNote-Android.apk
           cp artifacts/digital-note-ios/DigitalNote-unsigned.ipa       release/DigitalNote-iOS-unsigned.ipa
           (cd artifacts/digital-note-web && zip -qr ../../release/DigitalNote-Web.zip .)
+          chmod +x release/DigitalNote-Linux-x64 release/DigitalNote-macOS-universal
+          (cd release && sha256sum DigitalNote-* > SHA256SUMS.txt)
           ls -lh release
 
       - name: Publish GitHub Release
@@ -216,18 +304,23 @@ jobs:
           body: |
             ## Digital Note — offline notes + skills for every OS
 
-            Download the file for your device:
+            **Easiest way for every device (including iPhone):**
+            👉 https://iamtanzir.github.io/Digital-Note/ — open it in any browser,
+            then "Add to Home Screen" / "Install" to use it offline like a normal app.
 
-            | Your device | Download |
-            |---|---|
-            | 🪟 Windows 10/11 (64-bit) | `DigitalNote-Windows-x64.exe` |
-            | 🐧 Linux (64-bit) | `DigitalNote-Linux-x64` |
-            | 🍎 macOS (Intel) | `DigitalNote-macOS-x64` |
-            | 🌐 Any OS (browser) | `DigitalNote-Web.zip` — unzip and open `index.html` |
-            | 🤖 Android | `DigitalNote-Android.apk` (allow "unknown sources") |
-            | 📱 iOS | `DigitalNote-iOS-unsigned.ipa` (needs sideloading/signing) |
+            Native downloads:
 
-            All data is stored locally; the app works fully offline.
-            APK/IPA are unsigned — sign them with your own key for store distribution.
+            | Your device | File | Notes |
+            |---|---|---|
+            | 🪟 Windows 10/11 (64-bit) | `DigitalNote-Windows-x64.exe` | Double-click. If SmartScreen warns: More info → Run anyway. |
+            | 🐧 Linux (64-bit) | `DigitalNote-Linux-x64` | `chmod +x` then run |
+            | 🍎 macOS (Intel + Apple Silicon) | `DigitalNote-macOS-universal` | `chmod +x` then run. First run: right-click → Open |
+            | 🌐 Any OS / iPhone / iPad | the Pages link above | Installs as an offline app |
+            | 🤖 Android | `DigitalNote-Android.apk` | Allow "install unknown apps" when asked |
+            | 📱 iOS (developers) | `DigitalNote-iOS-unsigned.ipa` | Needs your own Apple signing identity |
+
+            `SHA256SUMS.txt` lets you verify the downloads.
+
+            Everything is stored on your device — no account, no server, works offline.
           files: release/*
           fail_on_unmatched_files: true

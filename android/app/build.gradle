@@ -3,6 +3,12 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+// Android refuses to install unsigned APKs, so CI generates a throwaway
+// keystore (android/app/digitalnote.keystore) before building. Without that
+// file the release build still works, it is just unsigned.
+def signingKeystore = file('digitalnote.keystore')
+def hasSigningKey = signingKeystore.exists()
+
 android {
     namespace 'com.example.digitalnote'
     compileSdk 35
@@ -12,13 +18,27 @@ android {
         minSdk 24
         targetSdk 35
         versionCode 1
-        versionName '1.0'
+        versionName '1.0.0'
+    }
+
+    signingConfigs {
+        if (hasSigningKey) {
+            release {
+                storeFile signingKeystore
+                storePassword System.getenv('DN_KEYSTORE_PASSWORD') ?: 'digitalnote'
+                keyAlias System.getenv('DN_KEY_ALIAS') ?: 'digitalnote'
+                keyPassword System.getenv('DN_KEY_PASSWORD') ?: 'digitalnote'
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasSigningKey) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 

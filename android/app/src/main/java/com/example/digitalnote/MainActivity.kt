@@ -18,8 +18,8 @@ class MainActivity : AppCompatActivity() {
         val webView = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true       // localStorage -> offline persistence
-            settings.allowFileAccess = true
-            settings.setAppCacheEnabled(false)
+            settings.allowFileAccess = false
+            settings.cacheMode = android.webkit.WebSettings.LOAD_DEFAULT
 
             webViewClient = object : android.webkit.WebViewClient() {
                 override fun shouldInterceptRequest(

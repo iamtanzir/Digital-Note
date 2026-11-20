@@ -5,20 +5,22 @@ Rust + **egui/eframe** দিয়ে বানানো দ্রুত, অ�
 
 ## ⬇️ ডাউনলোড (সরাসরি ব্যবহারের জন্য)
 
-কোনো কোড/বিল্ড লাগবে না — নিজের OS অনুযায়ী ফাইল নামিয়ে চালাও:
+কোনো কোড/বিল্ড লাগবে না — নিজের ডিভাইস অনুযায়ী ফাইল নামাও:
 
-**👉 [সর্বশেষ Release থেকে ডাউনলোড করুন](https://github.com/iamtanzir/Digital-Note/releases/latest)**
+**👉 [সর্বশেষ Release থেকে ডাউনলোড](https://github.com/iamtanzir/Digital-Note/releases/latest)**
 
 | তোমার ডিভাইস | ফাইল | চালানোর নিয়ম |
 |---|---|---|
-| 🪟 Windows 10/11 (64-bit) | `DigitalNote-Windows-x64.exe` | ডাবল-ক্লিক |
-| 🐧 Linux (64-bit) | `DigitalNote-Linux-x64` | `chmod +x` করে চালাও |
-| 🍎 macOS (Intel) | `DigitalNote-macOS-x64` | `chmod +x` করে চালাও (Gatekeeper: right-click → Open) |
-| 🌐 যেকোনো OS (ব্রাউজার) | `DigitalNote-Web.zip` | unzip করে `index.html` খোলো |
-| 🤖 Android | `DigitalNote-Android.apk` | "Unknown sources" allow করে install |
-| 📱 iOS | `DigitalNote-iOS-unsigned.ipa` | sideload/signing লাগবে (Apple-এর নিয়ম) |
+| 🌐 যেকোনো OS / **iPhone** / iPad | **[iamtanzir.github.io/Digital-Note](https://iamtanzir.github.io/Digital-Note/)** | লিংক খোলো → "Add to Home Screen" / "Install" → অফলাইনে অ্যাপের মতো চলে |
+| 🪟 Windows 10/11 (64-bit) | `DigitalNote-Windows-x64.exe` | ডাবল-ক্লিক (SmartScreen হলে: More info → Run anyway) |
+| 🐧 Linux (64-bit) | `DigitalNote-Linux-x64` | `chmod +x DigitalNote-Linux-x64 && ./DigitalNote-Linux-x64` |
+| 🍎 macOS (Intel + Apple Silicon) | `DigitalNote-macOS-universal` | `chmod +x` করে চালাও; প্রথমবার right-click → Open |
+| 🤖 Android | `DigitalNote-Android.apk` | APK signed; "install unknown apps" allow করো |
+| 📱 iOS (developer) | `DigitalNote-iOS-unsigned.ipa` | নিজের Apple signing identity দিয়ে sideload করতে হবে |
 
-> সব ডেটা ডিভাইসেই থাকে — **ইন্টারনেট ছাড়াই** পুরো অ্যাপ চলে।
+`SHA256SUMS.txt` দিয়ে ডাউনলোড যাচাই করতে পারো।
+
+> সব ডেটা তোমার ডিভাইসেই থাকে — **ইন্টারনেট ছাড়াই** পুরো অ্যাপ চলে।
 
 ## ফিচার
 
@@ -59,6 +61,7 @@ Digital-Note/
 │  ├─ math.json
 │  └─ chemistry.json
 ├─ index.html               # Web/WASM shell (Trunk)
+├─ tools/make_pwa.py         # WASM build → installable offline PWA (icons/manifest/SW)
 ├─ web/dist/                # WASM বিল্ড আউটপুট
 ├─ android/                 # Kotlin WebView shell (WebViewAssetLoader)
 ├─ ios/                     # SwiftUI shell (WKURLSchemeHandler + XcodeGen)
@@ -70,11 +73,15 @@ Digital-Note/
 
 Windows-এ এখনই rebuild করতে: `.\\build.ps1` (GNU toolchain + MinGW সেট করা আছে)।
 
-### এক push-এ ৬ প্ল্যাটফর্ম
-`.github/workflows/build-all.yml` — GitHub Actions-এ push দিলেই Windows, Linux, macOS,
-Web(WASM), Android(APK), iOS(IPA) — সব artifact তৈরি হয়। Android/iOS job দুটো
-`needs: web`, অর্থাৎ একই WASM bundle দুই mobile shell-এ কপি হয় (`MOBILE.md` দেখো)।
-নিজের Mac থাকার দরকার নেই — CI-র `macos-latest` runner iOS build করে দেয়।
+### এক push-এ সব প্ল্যাটফর্ম
+`.github/workflows/build-all.yml` — GitHub-এ push দিলেই:
+Windows, Linux, macOS (universal), Web(WASM+PWA), Android(signed APK), iOS(IPA) —
+সব artifact তৈরি হয়, তারপর:
+- **GitHub Pages**-এ PWA deploy হয় (`https://iamtanzir.github.io/Digital-Note/`)
+- **GitHub Release**-এ প্রতিটি OS-এর ডাউনলোডযোগ্য ফাইল attach হয়
+
+Android/iOS job দুটো `needs: web`, অর্থাৎ একই WASM bundle দুই mobile shell-এ কপি হয়
+(`MOBILE.md` দেখো)। নিজের Mac থাকার দরকার নেই — CI-র `macos-latest` runner iOS build করে দেয়।
 
 Local-এ mobile shell-এ WASM কপি করতে: `.\\sync-web.ps1` (আগে `trunk build --release`)।
 
@@ -89,14 +96,20 @@ cargo run --release
 ```
 Binary: `target/release/digital_note(.exe)`
 
-### Web (WASM)
+### Web (WASM + PWA)
 ```bash
 cargo install trunk
 rustup target add wasm32-unknown-unknown
-trunk build --release
-trunk serve --release      # http://localhost:8080
+trunk build --release --public-url ./
+python tools/make_pwa.py web/dist      # icons + manifest + offline service worker
+trunk serve --release                  # http://localhost:8080
 ```
-`web/dist/` ফোল্ডারটি যেকোনো static host-এ দিলেই চলবে — অফলাইনেও কাজ করে।
+`web/dist/` ফোল্ডারটি যেকোনো static host-এ (GitHub Pages, Netlify, নিজের সার্ভার) দিলেই চলবে।
+Service worker সব ফাইল cache করে রাখে, তাই **ইন্টারনেট ছাড়াও** খোলে এবং
+"Install"/"Add to Home Screen" করলে নেটিভ অ্যাপের মতো চলে।
+
+> নোট: `index.html` সরাসরি ডাবল-ক্লিক করে (`file://`) খুললে ব্রাউজার WASM fetch আটকে দেয় —
+> তাই ছোট একটা static server দরকার: `python -m http.server -d web/dist`।
 
 ### Android / iOS
 `MOBILE.md` দেখো। (Android-এর জন্য Android NDK, iOS-এর জন্য macOS + Xcode লাগবে — এটা Apple/Google-এর সীমাবদ্ধতা, কোডের নয়।)
