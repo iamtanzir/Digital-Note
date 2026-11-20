@@ -15,13 +15,14 @@
   <div class="app">
     <header class="banner">
       <h1>Digital Note</h1>
-      <p class="sub">Rust cross-platform offline notes + skills · অফলাইন নোট ও স্কিলস</p>
+      <p class="sub">Cross-platform offline notes + skills · অফলাইন নোট ও স্কিলস</p>
       <span class="platform" id="platform"></span>
     </header>
 
     <nav class="tabs" role="tablist" aria-label="বিভাগ">
       <button class="tab is-active" role="tab" aria-selected="true" data-tab="notes" id="tab-notes">📝 নোট</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="skills" id="tab-skills">📚 স্কিলস</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="tools" id="tab-tools">🛠️ টুলস</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="download" id="tab-download">⬇️ ডাউনলোড</button>
     </nav>
 
@@ -65,7 +66,7 @@
     </section>
 
     <!-- ---------------------------------------------------------------- -->
-    <section id="panel-download" class="panel" role="tabpanel" aria-labelledby="tab-download" hidden>
+    <section id="panel-tools" class="panel" role="tabpanel" aria-labelledby="tab-tools" hidden>\n      <div class="tool-head">\n        <h2>ডেভেলপার টুলস <span class="badge" id="tool-count">0</span></h2>\n        <p class="muted">সব অফলাইনে চলে — কোনো ডেটা বাইরে যায় না।</p>\n      </div>\n      <div class="tool-picker">\n        <label for="tool-select">টুল বাছো</label>\n        <select id="tool-select"></select>\n      </div>\n      <div id="tool-area" class="tool-area"></div>\n    </section>\n\n    <!-- ---------------------------------------------------------------- -->\n    <section id="panel-download" class="panel" role="tabpanel" aria-labelledby="tab-download" hidden>
       <div class="dl-hero">
         <div class="dl-hero-text">
           <h2 id="dl-title">তোমার ডিভাইসের জন্য</h2>

@@ -407,6 +407,287 @@
     renderDetail(entries);
   }
 
+  /* ------------------------------------------------------------ tools */
+
+  const TOOLS = [
+    { id: "json", name: "JSON ফরম্যাট / ভ্যালিডেট", icon: "🧩" },
+    { id: "base64", name: "Base64 এনকোড / ডিকোড", icon: "🔤" },
+    { id: "url", name: "URL এনকোড / ডিকোড", icon: "🔗" },
+    { id: "base", name: "সংখ্যার বেস রূপান্তর", icon: "🔢" },
+    { id: "unit", name: "ইউনিট রূপান্তর", icon: "📏" },
+    { id: "color", name: "কালার রূপান্তর", icon: "🎨" },
+    { id: "password", name: "পাসওয়ার্ড জেনারেটর", icon: "🔐" },
+    { id: "uuid", name: "UUID জেনারেটর", icon: "🆔" },
+    { id: "counter", name: "শব্দ / অক্ষর কাউন্টার", icon: "📊" },
+    { id: "regex", name: "Regex টেস্টার", icon: "🔍" },
+    { id: "timestamp", name: "টাইমস্ট্যাম্প ↔ তারিখ", icon: "⏱️" },
+  ];
+
+  const toolsState = { active: "json" };
+
+  function makeInput(tag, props) {
+    const node = document.createElement(tag);
+    if (props) {
+      for (const k in props) {
+        if (k === "class") node.className = props[k];
+        else if (k === "text") node.textContent = props[k];
+        else node.setAttribute(k, props[k]);
+      }
+    }
+    return node;
+  }
+
+  function toolCard(...children) {
+    const card = el("div", "tool-card");
+    card.append(...children);
+    return card;
+  }
+
+  function renderTools() {
+    const select = $("tool-select");
+    if (!select.options.length) {
+      for (const t of TOOLS) {
+        const opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = t.icon + " " + t.name;
+        select.append(opt);
+      }
+      select.value = toolsState.active;
+      select.addEventListener("change", () => {
+        toolsState.active = select.value;
+        renderToolArea();
+      });
+    }
+    $("tool-count").textContent = String(TOOLS.length);
+    renderToolArea();
+  }
+
+  function renderToolArea() {
+    const area = $("tool-area");
+    area.textContent = "";
+    const fn = TOOL_RENDERERS[toolsState.active];
+    if (fn) area.append(fn());
+  }
+
+  const TOOL_RENDERERS = {
+    json: renderJsonTool,
+    base64: renderBase64Tool,
+    url: renderUrlTool,
+    base: renderBaseTool,
+    unit: renderUnitTool,
+    color: renderColorTool,
+    password: renderPasswordTool,
+    uuid: renderUuidTool,
+    counter: renderCounterTool,
+    regex: renderRegexTool,
+    timestamp: renderTimestampTool,
+  };
+
+  function renderJsonTool() {
+    const input = makeInput("textarea", { rows: "8", placeholder: '{ "hello": "world" }', class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const formatBtn = el("button", "primary", "ফরম্যাট");
+    const minBtn = el("button", "ghost", "মিনিফাই");
+    const validBtn = el("button", "ghost", "যাচাই");
+    const run = (mode) => {
+      try {
+        const parsed = JSON.parse(input.value);
+        out.textContent = mode === "min" ? JSON.stringify(parsed) : JSON.stringify(parsed, null, 2);
+        out.classList.remove("is-error");
+      } catch (e) {
+        out.textContent = "❌ " + e.message;
+        out.classList.add("is-error");
+      }
+    };
+    formatBtn.addEventListener("click", () => run("fmt"));
+    minBtn.addEventListener("click", () => run("min"));
+    validBtn.addEventListener("click", () => {
+      try { JSON.parse(input.value); out.textContent = "✅ বৈধ JSON"; out.classList.remove("is-error"); }
+      catch (e) { out.textContent = "❌ " + e.message; out.classList.add("is-error"); }
+    });
+    return toolCard(el("h3", "", "JSON ফরম্যাট / ভ্যালিডেট"), input, formatBtn, minBtn, validBtn, out);
+  }
+
+  function renderBase64Tool() {
+    const input = makeInput("textarea", { rows: "4", placeholder: "টেক্সট লেখো…", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const enc = el("button", "primary", "এনকোড");
+    const dec = el("button", "ghost", "ডিকোড");
+    enc.addEventListener("click", () => {
+      try { out.textContent = btoa(unescape(encodeURIComponent(input.value))); out.classList.remove("is-error"); }
+      catch (e) { out.textContent = "❌ " + e.message; out.classList.add("is-error"); }
+    });
+    dec.addEventListener("click", () => {
+      try { out.textContent = decodeURIComponent(escape(atob(input.value.trim()))); out.classList.remove("is-error"); }
+      catch (e) { out.textContent = "❌ " + e.message; out.classList.add("is-error"); }
+    });
+    return toolCard(el("h3", "", "Base64 এনকোড / ডিকোড"), input, enc, dec, out);
+  }
+
+  function renderUrlTool() {
+    const input = makeInput("textarea", { rows: "4", placeholder: "URL বা টেক্সট…", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const enc = el("button", "primary", "এনকোড");
+    const dec = el("button", "ghost", "ডিকোড");
+    enc.addEventListener("click", () => { out.textContent = encodeURIComponent(input.value); out.classList.remove("is-error"); });
+    dec.addEventListener("click", () => {
+      try { out.textContent = decodeURIComponent(input.value); out.classList.remove("is-error"); }
+      catch (e) { out.textContent = "❌ " + e.message; out.classList.add("is-error"); }
+    });
+    return toolCard(el("h3", "", "URL এনকোড / ডিকোড"), input, enc, dec, out);
+  }
+
+  function renderBaseTool() {
+    const input = makeInput("input", { type: "text", placeholder: "10", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "রূপান্তর");
+    btn.addEventListener("click", () => {
+      const n = parseInt(input.value.trim(), 10);
+      if (isNaN(n)) { out.textContent = "❌ সংখ্যা দাও"; out.classList.add("is-error"); return; }
+      out.textContent = "দশমিক: " + n + "\\nহেক্স: 0x" + n.toString(16).toUpperCase() + "\\nবাইনারি: 0b" + n.toString(2) + "\\nঅক্টাল: 0o" + n.toString(8);
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "সংখ্যার বেস রূপান্তর"), input, btn, out);
+  }
+
+  function renderUnitTool() {
+    const value = makeInput("input", { type: "number", placeholder: "1", class: "tool-input" });
+    const kind = makeInput("select", { class: "tool-select-inline" });
+    for (const k of ["মিটার→ফুট", "কেজি→পাউন্ড", "°C→°F", "কিমি→মাইল"]) {
+      const o = document.createElement("option"); o.value = k; o.textContent = k; kind.append(o);
+    }
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "রূপান্তর");
+    btn.addEventListener("click", () => {
+      const v = parseFloat(value.value);
+      if (isNaN(v)) { out.textContent = "❌ সংখ্যা দাও"; out.classList.add("is-error"); return; }
+      let r;
+      if (kind.value === "মিটার→ফুট") r = v * 3.28084;
+      else if (kind.value === "কেজি→পাউন্ড") r = v * 2.20462;
+      else if (kind.value === "°C→°F") r = v * 9 / 5 + 32;
+      else r = v * 0.621371;
+      out.textContent = v + " → " + r.toFixed(4);
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "ইউনিট রূপান্তর"), value, kind, btn, out);
+  }
+
+  function renderColorTool() {
+    const input = makeInput("input", { type: "text", placeholder: "#00e5b0", class: "tool-input" });
+    const swatch = el("div", "color-swatch", "");
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "রূপান্তর");
+    btn.addEventListener("click", () => {
+      const hex = input.value.trim();
+      const m = hex.match(/^#?([0-9a-f]{6})$/i);
+      if (!m) { out.textContent = "❌ সঠিক hex দাও (#rrggbb)"; out.classList.add("is-error"); return; }
+      const n = parseInt(m[1], 16);
+      const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+      const max = Math.max(r, g, b) / 255, min = Math.min(r, g, b) / 255;
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r / 255) h = ((g - b) / 255) / d + (g < b ? 6 : 0);
+        else if (max === g / 255) h = ((b - r) / 255) / d + 2;
+        else h = ((r - g) / 255) / d + 4;
+        h *= 60;
+      }
+      swatch.style.background = "#" + m[1];
+      out.textContent = "HEX: #" + m[1].toUpperCase() + "\\nRGB: rgb(" + r + ", " + g + ", " + b + ")\\nHSL: hsl(" + Math.round(h) + ", " + Math.round(s * 100) + "%, " + Math.round(l * 100) + "%)";
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "কালার রূপান্তর"), input, btn, swatch, out);
+  }
+
+  function renderPasswordTool() {
+    const len = makeInput("input", { type: "number", value: "16", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "জেনারেট");
+    btn.addEventListener("click", () => {
+      const n = Math.max(4, Math.min(64, parseInt(len.value, 10) || 16));
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+";
+      let p = "";
+      const arr = new Uint32Array(n);
+      crypto.getRandomValues(arr);
+      for (let i = 0; i < n; i++) p += chars[arr[i] % chars.length];
+      out.textContent = p;
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "পাসওয়ার্ড জেনারেটর"), len, btn, out);
+  }
+
+  function renderUuidTool() {
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "জেনারেট");
+    btn.addEventListener("click", () => {
+      if (crypto.randomUUID) out.textContent = crypto.randomUUID();
+      else {
+        const b = new Uint8Array(16); crypto.getRandomValues(b);
+        b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+        const h = [...b].map(x => x.toString(16).padStart(2, "0"));
+        out.textContent = h.slice(0,4).join("") + "-" + h.slice(4,6).join("") + "-" + h.slice(6,8).join("") + "-" + h.slice(8,10).join("") + "-" + h.slice(10,16).join("");
+      }
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "UUID জেনারেটর"), btn, out);
+  }
+
+  function renderCounterTool() {
+    const input = makeInput("textarea", { rows: "6", placeholder: "টেক্সট লেখো…", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "গণনা");
+    btn.addEventListener("click", () => {
+      const t = input.value;
+      const words = t.trim() ? t.trim().split(/\\s+/).length : 0;
+      const chars = t.length;
+      const lines = t ? t.split("\\n").length : 0;
+      const sentences = t.trim() ? (t.match(/[.!?।]+/g) || []).length : 0;
+      out.textContent = "শব্দ: " + words + "\\nঅক্ষর: " + chars + "\\nলাইন: " + lines + "\\nবাক্য: " + sentences;
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "শব্দ / অক্ষর কাউন্টার"), input, btn, out);
+  }
+
+  function renderRegexTool() {
+    const pattern = makeInput("input", { type: "text", placeholder: "[a-z]+", class: "tool-input" });
+    const flags = makeInput("input", { type: "text", placeholder: "gi", class: "tool-input" });
+    const text = makeInput("textarea", { rows: "4", placeholder: "টেক্সট…", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "টেস্ট");
+    btn.addEventListener("click", () => {
+      try {
+        const re = new RegExp(pattern.value, flags.value);
+        const matches = [...text.value.matchAll(re)];
+        out.textContent = matches.length + "টি মিল\\n" + matches.map(m => m[0]).join("\\n");
+        out.classList.remove("is-error");
+      } catch (e) {
+        out.textContent = "❌ " + e.message;
+        out.classList.add("is-error");
+      }
+    });
+    return toolCard(el("h3", "", "Regex টেস্টার"), pattern, flags, text, btn, out);
+  }
+
+  function renderTimestampTool() {
+    const input = makeInput("input", { type: "text", placeholder: "1700000000 বা 2026-11-20", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "রূপান্তর");
+    btn.addEventListener("click", () => {
+      const v = input.value.trim();
+      if (/^\d+$/.test(v)) {
+        const d = new Date(parseInt(v, 10) * (v.length > 10 ? 1 : 1000));
+        out.textContent = d.toString() + "\\nISO: " + d.toISOString();
+      } else {
+        const t = Date.parse(v);
+        if (isNaN(t)) { out.textContent = "❌ বুঝতে পারিনি"; out.classList.add("is-error"); return; }
+        out.textContent = "Unix (s): " + Math.floor(t / 1000) + "\\nUnix (ms): " + t;
+      }
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "টাইমস্ট্যাম্প ↔ তারিখ"), input, btn, out);
+  }
+
   /* ------------------------------------------------------------ wiring */
 
   function switchTab(name) {
@@ -418,13 +699,16 @@
 
     $("panel-notes").hidden = name !== "notes";
     $("panel-skills").hidden = name !== "skills";
+    $("panel-tools").hidden = name !== "tools";
     $("panel-download").hidden = name !== "download";
 
     if (name === "notes") setStatus("নোট মোড · সব ডেটা অফলাইনে সংরক্ষিত");
     else if (name === "skills") setStatus("স্কিলস মোড · Excel / গণিত / রসায়ন");
+    else if (name === "tools") setStatus("টুলস মোড · অফলাইন ডেভেলপার টুলস");
     else setStatus("ডাউনলোড · তোমার ডিভাইস অনুযায়ী ফাইল");
 
     if (name === "skills" && skills.packs.length) renderSkills();
+    if (name === "tools") renderTools();
     if (name === "download") renderDownloads();
   }
 

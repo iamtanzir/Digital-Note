@@ -2,7 +2,7 @@
 name = "digital_note"
 version = "1.0.0"
 edition = "2021"
-description = "Digital Note — offline-first cross-platform notes and skills app in Rust (Windows, macOS, Linux, Web, Android, iOS)"
+description = "Digital Note — offline-first cross-platform notes and skills app (Windows, macOS, Linux, Web, Android, iOS)"
 
 [dependencies]
 eframe = "0.31"
