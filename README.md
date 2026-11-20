@@ -36,7 +36,7 @@ Windows-এ Start Menu / Desktop-এ শর্টকাট বানাতে: `
 | প্যাক | এন্ট্রি | উদাহরণ |
 |---|---|---|
 | 📊 Excel ফরমুলা | 33 | SUM, IF, XLOOKUP, IFERROR, VLOOKUP, SUMIFS, TEXT, FILTER, PMT… |
-| 🧮 গণিত | 17 | পিথাগোরাস, দ্বিঘাত, অবকলন/সমাকলন, ত্রিকোণমিতি, লগ, সম্ভাব্যতা, ম্যাট্রিক্স… |
+| 🧮 গণিত | 36 | পিথাগোরাস, দ্বিঘাত, অবকলন/সমাকলন, ত্রিকোণমিতি, লগ, সম্ভাব্যতা, ম্যাট্রিক্স… |
 | ⚗️ রসায়নিক বিক্রিয়া | 16 | দহন, নিরপেক্ষকরণ, সালোকসংশ্লেষণ, মরিচা, Redox, হেবার, সাবান তৈরি… |
 | ⚛️ পদার্থবিজ্ঞান | 25 | গতি, নিউটন, কাজ-শক্তি, ওহম, তাপ, আলো, তরঙ্গ, তড়িৎ, ঘনত্ব… |
 
@@ -61,7 +61,7 @@ Windows-এ Start Menu / Desktop-এ শর্টকাট বানাতে: `
 ```
 Digital-Note/
 ├─ src/main.rs              # Rust desktop app (নোট + স্কিলস + storage)
-├─ data/                    # অফলাইন নলেজ JSON (৪ প্যাক, ৯১ এন্ট্রি)
+├─ data/                    # অফলাইন নলেজ JSON (৪ প্যাক, ১১০ এন্ট্রি)
 ├─ assets/fonts/            # Noto Sans Bengali + Noto Emoji subset (OFL 1.1)
 ├─ web/                     # PWA source: index.html, styles.css, app.js, fonts
 ├─ tools/build_web.py       # web/ + data/ → web/dist → PWA (icons/manifest/SW)
