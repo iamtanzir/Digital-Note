@@ -58,14 +58,24 @@ jobs:
           codesign --force --sign - digital_note || true
           file digital_note
 
+      - name: Stage binary
+        shell: bash
+        run: |
+          mkdir -p dist
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp "target/${{ matrix.target }}/release/digital_note.exe" dist/DigitalNote.exe
+          elif [ "$RUNNER_OS" = "macOS" ]; then
+            cp digital_note dist/DigitalNote
+          else
+            cp "target/${{ matrix.target }}/release/digital_note" dist/DigitalNote
+          fi
+          ls -lh dist
+
       - name: Upload binary
         uses: actions/upload-artifact@v4
         with:
           name: digital-note-${{ matrix.os }}
-          path: |
-            digital_note
-            target/${{ matrix.target }}/release/digital_note
-            target/${{ matrix.target }}/release/digital_note.exe
+          path: dist
           if-no-files-found: error
 
   # ---------------------------------------------------------------------------
@@ -286,9 +296,9 @@ jobs:
         run: |
           set -e
           mkdir -p release
-          cp artifacts/digital-note-windows-latest/digital_note.exe  release/DigitalNote-Windows-x64.exe
-          cp artifacts/digital-note-ubuntu-22.04/digital_note          release/DigitalNote-Linux-x64
-          cp artifacts/digital-note-macos-latest/digital_note          release/DigitalNote-macOS-universal
+          cp artifacts/digital-note-windows-latest/DigitalNote.exe       release/DigitalNote-Windows-x64.exe
+          cp artifacts/digital-note-ubuntu-22.04/DigitalNote             release/DigitalNote-Linux-x64
+          cp artifacts/digital-note-macos-latest/DigitalNote             release/DigitalNote-macOS-universal
           cp artifacts/digital-note-android/*.apk                      release/DigitalNote-Android.apk
           cp artifacts/digital-note-ios/DigitalNote-unsigned.ipa       release/DigitalNote-iOS-unsigned.ipa
           (cd artifacts/digital-note-web && zip -qr ../../release/DigitalNote-Web.zip .)
