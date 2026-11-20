@@ -542,9 +542,9 @@
     const out = el("pre", "tool-output", "");
     const btn = el("button", "primary", "রূপান্তর");
     btn.addEventListener("click", () => {
-      const n = parseInt(input.value.trim(), 10);
+      const n = parseInt(input.value.trim(), 0);
       if (isNaN(n)) { out.textContent = "❌ সংখ্যা দাও"; out.classList.add("is-error"); return; }
-      out.textContent = "দশমিক: " + n + "\\nহেক্স: 0x" + n.toString(16).toUpperCase() + "\\nবাইনারি: 0b" + n.toString(2) + "\\nঅক্টাল: 0o" + n.toString(8);
+      out.textContent = "দশমিক: " + n + "\nহেক্স: 0x" + n.toString(16).toUpperCase() + "\nবাইনারি: 0b" + n.toString(2) + "\nঅক্টাল: 0o" + n.toString(8);
       out.classList.remove("is-error");
     });
     return toolCard(el("h3", "", "সংখ্যার বেস রূপান্তর"), input, btn, out);
@@ -594,7 +594,7 @@
         h *= 60;
       }
       swatch.style.background = "#" + m[1];
-      out.textContent = "HEX: #" + m[1].toUpperCase() + "\\nRGB: rgb(" + r + ", " + g + ", " + b + ")\\nHSL: hsl(" + Math.round(h) + ", " + Math.round(s * 100) + "%, " + Math.round(l * 100) + "%)";
+      out.textContent = "HEX: #" + m[1].toUpperCase() + "\nRGB: rgb(" + r + ", " + g + ", " + b + ")\nHSL: hsl(" + Math.round(h) + ", " + Math.round(s * 100) + "%, " + Math.round(l * 100) + "%)";
       out.classList.remove("is-error");
     });
     return toolCard(el("h3", "", "কালার রূপান্তর"), input, btn, swatch, out);
@@ -639,11 +639,11 @@
     const btn = el("button", "primary", "গণনা");
     btn.addEventListener("click", () => {
       const t = input.value;
-      const words = t.trim() ? t.trim().split(/\\s+/).length : 0;
+      const words = t.trim() ? t.trim().split(/\s+/).length : 0;
       const chars = t.length;
-      const lines = t ? t.split("\\n").length : 0;
+      const lines = t ? t.split("\n").length : 0;
       const sentences = t.trim() ? (t.match(/[.!?।]+/g) || []).length : 0;
-      out.textContent = "শব্দ: " + words + "\\nঅক্ষর: " + chars + "\\nলাইন: " + lines + "\\nবাক্য: " + sentences;
+      out.textContent = "শব্দ: " + words + "\nঅক্ষর: " + chars + "\nলাইন: " + lines + "\nবাক্য: " + sentences;
       out.classList.remove("is-error");
     });
     return toolCard(el("h3", "", "শব্দ / অক্ষর কাউন্টার"), input, btn, out);
@@ -659,7 +659,7 @@
       try {
         const re = new RegExp(pattern.value, flags.value);
         const matches = [...text.value.matchAll(re)];
-        out.textContent = matches.length + "টি মিল\\n" + matches.map(m => m[0]).join("\\n");
+        out.textContent = matches.length + "টি মিল\n" + matches.map(m => m[0]).join("\n");
         out.classList.remove("is-error");
       } catch (e) {
         out.textContent = "❌ " + e.message;
@@ -677,11 +677,11 @@
       const v = input.value.trim();
       if (/^\d+$/.test(v)) {
         const d = new Date(parseInt(v, 10) * (v.length > 10 ? 1 : 1000));
-        out.textContent = d.toString() + "\\nISO: " + d.toISOString();
+        out.textContent = d.toString() + "\nISO: " + d.toISOString();
       } else {
         const t = Date.parse(v);
         if (isNaN(t)) { out.textContent = "❌ বুঝতে পারিনি"; out.classList.add("is-error"); return; }
-        out.textContent = "Unix (s): " + Math.floor(t / 1000) + "\\nUnix (ms): " + t;
+        out.textContent = "Unix (s): " + Math.floor(t / 1000) + "\nUnix (ms): " + t;
       }
       out.classList.remove("is-error");
     });

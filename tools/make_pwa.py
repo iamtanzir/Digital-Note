@@ -148,8 +148,8 @@ def main() -> int:
         "display": "standalone",
         "display_override": ["standalone", "fullscreen"],
         "orientation": "any",
-        "background_color": "#f4f5fb",
-        "theme_color": "#4f46e5",
+        "background_color": "#08080a",
+        "theme_color": "#00e5b0",
         "categories": ["productivity", "education", "utilities"],
         "icons": [
             {"src": "./icon-192.png", "sizes": "192x192", "type": "image/png"},
