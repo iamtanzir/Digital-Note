@@ -16,13 +16,9 @@ Write-Host "== Native build (Windows) =="
 cargo build --release
 if ($LASTEXITCODE -ne 0) { throw "native build failed" }
 
-Write-Host "== Web / WASM build =="
-trunk build --release --public-url ./
+Write-Host "== Web / PWA build =="
+python tools\build_web.py
 if ($LASTEXITCODE -ne 0) { throw "web build failed" }
-
-Write-Host "== PWA post-processing (icons, manifest, service worker) =="
-python tools\make_pwa.py web\dist
-if ($LASTEXITCODE -ne 0) { throw "PWA step failed" }
 
 Write-Host "Done."
 Write-Host "Native: target\release\digital_note.exe"

@@ -1,8 +1,8 @@
-# Copy the Trunk WASM build into both mobile shells.
-# Run after: trunk build --release
+# Copy the built web app into both mobile shells.
+# Run after: python tools\build_web.py
 
 $dist = Join-Path $PSScriptRoot "web\dist"
-if (-not (Test-Path $dist)) { throw "web\dist not found — run: trunk build --release" }
+if (-not (Test-Path $dist)) { throw "web\dist not found — run: python tools\build_web.py" }
 
 $targets = @(
     (Join-Path $PSScriptRoot "android\app\src\main\assets\web"),

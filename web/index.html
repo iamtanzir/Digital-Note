@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="description" content="Digital Note — অফলাইন নোট ও স্কিলস। Excel ফরমুলা, গণিত ও রসায়নের রেফারেন্স, Windows / macOS / Linux / Android / iOS সব ডিভাইসে।" />
+  <title>Digital Note — অফলাইন নোট ও স্কিলস</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Digital Note</h1>
+        <p class="sub">অফলাইন নোট ও স্কিলস · সব ডেটা এই ডিভাইসে</p>
+      </div>
+      <span class="platform" id="platform"></span>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="বিভাগ">
+      <button class="tab is-active" role="tab" aria-selected="true" data-tab="notes" id="tab-notes">📝 নোট</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="skills" id="tab-skills">📚 স্কিলস</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="download" id="tab-download">⬇️ ডাউনলোড</button>
+    </nav>
+
+    <p class="status" id="status" role="status">অফলাইন-রেডি · সব ডেটা এই ডিভাইসে সংরক্ষিত</p>
+
+    <!-- ---------------------------------------------------------------- -->
+    <section id="panel-notes" class="panel" role="tabpanel" aria-labelledby="tab-notes">
+      <form class="composer" id="note-form" autocomplete="off">
+        <input id="note-input" type="text" maxlength="200" placeholder="নতুন নোট লেখো…" aria-label="নতুন নোট" />
+        <button class="primary" type="submit">যোগ করো</button>
+      </form>
+
+      <div class="list-head">
+        <h2>আমার নোট <span class="badge" id="count">0</span></h2>
+        <div class="head-actions">
+          <button class="ghost" type="button" id="sync">সিঙ্ক</button>
+          <button class="ghost" type="button" id="clear-done">সম্পন্ন মুছো</button>
+        </div>
+      </div>
+
+      <ul class="notes" id="note-list"></ul>
+      <p class="empty" id="empty">এখনো কিছু নেই — উপরে লিখে প্রথম নোট বানাও ✨</p>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <section id="panel-skills" class="panel" role="tabpanel" aria-labelledby="tab-skills" hidden>
+      <div class="packs" id="packs" role="tablist" aria-label="নলেজ প্যাক"></div>
+
+      <div class="search">
+        <span aria-hidden="true">🔍</span>
+        <input id="search" type="search" placeholder="ফরমুলা / ধারণা / কীওয়ার্ড খুঁজো…" aria-label="খুঁজো" />
+      </div>
+
+      <div class="cats" id="cats"></div>
+      <p class="muted" id="result-count"></p>
+
+      <div class="skills-grid">
+        <ul class="skill-list" id="skill-list"></ul>
+        <article class="detail" id="skill-detail"></article>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <section id="panel-download" class="panel" role="tabpanel" aria-labelledby="tab-download" hidden>
+      <div class="dl-hero">
+        <div class="dl-hero-text">
+          <h2 id="dl-title">তোমার ডিভাইসের জন্য</h2>
+          <p class="muted" id="dl-sub">নিচের ফাইলটা নামিয়ে সোজা চালাও — কোনো ইনস্টলার বা অ্যাকাউন্ট লাগবে না।</p>
+        </div>
+        <a class="primary" id="dl-primary" href="https://github.com/iamtanzir/Digital-Note/releases/latest" rel="noopener">ডাউনলোড</a>
+      </div>
+
+      <button class="install-btn" id="install" type="button" hidden>📲 অ্যাপ হিসেবে ইনস্টল করো</button>
+
+      <ul class="dl-list" id="dl-list"></ul>
+
+      <div class="dl-note">
+        <h3>কোনটা নামাবো?</h3>
+        <p class="muted">
+          পিসিতে <strong>.exe</strong> / <strong>Linux</strong> / <strong>macOS</strong> ফাইল, ফোনে
+          <strong>APK</strong> (Android) বা সাফারিতে খুলে <strong>Add to Home Screen</strong> (iPhone)।
+          iOS-এর জন্য আলাদা সাইন করা ফাইল দরকার হলে unsigned IPA দেওয়া আছে — সেটা নিজের Apple
+          অ্যাকাউন্ট দিয়ে সাইন করতে হয়।
+        </p>
+        <p class="muted">
+          সব ফাইলের চেকসাম: <a href="https://github.com/iamtanzir/Digital-Note/releases/latest/download/SHA256SUMS.txt" rel="noopener">SHA256SUMS.txt</a>
+        </p>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p class="credit">
+        বানিয়েছেন <strong>A.K.M. Tanzir Ahmed</strong>
+      </p>
+      <p class="foot-links">
+        <a href="https://github.com/iamtanzir" target="_blank" rel="noopener">GitHub</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://www.linkedin.com/in/akm-tanzir-ahmed/" target="_blank" rel="noopener">LinkedIn</a>
+        <span aria-hidden="true">·</span>
+        <a class="support" href="https://www.supportkori.com/tanzirahmed" target="_blank" rel="noopener">❤️ সাপোর্ট করো</a>
+      </p>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

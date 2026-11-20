@@ -1,11 +1,19 @@
-# Android & iOS — one WASM UI, two native shells
+# Android ও iOS — একটাই ওয়েব অ্যাপ, দুটো নেটিভ শেল
 
-আমাদের Rust UI আসলে WASM-এ কম্পাইল হয়। সেই **একই** WASM বান্ডেলটিকে মোবাইলে
-native WebView-র ভেতরে বসানো হয় — ফলে UI/Rust কোড দুবার লেখা লাগে না।
+ওয়েব অ্যাপটা (`web/`) সাধারণ HTML/CSS/JS — কোনো বিল্ড স্টেপ বা WASM নেই। CI সেটাকে
+`web/dist`-এ জমা করে, আর Android ও iOS শেল দুটো **একই** ফোল্ডার নিজেদের ভেতরে
+বান্ডল করে রাখে। ফলে UI, নোট, ডেটা — সব জায়গায় হুবহু একই থাকে।
 
-## ফাইল structure (আসল, কাজের)
+> **কেন WASM নয়?** egui-এর টেক্সট লেআউটে complex-script shaping নেই (শুধু `ab_glyph`)।
+> তাই বাংলা যুক্তাক্ষর ও ি-কার ভুল ক্রমে বসত। ব্রাউজার বাংলা নিখুঁতভাবে শেপ করে,
+> তাই ওয়েব/মোবাইল UI ব্রাউজারেই চলে। ডেস্কটপে Rust/egui বিল্ড আগের মতোই আছে।
+
+## ফোল্ডার স্ট্রাকচার
 
 ```
+web/                     # আসল অ্যাপ: index.html, styles.css, app.js, fonts/
+tools/build_web.py       # web/ + data/ -> web/dist -> PWA (icons/manifest/SW)
+
 android/
 ├─ settings.gradle
 ├─ build.gradle
@@ -17,7 +25,7 @@ android/
       ├─ AndroidManifest.xml
       ├─ java/com/example/digitalnote/MainActivity.kt
       ├─ res/values/styles.xml
-      └─ assets/web/          <- web/dist/* এখানে কপি হয়
+      └─ assets/web/          <- web/dist/* এখানে কপি হয় (CI করে)
          └─ .gitkeep
 
 ios/
@@ -26,50 +34,51 @@ ios/
    ├─ DigitalNoteApp.swift  # SwiftUI @main + WKWebView
    ├─ LocalSchemeHandler.swift  # app:// URL scheme -> bundle dist/
    ├─ Info.plist
-   └─ dist/                  <- web/dist/* এখানে কপি হয়
+   └─ dist/                 <- web/dist/* এখানে কপি হয় (CI করে)
       └─ .gitkeep
 ```
 
-## কীভাবে CORS এড়ানো হয়েছে
+## CORS এড়ানোর কৌশল
 
 - **Android**: `WebViewAssetLoader` দিয়ে `https://appassets.androidplatform.net/assets/...`
-  হিসেবে asset serve করা হয় — `file://` নয়, তাই `.wasm` fetch ব্লক হয় না।
-- **iOS**: `WKURLSchemeHandler` দিয়ে কাস্টম `app://local/index.html` serve করা হয় —
-  একই কারণে।
+  হিসেবে ফাইল সার্ভ হয় — `file://` নয়, তাই `fetch()`/`localStorage` ঠিকঠাক কাজ করে।
+- **iOS**: `WKURLSchemeHandler` দিয়ে `app://local/index.html` সার্ভ হয়।
 
-দুই ক্ষেত্রেই `domStorageEnabled`/JavaScript চালু থাকে → localStorage-এ অফলাইন ডেটা থাকে।
+`localStorage`-এ নোট থাকে, তাই অ্যাপ বন্ধ করলেও নোট থেকে যায়। Android-এ
+`domStorageEnabled` চালু আছে; iOS-এ WKWebView নিজেই ডিফল্টভাবে storage দেয়।
 
-## এক push-এ সব প্ল্যাটফর্ম (CI)
+## CI (push করলেই সব তৈরি হয়)
 
-`.github/workflows/build-all.yml` এক `git push`-এ ৬টি artifact বানায়:
+`.github/workflows/build-all.yml`:
 
 | Job | Runner | Output |
 |---|---|---|
-| `native (windows)` | windows-latest | `.exe` |
-| `native (linux)` | ubuntu-latest | Linux binary |
-| `native (macos)` | macos-latest | macOS binary |
-| `web` | ubuntu-latest | `web/dist` (WASM) |
-| `android` | ubuntu-latest | `app-release-unsigned.apk` |
-| `ios` | macos-latest | `DigitalNote-unsigned.ipa` |
+| `native (windows)` | windows-latest | `DigitalNote-Windows-x64.exe` |
+| `native (linux)` | ubuntu-22.04 | `DigitalNote-Linux-x64` |
+| `native (macos)` | macos-latest | `DigitalNote-macOS-universal` |
+| `web` | ubuntu-latest | `web/dist` (PWA) |
+| `pages` | ubuntu-latest | GitHub Pages-এ ডিপ্লয় |
+| `android` | ubuntu-latest | signed `DigitalNote-Android.apk` |
+| `ios` | macos-latest | `DigitalNote-iOS-unsigned.ipa` |
+| `release` | ubuntu-latest | সব ফাইল এক Release-এ |
 
-`android` ও `ios` job দুটো `needs: web` — অর্থাৎ আগে WASM বিল্ড হয়, তারপর那个
-bundle ডাউনলোড করে নিজেদের shell-এ কপি করে বিল্ড করে। তাই Mac কিনতে হবে না;
-GitHub-এর macOS runner কাজটি করে দেয়।
+`android` ও `ios` job `needs: web` — আগে PWA তৈরি হয়, তারপর সেটা শেলের ভেতরে কপি হয়।
+তাই মোবাইল অ্যাপ আর ওয়েবসাইট কখনো আলাদা কোড চালায় না।
 
-### Local-এ ম্যানুয়ালিও চালানো যায়
+### লোকালি মোবাইল শেল বানাতে
 
 ```powershell
-trunk build --release
-.\sync-web.ps1                 # web/dist -> android/assets + ios/dist
+python tools\build_web.py       # web/dist তৈরি + PWA
+.\sync-web.ps1                  # web/dist -> android/assets + ios/dist
 cd android; gradle wrapper; .\gradlew assembleRelease
 cd ios; brew install xcodegen; xcodegen generate; xcodebuild ...
 ```
 
-## সত্যিকারের সীমাবদ্ধতা (honest note)
+## সৎ কথা (limitations)
 
-- APK/IPA **unsigned** — Play Store / App Store-এ আপলোড করতে নিজের signing key
-  ও Developer account লাগবে। CI শুধু binary বানিয়ে দেয়।
-- iOS signing যোগ করতে `ios/project.yml`-এ `CODE_SIGNING_ALLOWED: YES` + team ID
-  দিয়ে export plist যোগ করো।
-- এটা "native shell + WASM" পদ্ধতি। সম্পূর্ণ native GPU rendering (winit/wgpu)
-  চাইলে Rust কোডের বেশিরভাগ অপরিবর্তিত রেখে shell-এ renderer বদলাতে হয়।
+- APK-টা CI-র নিজের তৈরি একটা keystore দিয়ে সাইন করা — Play Store-এ দিতে চাইলে নিজের
+  signing key ও Developer account লাগবে।
+- iOS IPA **unsigned**; ইনস্টল করতে নিজের Apple signing identity লাগে। সাধারণ ব্যবহারকারীর
+  জন্য সহজ পথ হলো Safari-তে সাইটটা খুলে **Add to Home Screen** — তখনই অফলাইন অ্যাপ।
+- "native shell + WebView" মানে নেটিভ GPU রেন্ডারিং নয়; কিন্তু অ্যাপ ছোট, অফলাইন-ফার্স্ট
+  আর একই কোড সব জায়গায় চলে।

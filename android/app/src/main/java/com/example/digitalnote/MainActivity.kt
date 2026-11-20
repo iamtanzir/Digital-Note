@@ -32,7 +32,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         setContentView(webView)
-        // https:// scheme avoids file:// CORS restrictions for the .wasm fetch.
+        // https:// + the asset loader gives localStorage a real origin, so notes
+        // survive app restarts, and the bundled files load without file:// CORS.
         webView.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
     }
 }

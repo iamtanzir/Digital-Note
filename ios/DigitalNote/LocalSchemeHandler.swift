@@ -1,8 +1,8 @@
 import Foundation
 import WebKit
 
-/// Serves the bundled WASM/JS/HTML through a custom `app://` scheme.
-/// This avoids file:// CORS restrictions, so the WASM module loads correctly.
+/// Serves the bundled HTML/JS/CSS through a custom `app://` scheme.
+/// This avoids file:// CORS restrictions, so fetch() works for data files.
 final class LocalSchemeHandler: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {
         guard let url = urlSchemeTask.request.url else {
@@ -50,10 +50,14 @@ final class LocalSchemeHandler: NSObject, WKURLSchemeHandler {
         switch ext.lowercased() {
         case "html": return "text/html"
         case "js": return "application/javascript"
-        case "wasm": return "application/wasm"
         case "css": return "text/css"
         case "json": return "application/json"
+        case "webmanifest": return "application/manifest+json"
+        case "woff2": return "font/woff2"
+        case "ttf": return "font/ttf"
+        case "png": return "image/png"
         case "svg": return "image/svg+xml"
+        case "wasm": return "application/wasm"
         default: return "application/octet-stream"
         }
     }

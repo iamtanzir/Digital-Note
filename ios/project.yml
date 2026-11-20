@@ -21,7 +21,7 @@ targets:
       - path: DigitalNote/DigitalNoteApp.swift
       - path: DigitalNote/LocalSchemeHandler.swift
       # Folder reference: copied verbatim as "dist/" into the app bundle, which
-      # is where LocalSchemeHandler looks for the WASM UI.
+      # is where LocalSchemeHandler looks for the web UI.
       - path: DigitalNote/dist
         type: folder
         buildPhase: resources

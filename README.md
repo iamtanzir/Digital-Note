@@ -1,36 +1,35 @@
-# Digital Note — Rust cross-platform offline notes + skills
+# Digital Note — অফলাইন নোট ও স্কিলস
 
-Rust + **egui/eframe** দিয়ে বানানো দ্রুত, অফলাইন-first নোট ও নলেজ অ্যাপ।
-একটাই UI/বিজনেস লজিক কোড → **Windows, macOS, Linux, Web(WASM), Android, iOS**।
+দ্রুত, অফলাইন-first নোট অ্যাপ — সঙ্গে Excel ফরমুলা, গণিত ও রসায়নের রেফারেন্স।
+**Windows, macOS, Linux, Android, iOS** — সব জায়গায় চলে, কোনো অ্যাকাউন্ট বা সার্ভার লাগে না।
 
-## ⬇️ ডাউনলোড (সরাসরি ব্যবহারের জন্য)
+> **বানিয়েছেন [A.K.M. Tanzir Ahmed](https://github.com/iamtanzir)**
+> ভালো লাগলে একটু [সাপোর্ট করো](https://www.supportkori.com/tanzirahmed) ❤️
 
-কোনো কোড/বিল্ড লাগবে না — নিজের ডিভাইস অনুযায়ী ফাইল নামাও:
+## ⬇️ ডাউনলোড
 
-**👉 [সর্বশেষ Release থেকে ডাউনলোড](https://github.com/iamtanzir/Digital-Note/releases/latest)**
+নিজের ডিভাইস অনুযায়ী ফাইল নামাও — **কোনো ইনস্টলার, সাইন-আপ বা ইন্টারনেট লাগবে না**:
 
 | তোমার ডিভাইস | ফাইল | চালানোর নিয়ম |
 |---|---|---|
-| 🌐 যেকোনো OS / **iPhone** / iPad | **[iamtanzir.github.io/Digital-Note](https://iamtanzir.github.io/Digital-Note/)** | লিংক খোলো → "Add to Home Screen" / "Install" → অফলাইনে অ্যাপের মতো চলে |
-| 🪟 Windows 10/11 (64-bit) | `DigitalNote-Windows-x64.exe` | ডাবল-ক্লিক (SmartScreen হলে: More info → Run anyway) |
-| 🐧 Linux (64-bit) | `DigitalNote-Linux-x64` | `chmod +x DigitalNote-Linux-x64 && ./DigitalNote-Linux-x64` |
-| 🍎 macOS (Intel + Apple Silicon) | `DigitalNote-macOS-universal` | `chmod +x` করে চালাও; প্রথমবার right-click → Open |
-| 🤖 Android | `DigitalNote-Android.apk` | APK signed; "install unknown apps" allow করো |
-| 📱 iOS (developer) | `DigitalNote-iOS-unsigned.ipa` | নিজের Apple signing identity দিয়ে sideload করতে হবে |
+| 🪟 Windows 10/11 (64-bit) | [`DigitalNote-Windows-x64.exe`](https://github.com/iamtanzir/Digital-Note/releases/latest/download/DigitalNote-Windows-x64.exe) | ডাবল-ক্লিক। SmartScreen সতর্কতা দেখালে: More info → Run anyway |
+| 🐧 Linux (64-bit) | [`DigitalNote-Linux-x64`](https://github.com/iamtanzir/Digital-Note/releases/latest/download/DigitalNote-Linux-x64) | `chmod +x DigitalNote-Linux-x64 && ./DigitalNote-Linux-x64` |
+| 🍎 macOS (Intel + Apple Silicon) | [`DigitalNote-macOS-universal`](https://github.com/iamtanzir/Digital-Note/releases/latest/download/DigitalNote-macOS-universal) | `chmod +x` করে চালাও; প্রথমবার right-click → Open |
+| 🤖 Android | [`DigitalNote-Android.apk`](https://github.com/iamtanzir/Digital-Note/releases/latest/download/DigitalNote-Android.apk) | "Install unknown apps" অনুমতি দিয়ে ইনস্টল করো |
+| 📱 iPhone / iPad | **[iamtanzir.github.io/Digital-Note](https://iamtanzir.github.io/Digital-Note/)** | Safari-তে খোলো → Share → **Add to Home Screen** → অফলাইনে অ্যাপের মতো চলে |
+| 📱 iOS (developer) | [`DigitalNote-iOS-unsigned.ipa`](https://github.com/iamtanzir/Digital-Note/releases/latest/download/DigitalNote-iOS-unsigned.ipa) | নিজের Apple signing identity দিয়ে sideload করতে হবে |
 
-`SHA256SUMS.txt` দিয়ে ডাউনলোড যাচাই করতে পারো।
-
-> সব ডেটা তোমার ডিভাইসেই থাকে — **ইন্টারনেট ছাড়াই** পুরো অ্যাপ চলে।
+সব ফাইলের চেকসাম: [`SHA256SUMS.txt`](https://github.com/iamtanzir/Digital-Note/releases/latest/download/SHA256SUMS.txt)
 
 ## ফিচার
 
 ### 📝 নোট
-- যোগ / সম্পন্ন / মুছা / সম্পন্ন মুছো — সব অফলাইনে কাজ করে
-- প্রতিটি পরিবর্তন তাৎক্ষণিকভাবে লোকাল storage-এ লেখা হয়
+- যোগ / সম্পন্ন / মুছা / সম্পন্ন মুছো — সব অফলাইনে
+- প্রতিটি পরিবর্তন সাথে সাথে লোকাল storage-এ সেভ হয় (ব্রাউজারে `localStorage`, ডেস্কটপে eframe storage)
+- টিক দেওয়া/তোলা, ডিলিট — রিলোডের পরেও থাকে
 
 ### 📚 স্কিলস (অফলাইন নলেজ বেস)
-Compile-time embed করা JSON ডেটা — ইনস্ট্যান্ট সার্চ, ক্যাটাগরি ফিল্টার,
-সিনট্যাক্স/ফরম্যাট + কীভাবে কাজ করে + উদাহরণসহ:
+ইনস্ট্যান্ট সার্চ, ক্যাটাগরি ফিল্টার, সিনট্যাক্স + কীভাবে কাজ করে + উদাহরণ:
 
 | প্যাক | এন্ট্রি | উদাহরণ |
 |---|---|---|
@@ -38,89 +37,64 @@ Compile-time embed করা JSON ডেটা — ইনস্ট্যান�
 | 🧮 গণিত | 17 | পিথাগোরাস, দ্বিঘাত, অবকলন/সমাকলন, ত্রিকোণমিতি, লগ, সম্ভাব্যতা, ম্যাট্রিক্স… |
 | ⚗️ রসায়নিক বিক্রিয়া | 16 | দহন, নিরপেক্ষকরণ, সালোকসংশ্লেষণ, মরিচা, Redox, হেবার, সাবান তৈরি… |
 
-নতুন ফরমুলা/সূত্র যোগ করতে শুধু `data/*.json`-এ একটি এন্ট্রি যোগ করো —
-কোনো server বা network লাগবে না।
+নতুন এন্ট্রি যোগ করতে শুধু `data/*.json`-এ একটা অবজেক্ট যোগ করো — বাকিটা অটোমেটিক।
 
-## কেন Rust / egui
+## আর্কিটেকচার (দুটো UI, একই ডেটা)
 
-- **দ্রুত**: Rust native machine code-এ কম্পাইল হয়; WASM-ও প্রায় native-speed।
-- **এক কোডবেস**: egui immediate-mode UI — কোনো DOM/JS bridge নেই, কম ওভারহেড।
-- **অফলাইন by design**: `eframe::Storage` নেটিভে ডিস্কে, Web-এ localStorage/IndexedDB-এ লেখে। কোনো সার্ভার লাগবে না।
-- **ছোট binary**: Release + LTO + panic=abort।
+| টার্গেট | প্রযুক্তি | কারণ |
+|---|---|---|
+| Windows / macOS / Linux | **Rust + egui/eframe** (`src/main.rs`) | একটাই নেটিভ বাইনারি, ছোট, দ্রুত, LTO |
+| Web + Android + iOS | **HTML/CSS/JS PWA** (`web/`) | ব্রাউজার বাংলা যুক্তাক্ষর/কার-চিহ্ন ঠিকভাবে শেপ করে |
 
-## প্রজেক্ট structure
+> কেন WASM নয়? egui-এর টেক্সট লেআউটে complex-script shaping নেই (শুধু `ab_glyph`)।
+> তাই বাংলা যুক্তাক্ষর ও ি-কার ভুল জায়গায় বসত — অক্ষরগুলো বক্স হয়ে যাওয়ার পাশাপাশি
+> পুরো লেখা পড়াই যেত না। ব্রাউজার এটা নিখুঁতভাবে পারে, তাই ওয়েব/মোবাইল UI স্ট্যাটিক PWA।
 
 ```
 Digital-Note/
-├─ Cargo.toml
-├─ Trunk.toml
-├─ build.ps1                # Windows-এ দুই বিল্ড একসাথে
-├─ src/main.rs              # পুরো অ্যাপ (UI + storage + logic)
-├─ data/                    # অফলাইন নলেজ JSON (66 entries)
-│  ├─ excel_formulas.json
-│  ├─ math.json
-│  └─ chemistry.json
-├─ index.html               # Web/WASM shell (Trunk)
-├─ tools/make_pwa.py         # WASM build → installable offline PWA (icons/manifest/SW)
-├─ web/dist/                # WASM বিল্ড আউটপুট
+├─ src/main.rs              # Rust desktop app (নোট + স্কিলস + storage)
+├─ data/                    # অফলাইন নলেজ JSON (৩ প্যাক, ৬৬ এন্ট্রি)
+├─ assets/fonts/            # Noto Sans Bengali + Noto Emoji subset (OFL 1.1)
+├─ web/                     # PWA source: index.html, styles.css, app.js, fonts
+├─ tools/build_web.py       # web/ + data/ → web/dist → PWA (icons/manifest/SW)
+├─ tools/make_pwa.py        # icons, manifest, offline service worker
 ├─ android/                 # Kotlin WebView shell (WebViewAssetLoader)
 ├─ ios/                     # SwiftUI shell (WKURLSchemeHandler + XcodeGen)
-├─ sync-web.ps1             # web/dist -> mobile shells এ কপি
-├─ .github/workflows/build-all.yml  # এক push-এ ৬ প্ল্যাটফর্ম
-├─ MOBILE.md                # Android/iOS shell গাইড
-└─ README.md
+└─ .github/workflows/build-all.yml
 ```
 
-Windows-এ এখনই rebuild করতে: `.\\build.ps1` (GNU toolchain + MinGW সেট করা আছে)।
+## বিল্ড
 
-### এক push-এ সব প্ল্যাটফর্ম
-`.github/workflows/build-all.yml` — GitHub-এ push দিলেই:
-Windows, Linux, macOS (universal), Web(WASM+PWA), Android(signed APK), iOS(IPA) —
-সব artifact তৈরি হয়, তারপর:
-- **GitHub Pages**-এ PWA deploy হয় (`https://iamtanzir.github.io/Digital-Note/`)
-- **GitHub Release**-এ প্রতিটি OS-এর ডাউনলোডযোগ্য ফাইল attach হয়
-
-Android/iOS job দুটো `needs: web`, অর্থাৎ একই WASM bundle দুই mobile shell-এ কপি হয়
-(`MOBILE.md` দেখো)। নিজের Mac থাকার দরকার নেই — CI-র `macos-latest` runner iOS build করে দেয়।
-
-Local-এ mobile shell-এ WASM কপি করতে: `.\\sync-web.ps1` (আগে `trunk build --release`)।
-
-## বিল্ড ও চালু
-
-> ✅ **Verified on this machine (Windows):** native binary ও Web/WASM বিল্ড দুটোই সফল।
-> Native: `target\release\digital_note.exe` (4.26 MB) · Web: `web\dist\` (WASM 2.7 MB)।
-
-### Native (Windows / macOS / Linux)
+### Desktop (Rust)
 ```bash
-cargo run --release
+cargo run --release          # বা: cargo build --release
+cargo test                   # date conversion unit test
 ```
 Binary: `target/release/digital_note(.exe)`
 
-### Web (WASM + PWA)
+### Web / PWA
 ```bash
-cargo install trunk
-rustup target add wasm32-unknown-unknown
-trunk build --release --public-url ./
-python tools/make_pwa.py web/dist      # icons + manifest + offline service worker
-trunk serve --release                  # http://localhost:8080
+python tools/build_web.py    # web/dist তৈরি + PWA (icons/manifest/SW)
+python -m http.server -d web/dist 8765
 ```
-`web/dist/` ফোল্ডারটি যেকোনো static host-এ (GitHub Pages, Netlify, নিজের সার্ভার) দিলেই চলবে।
-Service worker সব ফাইল cache করে রাখে, তাই **ইন্টারনেট ছাড়াও** খোলে এবং
-"Install"/"Add to Home Screen" করলে নেটিভ অ্যাপের মতো চলে।
 
-> নোট: `index.html` সরাসরি ডাবল-ক্লিক করে (`file://`) খুললে ব্রাউজার WASM fetch আটকে দেয় —
-> তাই ছোট একটা static server দরকার: `python -m http.server -d web/dist`।
-
-### Android / iOS
-`MOBILE.md` দেখো। (Android-এর জন্য Android NDK, iOS-এর জন্য macOS + Xcode লাগবে — এটা Apple/Google-এর সীমাবদ্ধতা, কোডের নয়।)
+### সব প্ল্যাটফর্ম একসাথে
+`main`-এ push করলেই GitHub Actions:
+1. Windows / Linux / macOS বাইনারি বানায়,
+2. PWA তৈরি করে **GitHub Pages**-এ deploy করে,
+3. Android APK (signed) ও iOS IPA বানায়,
+4. সব ফাইল **GitHub Release**-এ attach করে।
 
 ## অফলাইন কীভাবে কাজ করে
-
-- `NotesApp::new()` → `cc.storage` থেকে JSON লোড
-- `App::save()` + প্রতিটি পরিবর্তনে `frame.storage_mut()` → তাৎক্ষণিক write
-- Native: eframe-এর file storage (user data dir)
-- Web: eframe-এর web storage (localStorage)
-- "সিঙ্ক" বাটন বর্তমানে **simulated** — পরে যেকোনো HTTP client (reqwest) দিয়ে বাস্তব server sync যোগ করা যায়।
+- **Desktop:** `eframe::Storage` (user data dir) — প্রতিটি পরিবর্তনে লেখা হয়।
+- **Web/মোবাইল:** `localStorage` + service worker precache, তাই একবার খোলার পর
+  ইন্টারনেট ছাড়াই পুরো অ্যাপ চলে।
+- "সিঙ্ক" বাটন এখনো **simulated** (শুধু লোকাল ফ্ল্যাগ) — বাস্তব সার্ভার sync ভবিষ্যতে যোগ করা যাবে।
 
 ## ডেটা মডেল
-`Note { id, text, done, synced, created }` — serde দিয়ে JSON serialize।
+`Note { id, text, done, synced, created }` — দুই বিল্ডেই একই JSON shape, তাই
+একই `offline_notes_v1` key থেকে নোট পড়া যায়।
+
+## লাইসেন্স
+কোড: MIT। ফন্ট: Noto Sans Bengali ও Noto Emoji — SIL Open Font License 1.1
+(`assets/fonts/OFL.txt`)।

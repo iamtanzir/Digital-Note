@@ -79,32 +79,20 @@ jobs:
           if-no-files-found: error
 
   # ---------------------------------------------------------------------------
-  # Web / WASM — runs in any browser on any OS, including iOS.
-  # Built with a relative public URL so the same bundle works from
-  # GitHub Pages, a sub-path, and inside the Android/iOS WebView shells.
-  # Then post-processed into an installable, fully offline PWA.
+  # Web / PWA — plain HTML/CSS/JS, served from GitHub Pages and reused by the
+  # Android/iOS shells. It is deliberately not the Rust/WASM build: egui has no
+  # complex-script text shaping, so Bengali conjuncts and vowel signs rendered
+  # incorrectly there. Browsers shape them properly, and the app stays a tiny
+  # offline-first PWA.
   # ---------------------------------------------------------------------------
   web:
-    name: Web (WASM + PWA)
+    name: Web (PWA)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Rust (wasm target)
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32-unknown-unknown
-
-      - name: Install Trunk
-        uses: jetli/trunk-action@v0.5.0
-        with:
-          version: latest
-
-      - name: Build web
-        run: trunk build --release --public-url ./
-
-      - name: Make it an offline PWA
-        run: python3 tools/make_pwa.py web/dist
+      - name: Build static PWA
+        run: python3 tools/build_web.py
 
       - name: Upload web bundle
         uses: actions/upload-artifact@v4
@@ -113,7 +101,7 @@ jobs:
           path: web/dist
 
   # ---------------------------------------------------------------------------
-  # Android — native APK wrapping the same WASM UI (WebViewAssetLoader).
+  # Android — native APK wrapping the same web UI (WebViewAssetLoader).
   # Signed with a throwaway CI keystore so the APK can actually be installed;
   # an unsigned APK is rejected by Android.
   # ---------------------------------------------------------------------------
@@ -149,7 +137,7 @@ jobs:
           name: digital-note-web
           path: downloaded-web
 
-      - name: Sync WASM assets into Android shell
+      - name: Sync web assets into Android shell
         run: |
           mkdir -p app/src/main/assets/web
           cp -R ../downloaded-web/. app/src/main/assets/web/
@@ -173,7 +161,9 @@ jobs:
         run: |
           APK="$(ls app/build/outputs/apk/release/*.apk | head -n1)"
           unzip -l "$APK" | grep -q "assets/web/index.html"
-          unzip -l "$APK" | grep -q "assets/web/.*\.wasm"
+          unzip -l "$APK" | grep -q "assets/web/app.js"
+          unzip -l "$APK" | grep -q "assets/web/data/chemistry.json"
+          unzip -l "$APK" | grep -q "assets/web/fonts/noto-sans-bengali-400.woff2"
           unzip -l "$APK" | grep "assets/web/" | head -n 5
         working-directory: android
 
@@ -193,7 +183,7 @@ jobs:
           if-no-files-found: error
 
   # ---------------------------------------------------------------------------
-  # iOS — native app wrapping the same WASM UI (WKWebView + custom URL scheme)
+  # iOS — native app wrapping the same web UI (WKWebView + custom URL scheme)
   # Builds on GitHub's macOS runner, so no locally owned Mac is required.
   # The IPA is UNSIGNED; installing it needs an Apple signing identity.
   # ---------------------------------------------------------------------------
@@ -210,7 +200,7 @@ jobs:
           name: digital-note-web
           path: downloaded-web
 
-      - name: Sync WASM assets into iOS shell
+      - name: Sync web assets into iOS shell
         run: |
           mkdir -p DigitalNote/dist
           cp -R ../downloaded-web/. DigitalNote/dist/
@@ -237,7 +227,9 @@ jobs:
           APP=build/DerivedData/Build/Products/Release-iphoneos/DigitalNote.app
           ls -lh "$APP/dist"
           test -f "$APP/dist/index.html"
-          test -n "$(find "$APP/dist" -name '*.wasm' -print -quit)"
+          test -f "$APP/dist/app.js"
+          test -f "$APP/dist/data/math.json"
+          test -f "$APP/dist/fonts/noto-sans-bengali-400.woff2"
         working-directory: ios
 
       - name: Package unsigned IPA
