@@ -591,11 +591,11 @@ impl eframe::App for NotesApp {
 
             ui.separator();
             ui.horizontal_wrapped(|ui| {
-                ui.small("বানিয়েছেন A.K.M. Tanzir Ahmed");
+                ui.small("Developer: Tanzir Ahmed");
                 ui.small("·");
-                ui.hyperlink_to("GitHub", "https://github.com/iamtanzir");
+                ui.hyperlink_to("iamtanzir.github.io", "https://iamtanzir.github.io/");
                 ui.small("·");
-                ui.hyperlink_to("❤️ সাপোর্ট করো", "https://www.supportkori.com/tanzirahmed");
+                ui.hyperlink_to("Support Developer", "https://www.supportkori.com/tanzirahmed");
             });
         });
 

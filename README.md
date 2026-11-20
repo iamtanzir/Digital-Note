@@ -3,7 +3,7 @@
 দ্রুত, অফলাইন-first নোট অ্যাপ — সঙ্গে Excel ফরমুলা, গণিত ও রসায়নের রেফারেন্স।
 **Windows, macOS, Linux, Android, iOS** — সব জায়গায় চলে, কোনো অ্যাকাউন্ট বা সার্ভার লাগে না।
 
-> **বানিয়েছেন [A.K.M. Tanzir Ahmed](https://github.com/iamtanzir)**
+> **Developer: [Tanzir Ahmed](https://iamtanzir.github.io/)**
 > ভালো লাগলে একটু [সাপোর্ট করো](https://www.supportkori.com/tanzirahmed) ❤️
 
 ## ⬇️ ডাউনলোড
