@@ -161,8 +161,11 @@ jobs:
 
       - name: Verify APK signature
         run: |
+          ls -l app/build/outputs/apk/release/
+          APK="$(ls app/build/outputs/apk/release/*.apk | head -n1)"
           APKSIGNER="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name apksigner | sort | tail -n1)"
-          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk
+          "$APKSIGNER" verify --print-certs "$APK"
+        working-directory: android
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -253,8 +256,6 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

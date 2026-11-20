@@ -37,9 +37,9 @@ def _rounded(x, y, x0, y0, x1, y1, r):
     return (x - cx) ** 2 + (y - cy) ** 2 <= r * r
 
 
-def _pixel(x, y, s):
+def _pixel(x, y, s, rounded=True):
     """Colour of the icon at a point, s = icon size in device pixels."""
-    if not _rounded(x, y, 0, 0, s - 1, s - 1, 0.22 * s):
+    if rounded and not _rounded(x, y, 0, 0, s - 1, s - 1, 0.22 * s):
         return (0, 0, 0, 0)
 
     # Vertical gradient background.
@@ -65,10 +65,10 @@ def _pixel(x, y, s):
     return colour
 
 
-def _icon(size: int) -> bytes:
+def _icon(size: int, rounded: bool = True) -> bytes:
     ss = 2  # supersampling factor for smooth edges
     big = size * ss
-    rows = [[_pixel(x, y, big) for x in range(big)] for y in range(big)]
+    rows = [[_pixel(x, y, big, rounded) for x in range(big)] for y in range(big)]
 
     raw = bytearray()
     for y in range(size):
@@ -134,7 +134,7 @@ def main() -> int:
     for size in (192, 512):
         write(f"icon-{size}.png", _icon(size))
     write("icon-180.png", _icon(180))
-    write("icon-maskable-512.png", _icon(512))
+    write("icon-maskable-512.png", _icon(512, rounded=False))
 
     manifest = {
         "name": "Digital Note",
