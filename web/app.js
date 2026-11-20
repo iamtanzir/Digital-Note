@@ -490,6 +490,7 @@
     { cat: "Image", id: "imgrotate", name: "Rotate / Flip Image", icon: "🔃" },
     { cat: "Image", id: "watermark", name: "Add Watermark", icon: "💧" },
     { cat: "Image", id: "imgcrop", name: "Crop Image", icon: "✂️" },
+    { cat: "PDF", id: "img2pdf", name: "Image to PDF", icon: "📄" },
   ];
 
   const toolsState = { active: "json" };
@@ -626,6 +627,7 @@
     imgrotate: renderImgrotateTool,
     watermark: renderWatermarkTool,
     imgcrop: renderCropTool,
+    img2pdf: renderImg2pdfTool,
   };
 
   function renderJsonTool() {
@@ -2092,6 +2094,53 @@
   }
 
   /* ------------------------------------------------------------ tools registry (extra) */
+
+  /* ------------------------------------------------------------ pdf (minimal) */
+
+  function renderImg2pdfTool() {
+    const input = document.createElement("input");
+    input.type = "file"; input.accept = "image/*";
+    const out = el("div", "tool-output", "");
+    const btn = el("button", "primary", "PDF বানাও");
+    let currentImg = null, currentFile = null;
+    input.addEventListener("change", () => loadImageFile(input, (img, file) => { currentImg = img; currentFile = file; out.textContent = "লোড হয়েছে: " + img.width + "×" + img.height; }));
+    btn.addEventListener("click", () => {
+      if (!currentImg) { out.textContent = "❌ ছবি দাও"; out.classList.add("is-error"); return; }
+      const canvas = document.createElement("canvas");
+      canvas.width = currentImg.width; canvas.height = currentImg.height;
+      canvas.getContext("2d").drawImage(currentImg, 0, 0);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+      const base64 = dataUrl.split(",")[1];
+      const w = currentImg.width, h = currentImg.height;
+      // Minimal PDF with one JPEG image.
+      const imgBytes = atob(base64);
+      let pdf = "%PDF-1.4\n";
+      const offsets = [];
+      function obj(body) { offsets.push(pdf.length); pdf += body + "\n"; return offsets.length; }
+      obj("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj");
+      obj("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj");
+      obj("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + w + " " + h + "] /Contents 4 0 R /Resources << /XObject << /Im0 5 0 R >> >> >>\nendobj");
+      const stream = "q " + w + " 0 0 " + h + " 0 0 cm /Im0 Do Q";
+      obj("4 0 obj\n<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream\nendobj");
+      offsets.push(pdf.length);
+      const imgObjNum = 5;
+      pdf += imgObjNum + " 0 obj\n<< /Type /XObject /Subtype /Image /Width " + w + " /Height " + h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + imgBytes.length + " >>\nstream\n";
+      pdf += imgBytes;
+      pdf += "\nendstream\nendobj\n";
+      const xrefPos = pdf.length;
+      pdf += "xref\n0 " + (offsets.length + 1) + "\n0000000000 65535 f \n";
+      for (const off of offsets) pdf += String(off).padStart(10, "0") + " 00000 n \n";
+      pdf += "trailer\n<< /Size " + (offsets.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF";
+      const blob = new Blob([pdf], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      out.textContent = "";
+      const link = el("a", "ghost", "ডাউনলোড (PDF)");
+      link.href = url; link.download = "image.pdf";
+      out.append(link);
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Image to PDF"), input, btn, out);
+  }
 
   /* ------------------------------------------------------------ wiring */
 
