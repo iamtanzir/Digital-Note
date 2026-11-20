@@ -1,7 +1,74 @@
 use eframe::egui;
 use serde::{Deserialize, Serialize};
+use std::sync::Arc;
 
 const STORAGE_KEY: &str = "offline_notes_v1";
+
+// ---------------------------------------------------------------------------
+// Fonts
+//
+// egui's built-in fonts cover Latin only. Without a Bengali font every Bengali
+// label was drawn as an empty box ("tofu"), which is what the deployed PWA
+// showed. The Bengali and emoji fonts below are bundled into the binary at
+// compile time, so the app looks the same on every platform and still works
+// completely offline (nothing is fetched at runtime).
+//
+// Noto Sans Bengali — SIL Open Font License 1.1 (see assets/fonts/OFL.txt)
+// Noto Emoji        — SIL Open Font License 1.1 (subset: only the glyphs the
+//                     UI uses, so it stays ~16 KB instead of ~2 MB)
+// ---------------------------------------------------------------------------
+
+const FONT_BENGALI: &[u8] = include_bytes!("../assets/fonts/NotoSansBengali-Regular.ttf");
+const FONT_EMOJI: &[u8] = include_bytes!("../assets/fonts/NotoEmoji-Regular.ttf");
+
+fn install_fonts(ctx: &egui::Context) {
+    let mut fonts = egui::FontDefinitions::default();
+
+    fonts.font_data.insert(
+        "noto-bengali".to_owned(),
+        Arc::new(egui::FontData::from_static(FONT_BENGALI)),
+    );
+    fonts.font_data.insert(
+        "noto-emoji".to_owned(),
+        Arc::new(egui::FontData::from_static(FONT_EMOJI)),
+    );
+
+    // Appended, not prepended: Latin keeps egui's default look and only the
+    // glyphs the defaults are missing (Bengali, emoji) come from these fonts.
+    for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
+        let fallbacks = fonts.families.entry(family).or_default();
+        fallbacks.push("noto-bengali".to_owned());
+        fallbacks.push("noto-emoji".to_owned());
+    }
+
+    ctx.set_fonts(fonts);
+}
+
+// ---------------------------------------------------------------------------
+// Persistence
+//
+// eframe hands the app a `Storage` only on native builds, so on the web the
+// notes were never written anywhere and vanished on every reload — the app
+// claimed to be "offline-first" but stored nothing. The web build writes to
+// `localStorage` itself.
+// ---------------------------------------------------------------------------
+
+#[cfg(target_arch = "wasm32")]
+mod web_storage {
+    fn store() -> Option<web_sys::Storage> {
+        web_sys::window()?.local_storage().ok()?
+    }
+
+    pub fn get(key: &str) -> Option<String> {
+        store()?.get_item(key).ok()?
+    }
+
+    pub fn set(key: &str, value: &str) {
+        if let Some(storage) = store() {
+            let _ = storage.set_item(key, value);
+        }
+    }
+}
 
 // ---------------------------------------------------------------------------
 // Data models
@@ -102,9 +169,16 @@ struct NotesApp {
 
 impl NotesApp {
     fn new(cc: &eframe::CreationContext<'_>) -> Self {
-        let notes = cc
-            .storage
-            .and_then(|s| s.get_string(STORAGE_KEY))
+        install_fonts(&cc.egui_ctx);
+
+        #[allow(unused_mut)]
+        let mut stored = cc.storage.and_then(|s| s.get_string(STORAGE_KEY));
+        #[cfg(target_arch = "wasm32")]
+        {
+            stored = stored.or_else(|| web_storage::get(STORAGE_KEY));
+        }
+
+        let notes = stored
             .and_then(|json| serde_json::from_str::<Vec<Note>>(&json).ok())
             .unwrap_or_default();
 
@@ -141,6 +215,21 @@ impl NotesApp {
         self.draft.clear();
         self.status = "নোট যোগ হয়েছে · অফলাইনে সেভ".to_owned();
         self.needs_save = true;
+    }
+
+    /// Writes the notes to whichever store this platform has: eframe's storage
+    /// file on native, `localStorage` on the web.
+    fn persist(&self, storage: Option<&mut dyn eframe::Storage>) {
+        let Ok(json) = serde_json::to_string(&self.notes) else {
+            return;
+        };
+
+        if let Some(storage) = storage {
+            storage.set_string(STORAGE_KEY, json.clone());
+        }
+
+        #[cfg(target_arch = "wasm32")]
+        web_storage::set(STORAGE_KEY, &json);
     }
 
     fn simulated_sync(&mut self) {
@@ -196,9 +285,12 @@ impl NotesApp {
             }
 
             let mut to_delete = None;
+            let mut toggled = false;
             for note in &mut self.notes {
                 ui.horizontal(|ui| {
-                    ui.checkbox(&mut note.done, "");
+                    if ui.checkbox(&mut note.done, "").changed() {
+                        toggled = true;
+                    }
                     let label = if note.done {
                         egui::RichText::new(note.text.as_str())
                             .strikethrough()
@@ -224,6 +316,11 @@ impl NotesApp {
             if let Some(id) = to_delete {
                 self.notes.retain(|n| n.id != id);
                 self.status = "নোট মুছে ফেলা হয়েছে".to_owned();
+                self.needs_save = true;
+            }
+            // Ticking a checkbox used to change the UI only — the new state was
+            // never written, so it came back unticked after a restart.
+            if toggled {
                 self.needs_save = true;
             }
         });
@@ -379,9 +476,7 @@ impl NotesApp {
 
 impl eframe::App for NotesApp {
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
-        if let Ok(json) = serde_json::to_string(&self.notes) {
-            storage.set_string(STORAGE_KEY, json);
-        }
+        self.persist(Some(storage));
     }
 
     fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
@@ -420,26 +515,51 @@ impl eframe::App for NotesApp {
 
         // Single save point — avoids borrowing `frame` mutably inside UI closures.
         if self.needs_save {
-            if let Some(storage) = frame.storage_mut() {
-                if let Ok(json) = serde_json::to_string(&self.notes) {
-                    storage.set_string(STORAGE_KEY, json);
-                }
-            }
+            self.persist(frame.storage_mut());
             self.needs_save = false;
         }
     }
 }
 
+/// Today as `DD/MM/YYYY`.
+///
+/// The previous version approximated a year as 365 days and a month as 30 days,
+/// so every date it produced was wrong (Nov 2026 came out as 09/01/2026).
+/// This is the standard civil-from-days conversion and is exact for any date.
 fn date_stamp() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or(0);
-    let days = secs / 86_400;
-    let year = 1970 + days / 365;
-    let month = (days % 365) / 30 + 1;
-    let day = (days % 30) + 1;
+    let (year, month, day) = civil_from_days((secs / 86_400) as i64);
     format!("{day:02}/{month:02}/{year}")
+}
+
+/// Howard Hinnant's `civil_from_days`: days since 1970-01-01 → (year, month, day).
+fn civil_from_days(days: i64) -> (i64, u32, u32) {
+    let z = days + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = (z - era * 146_097) as u64; // [0, 146096]
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365; // [0, 399]
+    let y = yoe as i64 + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100); // [0, 365]
+    let mp = (5 * doy + 2) / 153; // [0, 11]
+    let d = (doy - (153 * mp + 2) / 5 + 1) as u32; // [1, 31]
+    let m = if mp < 10 { mp + 3 } else { mp - 9 } as u32; // [1, 12]
+    (if m <= 2 { y + 1 } else { y }, m, d)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::civil_from_days;
+
+    #[test]
+    fn known_dates() {
+        assert_eq!(civil_from_days(0), (1970, 1, 1));
+        assert_eq!(civil_from_days(11_016), (2000, 2, 29));
+        assert_eq!(civil_from_days(20_725), (2026, 11, 20));
+        assert_eq!(civil_from_days(19_723), (2024, 1, 1));
+    }
 }
 
 // ---------------------------------------------------------------------------
