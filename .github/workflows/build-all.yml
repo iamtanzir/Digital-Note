@@ -5,6 +5,9 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   # ---------------------------------------------------------------------------
   # Native desktop: Windows, Linux, macOS — one Rust codebase, three binaries
@@ -96,12 +99,6 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android platform 35
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
       - name: Download web bundle
         uses: actions/download-artifact@v4
         with:
@@ -180,5 +177,57 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: digital-note-ios
-          path: ios/DigitalNote-unsigned.ipa
+          path: ios/build/DigitalNote-unsigned.ipa
           if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # Release — publishes human-friendly downloads on the GitHub Releases page
+  # so anyone can grab the right file for their OS without touching Actions.
+  # ---------------------------------------------------------------------------
+  release:
+    name: Publish release
+    needs: [native, web, android, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Prepare release files
+        run: |
+          mkdir -p release
+          cp artifacts/digital-note-windows-latest/digital_note.exe   release/DigitalNote-Windows-x64.exe
+          cp artifacts/digital-note-ubuntu-latest/digital_note         release/DigitalNote-Linux-x64
+          cp artifacts/digital-note-macos-latest/digital_note          release/DigitalNote-macOS-x64
+          cp artifacts/digital-note-android/app-release-unsigned.apk   release/DigitalNote-Android.apk
+          cp artifacts/digital-note-ios/DigitalNote-unsigned.ipa       release/DigitalNote-iOS-unsigned.ipa
+          (cd artifacts/digital-note-web && zip -qr ../../release/DigitalNote-Web.zip .)
+          ls -lh release
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Digital Note v1.0.0
+          make_latest: true
+          body: |
+            ## Digital Note — offline notes + skills for every OS
+
+            Download the file for your device:
+
+            | Your device | Download |
+            |---|---|
+            | 🪟 Windows 10/11 (64-bit) | `DigitalNote-Windows-x64.exe` |
+            | 🐧 Linux (64-bit) | `DigitalNote-Linux-x64` |
+            | 🍎 macOS (Intel) | `DigitalNote-macOS-x64` |
+            | 🌐 Any OS (browser) | `DigitalNote-Web.zip` — unzip and open `index.html` |
+            | 🤖 Android | `DigitalNote-Android.apk` (allow "unknown sources") |
+            | 📱 iOS | `DigitalNote-iOS-unsigned.ipa` (needs sideloading/signing) |
+
+            All data is stored locally; the app works fully offline.
+            APK/IPA are unsigned — sign them with your own key for store distribution.
+          files: release/*
+          fail_on_unmatched_files: true

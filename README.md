@@ -3,6 +3,23 @@
 Rust + **egui/eframe** দিয়ে বানানো দ্রুত, অফলাইন-first নোট ও নলেজ অ্যাপ।
 একটাই UI/বিজনেস লজিক কোড → **Windows, macOS, Linux, Web(WASM), Android, iOS**।
 
+## ⬇️ ডাউনলোড (সরাসরি ব্যবহারের জন্য)
+
+কোনো কোড/বিল্ড লাগবে না — নিজের OS অনুযায়ী ফাইল নামিয়ে চালাও:
+
+**👉 [সর্বশেষ Release থেকে ডাউনলোড করুন](https://github.com/iamtanzir/Digital-Note/releases/latest)**
+
+| তোমার ডিভাইস | ফাইল | চালানোর নিয়ম |
+|---|---|---|
+| 🪟 Windows 10/11 (64-bit) | `DigitalNote-Windows-x64.exe` | ডাবল-ক্লিক |
+| 🐧 Linux (64-bit) | `DigitalNote-Linux-x64` | `chmod +x` করে চালাও |
+| 🍎 macOS (Intel) | `DigitalNote-macOS-x64` | `chmod +x` করে চালাও (Gatekeeper: right-click → Open) |
+| 🌐 যেকোনো OS (ব্রাউজার) | `DigitalNote-Web.zip` | unzip করে `index.html` খোলো |
+| 🤖 Android | `DigitalNote-Android.apk` | "Unknown sources" allow করে install |
+| 📱 iOS | `DigitalNote-iOS-unsigned.ipa` | sideload/signing লাগবে (Apple-এর নিয়ম) |
+
+> সব ডেটা ডিভাইসেই থাকে — **ইন্টারনেট ছাড়াই** পুরো অ্যাপ চলে।
+
 ## ফিচার
 
 ### 📝 নোট
