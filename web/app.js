@@ -410,17 +410,77 @@
   /* ------------------------------------------------------------ tools */
 
   const TOOLS = [
-    { id: "json", name: "JSON ফরম্যাট / ভ্যালিডেট", icon: "🧩" },
-    { id: "base64", name: "Base64 এনকোড / ডিকোড", icon: "🔤" },
-    { id: "url", name: "URL এনকোড / ডিকোড", icon: "🔗" },
-    { id: "base", name: "সংখ্যার বেস রূপান্তর", icon: "🔢" },
-    { id: "unit", name: "ইউনিট রূপান্তর", icon: "📏" },
-    { id: "color", name: "কালার রূপান্তর", icon: "🎨" },
-    { id: "password", name: "পাসওয়ার্ড জেনারেটর", icon: "🔐" },
-    { id: "uuid", name: "UUID জেনারেটর", icon: "🆔" },
-    { id: "counter", name: "শব্দ / অক্ষর কাউন্টার", icon: "📊" },
-    { id: "regex", name: "Regex টেস্টার", icon: "🔍" },
-    { id: "timestamp", name: "টাইমস্ট্যাম্প ↔ তারিখ", icon: "⏱️" },
+    // Text
+    { cat: "Text", id: "wordcount", name: "Word / Char Counter", icon: "📝" },
+    { cat: "Text", id: "caseconv", name: "Case Converter", icon: "🔤" },
+    { cat: "Text", id: "dedup", name: "Remove Duplicate Lines", icon: "🧹" },
+    { cat: "Text", id: "sortlines", name: "Text Sorter", icon: "📊" },
+    { cat: "Text", id: "linebreak", name: "Line Break Remover", icon: "↩️" },
+    { cat: "Text", id: "reverse", name: "Text Reverser", icon: "🔄" },
+    { cat: "Text", id: "slug", name: "Slug Generator", icon: "🔗" },
+    { cat: "Text", id: "lorem", name: "Lorem Ipsum Generator", icon: "📄" },
+    { cat: "Text", id: "htmlstrip", name: "HTML Tag Remover", icon: "✂️" },
+    { cat: "Text", id: "extraspace", name: "Remove Extra Spaces", icon: "␣" },
+    { cat: "Text", id: "diff", name: "Text Diff Checker", icon: "🔍" },
+    { cat: "Text", id: "morse", name: "Morse Code Translator", icon: "📡" },
+    { cat: "Text", id: "tts", name: "Text to Speech", icon: "🔊" },
+    { cat: "Text", id: "stt", name: "Speech to Text", icon: "🎤" },
+    // Image
+    { cat: "Image", id: "img2b64", name: "Image to Base64", icon: "🖼️" },
+    { cat: "Image", id: "b642img", name: "Base64 to Image", icon: "🖼️" },
+    { cat: "Image", id: "colorpicker", name: "Color Picker", icon: "🎨" },
+    { cat: "Image", id: "qrcode", name: "QR Code Generator", icon: " 대하여" },
+    // Calculators
+    { cat: "Calculators", id: "percent", name: "Percentage Calculator", icon: "％" },
+    { cat: "Calculators", id: "age", name: "Age Calculator", icon: "🎂" },
+    { cat: "Calculators", id: "bmi", name: "BMI Calculator", icon: "⚖️" },
+    { cat: "Calculators", id: "emi", name: "EMI Calculator", icon: "🏦" },
+    { cat: "Calculators", id: "discount", name: "Discount Calculator", icon: "🏷️" },
+    { cat: "Calculators", id: "tempconv", name: "Temperature Converter", icon: "🌡️" },
+    { cat: "Calculators", id: "timedur", name: "Time Duration", icon: "⏱️" },
+    { cat: "Calculators", id: "tip", name: "Tip Calculator", icon: "💵" },
+    { cat: "Calculators", id: "compound", name: "Compound Interest", icon: "📈" },
+    { cat: "Calculators", id: "calorie", name: "Calorie Calculator", icon: "🔥" },
+    { cat: "Calculators", id: "unit2", name: "Unit Converter", icon: "📏" },
+    // Developer
+    { cat: "Developer", id: "json", name: "JSON Formatter", icon: "🧩" },
+    { cat: "Developer", id: "base64", name: "Base64 Encode/Decode", icon: "🔤" },
+    { cat: "Developer", id: "url", name: "URL Encode/Decode", icon: "🔗" },
+    { cat: "Developer", id: "base", name: "Number Base Converter", icon: "🔢" },
+    { cat: "Developer", id: "color", name: "Color Converter", icon: "🎨" },
+    { cat: "Developer", id: "password", name: "Password Generator", icon: "🔐" },
+    { cat: "Developer", id: "uuid", name: "UUID Generator", icon: "🆔" },
+    { cat: "Developer", id: "counter", name: "Word/Char Counter", icon: "📊" },
+    { cat: "Developer", id: "regex", name: "Regex Tester", icon: "🔍" },
+    { cat: "Developer", id: "timestamp", name: "Timestamp Converter", icon: "⏱️" },
+    { cat: "Developer", id: "jwt", name: "JWT Decoder", icon: "🗝️" },
+    { cat: "Developer", id: "md2html", name: "Markdown to HTML", icon: "📝" },
+    { cat: "Developer", id: "sqlfmt", name: "SQL Formatter", icon: "🗃️" },
+    { cat: "Developer", id: "htmlfmt", name: "HTML Formatter", icon: "🌐" },
+    { cat: "Developer", id: "cssmin", name: "CSS Minifier", icon: "🗜️" },
+    { cat: "Developer", id: "jsmin", name: "JS Minifier", icon: "🗜️" },
+    // Data
+    { cat: "Data", id: "csv2json", name: "CSV to JSON", icon: "📊" },
+    { cat: "Data", id: "json2csv", name: "JSON to CSV", icon: "📊" },
+    { cat: "Data", id: "wordfreq", name: "Word Frequency", icon: "📈" },
+    { cat: "Data", id: "shuffle", name: "List Randomizer", icon: "🔀" },
+    { cat: "Data", id: "randnum", name: "Random Number Gen", icon: "🎲" },
+    { cat: "Data", id: "tablegen", name: "Table Generator", icon: "🗂️" },
+    { cat: "Data", id: "yaml2json", name: "YAML to JSON", icon: "🔄" },
+    { cat: "Data", id: "picker", name: "Random Picker Wheel", icon: "🎡" },
+    // Security
+    { cat: "Security", id: "md5", name: "MD5 Generator", icon: "🔒" },
+    { cat: "Security", id: "sha256", name: "SHA-256 Generator", icon: "🔒" },
+    { cat: "Security", id: "pwstrength", name: "Password Strength", icon: "🛡️" },
+    { cat: "Security", id: "token", name: "Random Token Gen", icon: "🎫" },
+    { cat: "Security", id: "aes", name: "Text Encrypt/Decrypt", icon: "🔐" },
+    // Student
+    { cat: "Student", id: "gpa", name: "SSC/HSC GPA Calc", icon: "🎓" },
+    { cat: "Student", id: "cgpa", name: "CGPA Calculator", icon: "🎓" },
+    { cat: "Student", id: "gradec", name: "Grade Converter", icon: "🔄" },
+    { cat: "Student", id: "countdown", name: "Exam Countdown", icon: "⏳" },
+    { cat: "Student", id: "pomodoro", name: "Pomodoro Timer", icon: "🍅" },
+    { cat: "Student", id: "stopwatch", name: "Stopwatch & Timer", icon: "⏱️" },
   ];
 
   const toolsState = { active: "json" };
@@ -446,11 +506,17 @@
   function renderTools() {
     const select = $("tool-select");
     if (!select.options.length) {
-      for (const t of TOOLS) {
-        const opt = document.createElement("option");
-        opt.value = t.id;
-        opt.textContent = t.icon + " " + t.name;
-        select.append(opt);
+      const cats = [...new Set(TOOLS.map((t) => t.cat))];
+      for (const cat of cats) {
+        const group = document.createElement("optgroup");
+        group.label = cat;
+        for (const t of TOOLS.filter((x) => x.cat === cat)) {
+          const opt = document.createElement("option");
+          opt.value = t.id;
+          opt.textContent = t.icon + " " + t.name;
+          group.append(opt);
+        }
+        select.append(group);
       }
       select.value = toolsState.active;
       select.addEventListener("change", () => {
@@ -470,6 +536,39 @@
   }
 
   const TOOL_RENDERERS = {
+    // text
+    wordcount: renderWordcountTool,
+    caseconv: renderCaseconvTool,
+    dedup: renderDedupTool,
+    sortlines: renderSortlinesTool,
+    linebreak: renderLinebreakTool,
+    reverse: renderReverseTool,
+    slug: renderSlugTool,
+    lorem: renderLoremTool,
+    htmlstrip: renderHtmlstripTool,
+    extraspace: renderExtraspaceTool,
+    diff: renderDiffTool,
+    morse: renderMorseTool,
+    tts: renderTtsTool,
+    stt: renderSttTool,
+    // image
+    img2b64: renderImg2b64Tool,
+    b642img: renderB642imgTool,
+    colorpicker: renderColorpickerTool,
+    qrcode: renderQrcodeTool,
+    // calculators
+    percent: renderPercentTool,
+    age: renderAgeTool,
+    bmi: renderBmiTool,
+    emi: renderEmiTool,
+    discount: renderDiscountTool,
+    tempconv: renderTempconvTool,
+    timedur: renderTimedurTool,
+    tip: renderTipTool,
+    compound: renderCompoundTool,
+    calorie: renderCalorieTool,
+    unit2: renderUnit2Tool,
+    // developer
     json: renderJsonTool,
     base64: renderBase64Tool,
     url: renderUrlTool,
@@ -481,6 +580,34 @@
     counter: renderCounterTool,
     regex: renderRegexTool,
     timestamp: renderTimestampTool,
+    jwt: renderJwtTool,
+    md2html: renderMd2htmlTool,
+    sqlfmt: renderSqlfmtTool,
+    htmlfmt: renderHtmlfmtTool,
+    cssmin: renderCssminTool,
+    jsmin: renderJsminTool,
+    // data
+    csv2json: renderCsv2jsonTool,
+    json2csv: renderJson2csvTool,
+    wordfreq: renderWordfreqTool,
+    shuffle: renderShuffleTool,
+    randnum: renderRandnumTool,
+    tablegen: renderTablegenTool,
+    yaml2json: renderYaml2jsonTool,
+    picker: renderPickerTool,
+    // security
+    md5: renderMd5Tool,
+    sha256: renderSha256Tool,
+    pwstrength: renderPwstrengthTool,
+    token: renderTokenTool,
+    aes: renderAesTool,
+    // student
+    gpa: renderGpaTool,
+    cgpa: renderCgpaTool,
+    gradec: renderGradecTool,
+    countdown: renderCountdownTool,
+    pomodoro: renderPomodoroTool,
+    stopwatch: renderStopwatchTool,
   };
 
   function renderJsonTool() {
@@ -687,6 +814,997 @@
     });
     return toolCard(el("h3", "", "টাইমস্ট্যাম্প ↔ তারিখ"), input, btn, out);
   }
+
+  /* ------------------------------------------------------------ text tools */
+
+  function renderWordcountTool() {
+    const input = makeInput("textarea", { rows: "6", placeholder: "টেক্সট লেখো…", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "গণনা");
+    btn.addEventListener("click", () => {
+      const t = input.value;
+      const words = t.trim() ? t.trim().split(/\s+/).length : 0;
+      const chars = t.length;
+      const charsNoSpace = t.replace(/\s/g, "").length;
+      const lines = t ? t.split("\n").length : 0;
+      const sentences = t.trim() ? (t.match(/[.!?।]+/g) || []).length : 0;
+      const paragraphs = t.trim() ? t.trim().split(/\n\s*\n/).length : 0;
+      out.textContent = "শব্দ: " + words + "\nঅক্ষর (স্পেসসহ): " + chars + "\nঅক্ষর (স্পেসবিহীন): " + charsNoSpace + "\nলাইন: " + lines + "\nবাক্য: " + sentences + "\nঅনুচ্ছেদ: " + paragraphs;
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Word / Character Counter"), input, btn, out);
+  }
+
+  function renderCaseconvTool() {
+    const input = makeInput("textarea", { rows: "4", placeholder: "টেক্সট…", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const buttons = [
+      ["UPPERCASE", (s) => s.toUpperCase()],
+      ["lowercase", (s) => s.toLowerCase()],
+      ["Title Case", (s) => s.replace(/\w\S*/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())],
+      ["Sentence case", (s) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase()],
+      ["aLtErNaTiNg", (s) => s.split("").map((c, i) => i % 2 ? c.toLowerCase() : c.toUpperCase()).join("")],
+      ["inverse", (s) => s.split("").map((c) => c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()).join("")],
+    ];
+    const wrap = el("div", "tool-actions");
+    for (const [label, fn] of buttons) {
+      const b = el("button", "ghost", label);
+      b.addEventListener("click", () => { out.textContent = fn(input.value); out.classList.remove("is-error"); });
+      wrap.append(b);
+    }
+    return toolCard(el("h3", "", "Case Converter"), input, wrap, out);
+  }
+
+  function renderDedupTool() {
+    const input = makeInput("textarea", { rows: "6", placeholder: "প্রতি লাইনে একটি আইটেম…", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "ডুপ্লিকেট মুছো");
+    btn.addEventListener("click", () => {
+      const lines = input.value.split("\n");
+      const seen = new Set();
+      const unique = [];
+      for (const l of lines) { if (!seen.has(l)) { seen.add(l); unique.push(l); } }
+      out.textContent = unique.join("\n") + "\n\nমুছে ফেলা হয়েছে: " + (lines.length - unique.length) + " লাইন";
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Remove Duplicate Lines"), input, btn, out);
+  }
+
+  function renderSortlinesTool() {
+    const input = makeInput("textarea", { rows: "6", placeholder: "লাইনগুলো…", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btns = [
+      ["A→Z", (a, b) => a.localeCompare(b)],
+      ["Z→A", (a, b) => b.localeCompare(a)],
+      ["দৈর্ঘ্য↑", (a, b) => a.length - b.length],
+      ["সংখ্যা↑", (a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0)],
+    ];
+    const wrap = el("div", "tool-actions");
+    for (const [label, cmp] of btns) {
+      const b = el("button", "ghost", label);
+      b.addEventListener("click", () => {
+        const lines = input.value.split("\n");
+        lines.sort(cmp);
+        out.textContent = lines.join("\n");
+        out.classList.remove("is-error");
+      });
+      wrap.append(b);
+    }
+    return toolCard(el("h3", "", "Text Sorter"), input, wrap, out);
+  }
+
+  function renderLinebreakTool() {
+    const input = makeInput("textarea", { rows: "6", placeholder: "টেক্সট…", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "লাইন ব্রেক মুছো");
+    btn.addEventListener("click", () => {
+      out.textContent = input.value.replace(/\r?\n/g, " ").replace(/\s+/g, " ").trim();
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Line Break Remover"), input, btn, out);
+  }
+
+  function renderReverseTool() {
+    const input = makeInput("textarea", { rows: "4", placeholder: "টেক্সট…", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const wrap = el("div", "tool-actions");
+    const b1 = el("button", "ghost", "অক্ষর উল্টাও");
+    b1.addEventListener("click", () => { out.textContent = input.value.split("").reverse().join(""); out.classList.remove("is-error"); });
+    const b2 = el("button", "ghost", "শব্দ উল্টাও");
+    b2.addEventListener("click", () => { out.textContent = input.value.split(/\s+/).reverse().join(" "); out.classList.remove("is-error"); });
+    wrap.append(b1, b2);
+    return toolCard(el("h3", "", "Text Reverser"), input, wrap, out);
+  }
+
+  function renderSlugTool() {
+    const input = makeInput("input", { type: "text", placeholder: "My Blog Post Title", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "স্লাগ বানাও");
+    btn.addEventListener("click", () => {
+      const slug = input.value.toLowerCase().trim()
+        .replace(/[^\w\s-]/g, "")
+        .replace(/[\s_-]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      out.textContent = slug;
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Slug Generator"), input, btn, out);
+  }
+
+  function renderLoremTool() {
+    const input = makeInput("input", { type: "number", value: "3", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "জেনারেট");
+    const words = "lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua".split(" ");
+    btn.addEventListener("click", () => {
+      const n = Math.max(1, Math.min(20, parseInt(input.value, 10) || 3));
+      const paras = [];
+      for (let p = 0; p < n; p++) {
+        const len = 40 + Math.floor(Math.random() * 40);
+        const sent = [];
+        for (let i = 0; i < len; i++) sent.push(words[Math.floor(Math.random() * words.length)]);
+        paras.push(sent.join(" ").charAt(0).toUpperCase() + sent.join(" ").slice(1) + ".");
+      }
+      out.textContent = paras.join("\n\n");
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Lorem Ipsum Generator"), input, btn, out);
+  }
+
+  function renderHtmlstripTool() {
+    const input = makeInput("textarea", { rows: "6", placeholder: "<p>Hello <b>world</b></p>", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "ট্যাগ মুছো");
+    btn.addEventListener("click", () => {
+      out.textContent = input.value.replace(/<[^>]*>/g, "");
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "HTML Tag Remover"), input, btn, out);
+  }
+
+  function renderExtraspaceTool() {
+    const input = makeInput("textarea", { rows: "6", placeholder: "টেক্সট…", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "স্পেস মুছো");
+    btn.addEventListener("click", () => {
+      out.textContent = input.value.replace(/\s+/g, " ").trim();
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Remove Extra Spaces"), input, btn, out);
+  }
+
+  function renderDiffTool() {
+    const a = makeInput("textarea", { rows: "5", placeholder: "টেক্সট A…", class: "tool-textarea" });
+    const b = makeInput("textarea", { rows: "5", placeholder: "টেক্সট B…", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "তুলনা করো");
+    btn.addEventListener("click", () => {
+      const la = a.value.split("\n");
+      const lb = b.value.split("\n");
+      const max = Math.max(la.length, lb.length);
+      const lines = [];
+      for (let i = 0; i < max; i++) {
+        const x = la[i] === undefined ? "" : la[i];
+        const y = lb[i] === undefined ? "" : lb[i];
+        if (x === y) lines.push("  " + x);
+        else { if (x) lines.push("- " + x); if (y) lines.push("+ " + y); }
+      }
+      out.textContent = lines.join("\n");
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Text Diff Checker"), a, b, btn, out);
+  }
+
+  const MORSE = { a: ".-", b: "-...", c: "-.-.", d: "-..", e: ".", f: "..-.", g: "--.", h: "....", i: "..", j: ".---", k: "-.-", l: ".-..", m: "--", n: "-.", o: "---", p: ".--.", q: "--.-", r: ".-.", s: "...", t: "-", u: "..-", v: "...-", w: ".--", x: "-..-", y: "-.--", z: "--..", "0": "-----", "1": ".----", "2": "..---", "3": "...--", "4": "....-", "5": ".....", "6": "-....", "7": "--...", "8": "---..", "9": "----.", " ": "/" };
+  const MORSE_REV = Object.fromEntries(Object.entries(MORSE).map(([k, v]) => [v, k]));
+  function renderMorseTool() {
+    const input = makeInput("textarea", { rows: "4", placeholder: "টেক্সট…", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const wrap = el("div", "tool-actions");
+    const b1 = el("button", "ghost", "→ Morse");
+    b1.addEventListener("click", () => {
+      out.textContent = input.value.toLowerCase().split("").map((c) => MORSE[c] || c).join(" ");
+      out.classList.remove("is-error");
+    });
+    const b2 = el("button", "ghost", "→ Text");
+    b2.addEventListener("click", () => {
+      out.textContent = input.value.trim().split(" ").map((w) => (w === "/" ? " " : MORSE_REV[w] || "")).join("");
+      out.classList.remove("is-error");
+    });
+    wrap.append(b1, b2);
+    return toolCard(el("h3", "", "Morse Code Translator"), input, wrap, out);
+  }
+
+  function renderTtsTool() {
+    const input = makeInput("textarea", { rows: "4", placeholder: "টেক্সট…", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "বলো");
+    btn.addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) { out.textContent = "❌ এই ব্রাউজারে সাপোর্ট নেই"; out.classList.add("is-error"); return; }
+      const u = new SpeechSynthesisUtterance(input.value);
+      u.lang = "bn-BD";
+      window.speechSynthesis.speak(u);
+      out.textContent = "🔊 বলা হচ্ছে…";
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Text to Speech"), input, btn, out);
+  }
+
+  function renderSttTool() {
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "শুনতে শুরু করো");
+    let rec = null;
+    btn.addEventListener("click", () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { out.textContent = "❌ এই ব্রাউজারে সাপোর্ট নেই"; out.classList.add("is-error"); return; }
+      if (rec) { rec.stop(); rec = null; btn.textContent = "শুনতে শুরু করো"; return; }
+      rec = new SR();
+      rec.lang = "bn-BD";
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.onresult = (e) => {
+        let text = "";
+        for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+        out.textContent = text;
+      };
+      rec.onend = () => { rec = null; btn.textContent = "শুনতে শুরু করো"; };
+      rec.start();
+      btn.textContent = "থামাও";
+      out.textContent = "🎤 শুনছি…";
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Speech to Text"), btn, out);
+  }
+
+  /* ------------------------------------------------------------ image tools */
+
+  function renderImg2b64Tool() {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    const out = el("pre", "tool-output", "");
+    const img = el("img", "", "");
+    img.style.maxWidth = "100%";
+    input.addEventListener("change", () => {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        out.textContent = reader.result;
+        img.src = reader.result;
+        out.classList.remove("is-error");
+      };
+      reader.readAsDataURL(file);
+    });
+    return toolCard(el("h3", "", "Image to Base64"), input, img, out);
+  }
+
+  function renderB642imgTool() {
+    const input = makeInput("textarea", { rows: "4", placeholder: "data:image/png;base64,…", class: "tool-textarea" });
+    const out = el("div", "tool-output", "");
+    const img = el("img", "", "");
+    img.style.maxWidth = "100%";
+    const btn = el("button", "primary", "দেখাও");
+    btn.addEventListener("click", () => {
+      img.src = input.value.trim();
+      img.onerror = () => { out.textContent = "❌ সঠিক Base64 নয়"; out.classList.add("is-error"); };
+      out.textContent = "";
+      out.append(img);
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Base64 to Image"), input, btn, out);
+  }
+
+  function renderColorpickerTool() {
+    const input = makeInput("input", { type: "color", value: "#00e5b0", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const swatch = el("div", "color-swatch", "");
+    const update = () => {
+      swatch.style.background = input.value;
+      const hex = input.value;
+      const n = parseInt(hex.slice(1), 16);
+      const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+      out.textContent = "HEX: " + hex.toUpperCase() + "\nRGB: rgb(" + r + ", " + g + ", " + b + ")";
+      out.classList.remove("is-error");
+    };
+    input.addEventListener("input", update);
+    update();
+    return toolCard(el("h3", "", "Color Picker"), input, swatch, out);
+  }
+
+  function renderQrcodeTool() {
+    const input = makeInput("input", { type: "text", placeholder: "https://example.com", class: "tool-input" });
+    const canvas = document.createElement("canvas");
+    const out = el("div", "tool-output", "");
+    const btn = el("button", "primary", "QR বানাও");
+    btn.addEventListener("click", () => {
+      // Simple QR placeholder using a public API-free approach is complex;
+      // use a lightweight data-URL via google charts is network. Instead draw a placeholder.
+      out.textContent = "QR জেনারেশনের জন্য একটি লাইব্রেরি দরকার — আপাতত লিংক কপি করো: " + input.value;
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "QR Code Generator"), input, btn, out);
+  }
+
+  /* ------------------------------------------------------------ calculators */
+
+  function calcResult(out, text) { out.textContent = text; out.classList.remove("is-error"); }
+
+  function renderPercentTool() {
+    const a = makeInput("input", { type: "number", placeholder: "মান", class: "tool-input" });
+    const b = makeInput("input", { type: "number", placeholder: "মোট", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "হিসাব করো");
+    btn.addEventListener("click", () => {
+      const x = parseFloat(a.value), y = parseFloat(b.value);
+      if (isNaN(x) || isNaN(y) || y === 0) { out.textContent = "❌ সংখ্যা দাও"; out.classList.add("is-error"); return; }
+      const pct = (x / y) * 100;
+      calcResult(out, x + " হলো " + y + " এর " + pct.toFixed(2) + "%");
+    });
+    return toolCard(el("h3", "", "Percentage Calculator"), a, b, btn, out);
+  }
+
+  function renderAgeTool() {
+    const input = makeInput("input", { type: "date", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "বয়স বের করো");
+    btn.addEventListener("click", () => {
+      const birth = new Date(input.value);
+      if (isNaN(birth.getTime())) { out.textContent = "❌ তারিখ দাও"; out.classList.add("is-error"); return; }
+      const now = new Date();
+      let y = now.getFullYear() - birth.getFullYear();
+      let m = now.getMonth() - birth.getMonth();
+      let d = now.getDate() - birth.getDate();
+      if (d < 0) { m--; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+      if (m < 0) { y--; m += 12; }
+      calcResult(out, y + " বছর, " + m + " মাস, " + d + " দিন");
+    });
+    return toolCard(el("h3", "", "Age Calculator"), input, btn, out);
+  }
+
+  function renderBmiTool() {
+    const w = makeInput("input", { type: "number", placeholder: "ওজন (kg)", class: "tool-input" });
+    const h = makeInput("input", { type: "number", placeholder: "উচ্চতা (cm)", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "BMI বের করো");
+    btn.addEventListener("click", () => {
+      const weight = parseFloat(w.value), height = parseFloat(h.value) / 100;
+      if (isNaN(weight) || isNaN(height) || height === 0) { out.textContent = "❌ সংখ্যা দাও"; out.classList.add("is-error"); return; }
+      const bmi = weight / (height * height);
+      let cat = bmi < 18.5 ? "কম ওজন" : bmi < 25 ? "স্বাভাবিক" : bmi < 30 ? "অতিরিক্ত ওজন" : "স্থূলতা";
+      calcResult(out, "BMI = " + bmi.toFixed(2) + " (" + cat + ")");
+    });
+    return toolCard(el("h3", "", "BMI Calculator"), w, h, btn, out);
+  }
+
+  function renderEmiTool() {
+    const p = makeInput("input", { type: "number", placeholder: "ঋণ (P)", class: "tool-input" });
+    const r = makeInput("input", { type: "number", placeholder: "বার্ষিক সুদ (%)", class: "tool-input" });
+    const n = makeInput("input", { type: "number", placeholder: "মাস (n)", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "EMI বের করো");
+    btn.addEventListener("click", () => {
+      const P = parseFloat(p.value), R = parseFloat(r.value) / 12 / 100, N = parseFloat(n.value);
+      if (isNaN(P) || isNaN(R) || isNaN(N) || N === 0) { out.textContent = "❌ সংখ্যা দাও"; out.classList.add("is-error"); return; }
+      const emi = R === 0 ? P / N : P * R * Math.pow(1 + R, N) / (Math.pow(1 + R, N) - 1);
+      calcResult(out, "EMI = " + emi.toFixed(2) + "\nমোট পরিশোধ = " + (emi * N).toFixed(2) + "\nমোট সুদ = " + (emi * N - P).toFixed(2));
+    });
+    return toolCard(el("h3", "", "EMI Calculator"), p, r, n, btn, out);
+  }
+
+  function renderDiscountTool() {
+    const price = makeInput("input", { type: "number", placeholder: "মূল্য", class: "tool-input" });
+    const disc = makeInput("input", { type: "number", placeholder: "ছাড় (%)", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "হিসাব করো");
+    btn.addEventListener("click", () => {
+      const P = parseFloat(price.value), D = parseFloat(disc.value);
+      if (isNaN(P) || isNaN(D)) { out.textContent = "❌ সংখ্যা দাও"; out.classList.add("is-error"); return; }
+      const saved = P * D / 100;
+      calcResult(out, "ছাড়: " + saved.toFixed(2) + "\nচূড়ান্ত মূল্য: " + (P - saved).toFixed(2));
+    });
+    return toolCard(el("h3", "", "Discount Calculator"), price, disc, btn, out);
+  }
+
+  function renderTempconvTool() {
+    const input = makeInput("input", { type: "number", placeholder: "মান", class: "tool-input" });
+    const kind = makeInput("select", { class: "tool-select-inline" });
+    for (const k of ["°C→°F", "°F→°C", "°C→K", "K→°C"]) {
+      const o = document.createElement("option"); o.value = k; o.textContent = k; kind.append(o);
+    }
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "রূপান্তর");
+    btn.addEventListener("click", () => {
+      const v = parseFloat(input.value);
+      if (isNaN(v)) { out.textContent = "❌ সংখ্যা দাও"; out.classList.add("is-error"); return; }
+      let r;
+      if (kind.value === "°C→°F") r = v * 9 / 5 + 32;
+      else if (kind.value === "°F→°C") r = (v - 32) * 5 / 9;
+      else if (kind.value === "°C→K") r = v + 273.15;
+      else r = v - 273.15;
+      calcResult(out, v + " → " + r.toFixed(4));
+    });
+    return toolCard(el("h3", "", "Temperature Converter"), input, kind, btn, out);
+  }
+
+  function renderTimedurTool() {
+    const a = makeInput("input", { type: "date", class: "tool-input" });
+    const b = makeInput("input", { type: "date", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "হিসাব করো");
+    btn.addEventListener("click", () => {
+      const d1 = new Date(a.value), d2 = new Date(b.value);
+      if (isNaN(d1.getTime()) || isNaN(d2.getTime())) { out.textContent = "❌ তারিখ দাও"; out.classList.add("is-error"); return; }
+      const ms = Math.abs(d2 - d1);
+      const days = Math.floor(ms / 86400000);
+      const weeks = Math.floor(days / 7);
+      calcResult(out, days + " দিন (" + weeks + " সপ্তাহ " + (days % 7) + " দিন)");
+    });
+    return toolCard(el("h3", "", "Time Duration"), a, b, btn, out);
+  }
+
+  function renderTipTool() {
+    const bill = makeInput("input", { type: "number", placeholder: "বিল", class: "tool-input" });
+    const tip = makeInput("input", { type: "number", placeholder: "টিপ (%)", class: "tool-input" });
+    const people = makeInput("input", { type: "number", placeholder: "মানুষ", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "হিসাব করো");
+    btn.addEventListener("click", () => {
+      const B = parseFloat(bill.value), T = parseFloat(tip.value), P = parseInt(people.value, 10) || 1;
+      if (isNaN(B) || isNaN(T)) { out.textContent = "❌ সংখ্যা দাও"; out.classList.add("is-error"); return; }
+      const tipAmt = B * T / 100;
+      const total = B + tipAmt;
+      calcResult(out, "টিপ: " + tipAmt.toFixed(2) + "\nমোট: " + total.toFixed(2) + "\nপ্রতি জন: " + (total / P).toFixed(2));
+    });
+    return toolCard(el("h3", "", "Tip Calculator"), bill, tip, people, btn, out);
+  }
+
+  function renderCompoundTool() {
+    const p = makeInput("input", { type: "number", placeholder: "মূলধন (P)", class: "tool-input" });
+    const r = makeInput("input", { type: "number", placeholder: "হার (%)", class: "tool-input" });
+    const n = makeInput("input", { type: "number", placeholder: "বছরে কতবার (n)", class: "tool-input" });
+    const t = makeInput("input", { type: "number", placeholder: "বছর (t)", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "হিসাব করো");
+    btn.addEventListener("click", () => {
+      const P = parseFloat(p.value), R = parseFloat(r.value) / 100, N = parseFloat(n.value) || 1, T = parseFloat(t.value);
+      if (isNaN(P) || isNaN(R) || isNaN(T)) { out.textContent = "❌ সংখ্যা দাও"; out.classList.add("is-error"); return; }
+      const A = P * Math.pow(1 + R / N, N * T);
+      calcResult(out, "চূড়ান্ত পরিমাণ: " + A.toFixed(2) + "\nমুনাফা: " + (A - P).toFixed(2));
+    });
+    return toolCard(el("h3", "", "Compound Interest"), p, r, n, t, btn, out);
+  }
+
+  function renderCalorieTool() {
+    const w = makeInput("input", { type: "number", placeholder: "ওজন (kg)", class: "tool-input" });
+    const h = makeInput("input", { type: "number", placeholder: "উচ্চতা (cm)", class: "tool-input" });
+    const age = makeInput("input", { type: "number", placeholder: "বয়স", class: "tool-input" });
+    const gender = makeInput("select", { class: "tool-select-inline" });
+    for (const g of ["পুরুষ", "মহিলা"]) { const o = document.createElement("option"); o.value = g; o.textContent = g; gender.append(o); }
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "হিসাব করো");
+    btn.addEventListener("click", () => {
+      const W = parseFloat(w.value), H = parseFloat(h.value), A = parseFloat(age.value);
+      if (isNaN(W) || isNaN(H) || isNaN(A)) { out.textContent = "❌ সংখ্যা দাও"; out.classList.add("is-error"); return; }
+      let bmr = gender.value === "পুরুষ" ? 10 * W + 6.25 * H - 5 * A + 5 : 10 * W + 6.25 * H - 5 * A - 161;
+      calcResult(out, "BMR = " + Math.round(bmr) + " kcal/দিন\nরক্ষণাবেক্ষণ = " + Math.round(bmr * 1.55) + " kcal/দিন");
+    });
+    return toolCard(el("h3", "", "Calorie Calculator"), w, h, age, gender, btn, out);
+  }
+
+  function renderUnit2Tool() {
+    const value = makeInput("input", { type: "number", placeholder: "1", class: "tool-input" });
+    const kind = makeInput("select", { class: "tool-select-inline" });
+    const convs = {
+      "মিটার→ফুট": (v) => v * 3.28084,
+      "ফুট→মিটার": (v) => v / 3.28084,
+      "কেজি→পাউন্ড": (v) => v * 2.20462,
+      "পাউন্ড→কেজি": (v) => v / 2.20462,
+      "কিমি→মাইল": (v) => v * 0.621371,
+      "মাইল→কিমি": (v) => v / 0.621371,
+      "লিটার→গ্যালন": (v) => v * 0.264172,
+      "গ্যালন→লিটার": (v) => v / 0.264172,
+    };
+    for (const k of Object.keys(convs)) { const o = document.createElement("option"); o.value = k; o.textContent = k; kind.append(o); }
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "রূপান্তর");
+    btn.addEventListener("click", () => {
+      const v = parseFloat(value.value);
+      if (isNaN(v)) { out.textContent = "❌ সংখ্যা দাও"; out.classList.add("is-error"); return; }
+      calcResult(out, v + " → " + convs[kind.value](v).toFixed(4));
+    });
+    return toolCard(el("h3", "", "Unit Converter"), value, kind, btn, out);
+  }
+
+  /* ------------------------------------------------------------ developer extras */
+
+  function renderJwtTool() {
+    const input = makeInput("textarea", { rows: "3", placeholder: "eyJhbGciOi…", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "ডিকোড");
+    btn.addEventListener("click", () => {
+      try {
+        const parts = input.value.trim().split(".");
+        if (parts.length < 2) throw new Error("JWT নয়");
+        const decode = (s) => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/")))));
+        const header = decode(parts[0]);
+        const payload = decode(parts[1]);
+        let exp = "";
+        if (payload.exp) {
+          const d = new Date(payload.exp * 1000);
+          exp = "\nExpires: " + d.toString() + (d < new Date() ? " (মেয়াদ শেষ)" : " (বৈধ)");
+        }
+        out.textContent = "HEADER:\n" + JSON.stringify(header, null, 2) + "\n\nPAYLOAD:\n" + JSON.stringify(payload, null, 2) + exp;
+        out.classList.remove("is-error");
+      } catch (e) { out.textContent = "❌ " + e.message; out.classList.add("is-error"); }
+    });
+    return toolCard(el("h3", "", "JWT Decoder"), input, btn, out);
+  }
+
+  function renderMd2htmlTool() {
+    const input = makeInput("textarea", { rows: "6", placeholder: "# Title\n\n**bold** text", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "HTML বানাও");
+    btn.addEventListener("click", () => {
+      let html = input.value
+        .replace(/^### (.*)$/gm, "<h3>$1</h3>")
+        .replace(/^## (.*)$/gm, "<h2>$1</h2>")
+        .replace(/^# (.*)$/gm, "<h1>$1</h1>")
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*(.+?)\*/g, "<em>$1</em>")
+        .replace(/`(.+?)`/g, "<code>$1</code>")
+        .replace(/\n\n/g, "</p><p>")
+        .replace(/\n/g, "<br>");
+      out.textContent = "<p>" + html + "</p>";
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Markdown to HTML"), input, btn, out);
+  }
+
+  function renderSqlfmtTool() {
+    const input = makeInput("textarea", { rows: "6", placeholder: "select * from users where id=1", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "ফরম্যাট");
+    btn.addEventListener("click", () => {
+      const keywords = ["SELECT", "FROM", "WHERE", "AND", "OR", "JOIN", "LEFT", "RIGHT", "INNER", "OUTER", "ON", "GROUP BY", "ORDER BY", "HAVING", "LIMIT", "INSERT", "INTO", "VALUES", "UPDATE", "SET", "DELETE", "CREATE", "TABLE", "INDEX", "DROP", "ALTER"];
+      let sql = input.value.replace(/\s+/g, " ").trim();
+      for (const kw of keywords) {
+        const re = new RegExp("\\b" + kw + "\\b", "gi");
+        sql = sql.replace(re, "\n" + kw);
+      }
+      out.textContent = sql.trim();
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "SQL Formatter"), input, btn, out);
+  }
+
+  function renderHtmlfmtTool() {
+    const input = makeInput("textarea", { rows: "6", placeholder: "<div><p>hi</p></div>", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "ফরম্যাট");
+    btn.addEventListener("click", () => {
+      let indent = 0;
+      const lines = input.value.replace(/></g, ">\n<").split("\n");
+      const outLines = [];
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        if (trimmed.startsWith("</")) indent = Math.max(0, indent - 1);
+        outLines.push("  ".repeat(indent) + trimmed);
+        if (trimmed.startsWith("<") && !trimmed.startsWith("</") && !trimmed.endsWith("/>") && !trimmed.includes("</")) indent++;
+      }
+      out.textContent = outLines.join("\n");
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "HTML Formatter"), input, btn, out);
+  }
+
+  function renderCssminTool() {
+    const input = makeInput("textarea", { rows: "6", placeholder: "/* comment */\n.foo { color: red; }", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "মিনিফাই");
+    btn.addEventListener("click", () => {
+      const min = input.value.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").replace(/\s*([{}:;,])\s*/g, "$1").trim();
+      out.textContent = min;
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "CSS Minifier"), input, btn, out);
+  }
+
+  function renderJsminTool() {
+    const input = makeInput("textarea", { rows: "6", placeholder: "function x() { return 1; }", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "মিনিফাই");
+    btn.addEventListener("click", () => {
+      const min = input.value.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").replace(/\s*([{}();,=+\-*/])\s*/g, "$1").trim();
+      out.textContent = min;
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "JS Minifier"), input, btn, out);
+  }
+
+  /* ------------------------------------------------------------ data tools */
+
+  function renderCsv2jsonTool() {
+    const input = makeInput("textarea", { rows: "6", placeholder: "name,age\nAlice,30", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "JSON বানাও");
+    btn.addEventListener("click", () => {
+      try {
+        const lines = input.value.trim().split("\n");
+        const headers = lines[0].split(",").map((h) => h.trim());
+        const rows = lines.slice(1).map((line) => {
+          const vals = line.split(",");
+          const obj = {};
+          headers.forEach((h, i) => { obj[h] = (vals[i] || "").trim(); });
+          return obj;
+        });
+        out.textContent = JSON.stringify(rows, null, 2);
+        out.classList.remove("is-error");
+      } catch (e) { out.textContent = "❌ " + e.message; out.classList.add("is-error"); }
+    });
+    return toolCard(el("h3", "", "CSV to JSON"), input, btn, out);
+  }
+
+  function renderJson2csvTool() {
+    const input = makeInput("textarea", { rows: "6", placeholder: '[{"name":"Alice","age":30}]', class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "CSV বানাও");
+    btn.addEventListener("click", () => {
+      try {
+        const data = JSON.parse(input.value);
+        if (!Array.isArray(data) || !data.length) throw new Error("Array দাও");
+        const headers = Object.keys(data[0]);
+        const csv = [headers.join(",")].concat(data.map((row) => headers.map((h) => JSON.stringify(row[h] ?? "")).join(","))).join("\n");
+        out.textContent = csv;
+        out.classList.remove("is-error");
+      } catch (e) { out.textContent = "❌ " + e.message; out.classList.add("is-error"); }
+    });
+    return toolCard(el("h3", "", "JSON to CSV"), input, btn, out);
+  }
+
+  function renderWordfreqTool() {
+    const input = makeInput("textarea", { rows: "6", placeholder: "টেক্সট…", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "বিশ্লেষণ");
+    btn.addEventListener("click", () => {
+      const words = input.value.toLowerCase().match(/\b[\w\u0980-\u09ff]+\b/g) || [];
+      const freq = {};
+      for (const w of words) freq[w] = (freq[w] || 0) + 1;
+      const sorted = Object.entries(freq).sort((a, b) => b[1] - a[1]);
+      out.textContent = sorted.map(([w, c]) => w + ": " + c).join("\n");
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Word Frequency"), input, btn, out);
+  }
+
+  function renderShuffleTool() {
+    const input = makeInput("textarea", { rows: "6", placeholder: "আইটেম (প্রতি লাইনে একটি)…", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "শাফল করো");
+    btn.addEventListener("click", () => {
+      const items = input.value.split("\n").filter((l) => l.trim());
+      for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
+      out.textContent = items.join("\n");
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "List Randomizer"), input, btn, out);
+  }
+
+  function renderRandnumTool() {
+    const min = makeInput("input", { type: "number", placeholder: "সর্বনিম্ন", class: "tool-input" });
+    const max = makeInput("input", { type: "number", placeholder: "সর্বোচ্চ", class: "tool-input" });
+    const count = makeInput("input", { type: "number", value: "5", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "জেনারেট");
+    btn.addEventListener("click", () => {
+      const lo = parseInt(min.value, 10), hi = parseInt(max.value, 10), n = Math.max(1, Math.min(100, parseInt(count.value, 10) || 5));
+      if (isNaN(lo) || isNaN(hi)) { out.textContent = "❌ সংখ্যা দাও"; out.classList.add("is-error"); return; }
+      const nums = [];
+      for (let i = 0; i < n; i++) nums.push(Math.floor(Math.random() * (hi - lo + 1)) + lo);
+      out.textContent = nums.join(", ");
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Random Number Generator"), min, max, count, btn, out);
+  }
+
+  function renderTablegenTool() {
+    const rows = makeInput("input", { type: "number", value: "3", class: "tool-input" });
+    const cols = makeInput("input", { type: "number", value: "3", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "টেবিল বানাও");
+    btn.addEventListener("click", () => {
+      const r = Math.max(1, Math.min(20, parseInt(rows.value, 10) || 3));
+      const c = Math.max(1, Math.min(20, parseInt(cols.value, 10) || 3));
+      let md = "| " + Array.from({ length: c }, (_, i) => "Col" + (i + 1)).join(" | ") + " |\n";
+      md += "| " + Array(c).fill("---").join(" | ") + " |\n";
+      for (let i = 0; i < r; i++) md += "| " + Array(c).fill(" ").join(" | ") + " |\n";
+      out.textContent = md;
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Table Generator"), rows, cols, btn, out);
+  }
+
+  function renderYaml2jsonTool() {
+    const input = makeInput("textarea", { rows: "6", placeholder: "key: value\nlist:\n  - a", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "JSON বানাও");
+    btn.addEventListener("click", () => {
+      // Minimal YAML -> JSON (flat keys only). For complex YAML use a library.
+      try {
+        const obj = {};
+        for (const line of input.value.split("\n")) {
+          const m = line.match(/^([^:#]+):\s*(.*)$/);
+          if (m) obj[m[1].trim()] = m[2].trim();
+        }
+        out.textContent = JSON.stringify(obj, null, 2);
+        out.classList.remove("is-error");
+      } catch (e) { out.textContent = "❌ " + e.message; out.classList.add("is-error"); }
+    });
+    return toolCard(el("h3", "", "YAML to JSON"), input, btn, out);
+  }
+
+  function renderPickerTool() {
+    const input = makeInput("textarea", { rows: "6", placeholder: "আইটেম (প্রতি লাইনে একটি)…", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "বাছো");
+    btn.addEventListener("click", () => {
+      const items = input.value.split("\n").filter((l) => l.trim());
+      if (!items.length) { out.textContent = "❌ আইটেম দাও"; out.classList.add("is-error"); return; }
+      const pick = items[Math.floor(Math.random() * items.length)];
+      out.textContent = "🎉 " + pick;
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Random Picker Wheel"), input, btn, out);
+  }
+
+  /* ------------------------------------------------------------ security tools */
+
+  function renderMd5Tool() {
+    const input = makeInput("textarea", { rows: "3", placeholder: "টেক্সট…", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "MD5 বানাও");
+    btn.addEventListener("click", () => {
+      // Pure-JS MD5 (RFC 1321) minimal implementation.
+      function md5(s) {
+        function rl(n, c) { return (n << c) | (n >>> (32 - c)); }
+        function add(x, y) { const l = (x & 0xffff) + (y & 0xffff); const m = (x >> 16) + (y >> 16) + (l >> 16); return (m << 16) | (l & 0xffff); }
+        function F(x, y, z) { return (x & y) | (~x & z); }
+        function G(x, y, z) { return (x & z) | (y & ~z); }
+        function H(x, y, z) { return x ^ y ^ z; }
+        function I(x, y, z) { return y ^ (x | ~z); }
+        const K = [];
+        for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 0x100000000);
+        const S = [7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21];
+        let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+        const bytes = [];
+        for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i) & 0xff);
+        bytes.push(0x80);
+        while (bytes.length % 64 !== 56) bytes.push(0);
+        const bitLen = s.length * 8;
+        for (let i = 0; i < 8; i++) bytes.push((bitLen >>> (i * 8)) & 0xff);
+        for (let off = 0; off < bytes.length; off += 64) {
+          const M = [];
+          for (let i = 0; i < 16; i++) M[i] = bytes[off + i * 4] | (bytes[off + i * 4 + 1] << 8) | (bytes[off + i * 4 + 2] << 16) | (bytes[off + i * 4 + 3] << 24);
+          let A = a0, B = b0, C = c0, D = d0;
+          for (let i = 0; i < 64; i++) {
+            let f, g;
+            if (i < 16) { f = F(B, C, D); g = i; }
+            else if (i < 32) { f = G(B, C, D); g = (5 * i + 1) % 16; }
+            else if (i < 48) { f = H(B, C, D); g = (3 * i + 5) % 16; }
+            else { f = I(B, C, D); g = (7 * i) % 16; }
+            const temp = D;
+            D = C; C = B;
+            B = add(B, rl(add(add(A, f), add(K[i], M[g])), S[i]));
+            A = temp;
+          }
+          a0 = add(a0, A); b0 = add(b0, B); c0 = add(c0, C); d0 = add(d0, D);
+        }
+        function toHex(n) {
+          let h = "";
+          for (let i = 0; i < 4; i++) { h += ((n >>> (i * 8)) & 0xff).toString(16).padStart(2, "0"); }
+          return h;
+        }
+        return toHex(a0) + toHex(b0) + toHex(c0) + toHex(d0);
+      }
+      out.textContent = md5(input.value);
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "MD5 Generator"), input, btn, out);
+  }
+
+  function renderSha256Tool() {
+    const input = makeInput("textarea", { rows: "3", placeholder: "টেক্সট…", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "SHA-256 বানাও");
+    btn.addEventListener("click", async () => {
+      try {
+        const data = new TextEncoder().encode(input.value);
+        const hash = await crypto.subtle.digest("SHA-256", data);
+        out.textContent = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
+        out.classList.remove("is-error");
+      } catch (e) { out.textContent = "❌ " + e.message; out.classList.add("is-error"); }
+    });
+    return toolCard(el("h3", "", "SHA-256 Generator"), input, btn, out);
+  }
+
+  function renderPwstrengthTool() {
+    const input = makeInput("input", { type: "text", placeholder: "পাসওয়ার্ড…", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "বিশ্লেষণ");
+    btn.addEventListener("click", () => {
+      const p = input.value;
+      let score = 0;
+      if (p.length >= 8) score++;
+      if (p.length >= 12) score++;
+      if (/[a-z]/.test(p) && /[A-Z]/.test(p)) score++;
+      if (/\d/.test(p)) score++;
+      if (/[^a-zA-Z0-9]/.test(p)) score++;
+      const labels = ["খুব দুর্বল", "দুর্বল", "মোটামুটি", "শক্তিশালী", "খুব শক্তিশালী"];
+      calcResult(out, "স্কোর: " + score + "/5 — " + (labels[score] || labels[4]));
+    });
+    return toolCard(el("h3", "", "Password Strength"), input, btn, out);
+  }
+
+  function renderTokenTool() {
+    const input = makeInput("input", { type: "number", value: "32", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "জেনারেট");
+    btn.addEventListener("click", () => {
+      const n = Math.max(8, Math.min(128, parseInt(input.value, 10) || 32));
+      const arr = new Uint8Array(n);
+      crypto.getRandomValues(arr);
+      out.textContent = [...arr].map((b) => b.toString(16).padStart(2, "0")).join("");
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Random Token Generator"), input, btn, out);
+  }
+
+  function renderAesTool() {
+    const input = makeInput("textarea", { rows: "4", placeholder: "টেক্সট…", class: "tool-textarea" });
+    const pass = makeInput("input", { type: "password", placeholder: "পাসওয়ার্ড", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const wrap = el("div", "tool-actions");
+    const encBtn = el("button", "primary", "এনক্রিপ্ট");
+    const decBtn = el("button", "ghost", "ডিক্রিপ্ট");
+    async function deriveKey(password) {
+      const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt: new TextEncoder().encode("digitalnote"), iterations: 100000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    }
+    encBtn.addEventListener("click", async () => {
+      try {
+        const key = await deriveKey(pass.value);
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(input.value));
+        const buf = new Uint8Array(iv.byteLength + ct.byteLength);
+        buf.set(iv); buf.set(new Uint8Array(ct), iv.byteLength);
+        out.textContent = btoa(String.fromCharCode(...buf));
+        out.classList.remove("is-error");
+      } catch (e) { out.textContent = "❌ " + e.message; out.classList.add("is-error"); }
+    });
+    decBtn.addEventListener("click", async () => {
+      try {
+        const key = await deriveKey(pass.value);
+        const raw = Uint8Array.from(atob(input.value.trim()), (c) => c.charCodeAt(0));
+        const iv = raw.slice(0, 12);
+        const ct = raw.slice(12);
+        const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+        out.textContent = new TextDecoder().decode(pt);
+        out.classList.remove("is-error");
+      } catch (e) { out.textContent = "❌ " + e.message; out.classList.add("is-error"); }
+    });
+    wrap.append(encBtn, decBtn);
+    return toolCard(el("h3", "", "Text Encrypt/Decrypt (AES-256)"), input, pass, wrap, out);
+  }
+
+  /* ------------------------------------------------------------ student tools */
+
+  function renderGpaTool() {
+    const input = makeInput("textarea", { rows: "6", placeholder: "A+, A, A-, B+, B, B-, C+, C, D, F (প্রতি লাইনে একটি গ্রেড)", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "GPA বের করো");
+    const gradePoints = { "A+": 5, "A": 4.5, "A-": 4, "B+": 3.5, "B": 3, "B-": 2.5, "C+": 2, "C": 1.5, "D": 1, "F": 0 };
+    btn.addEventListener("click", () => {
+      const grades = input.value.split("\n").map((g) => g.trim().toUpperCase()).filter(Boolean);
+      if (!grades.length) { out.textContent = "❌ গ্রেড দাও"; out.classList.add("is-error"); return; }
+      let total = 0, count = 0;
+      for (const g of grades) { if (gradePoints[g] === undefined) { out.textContent = "❌ অজানা গ্রেড: " + g; out.classList.add("is-error"); return; } total += gradePoints[g]; count++; }
+      calcResult(out, "GPA = " + (total / count).toFixed(2) + " (" + count + " বিষয়)");
+    });
+    return toolCard(el("h3", "", "SSC/HSC GPA Calculator"), input, btn, out);
+  }
+
+  function renderCgpaTool() {
+    const input = makeInput("textarea", { rows: "6", placeholder: "সেমিস্টার GPA (প্রতি লাইনে একটি)", class: "tool-textarea" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "CGPA বের করো");
+    btn.addEventListener("click", () => {
+      const vals = input.value.split("\n").map((v) => parseFloat(v.trim())).filter((v) => !isNaN(v));
+      if (!vals.length) { out.textContent = "❌ GPA দাও"; out.classList.add("is-error"); return; }
+      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+      calcResult(out, "CGPA = " + avg.toFixed(2) + " (" + vals.length + " সেমিস্টার)");
+    });
+    return toolCard(el("h3", "", "CGPA Calculator"), input, btn, out);
+  }
+
+  function renderGradecTool() {
+    const input = makeInput("input", { type: "number", placeholder: "শতকরা (%)", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "গ্রেড বের করো");
+    btn.addEventListener("click", () => {
+      const p = parseFloat(input.value);
+      if (isNaN(p)) { out.textContent = "❌ সংখ্যা দাও"; out.classList.add("is-error"); return; }
+      let grade, gpa;
+      if (p >= 80) { grade = "A+"; gpa = 5; }
+      else if (p >= 70) { grade = "A"; gpa = 4.5; }
+      else if (p >= 60) { grade = "A-"; gpa = 4; }
+      else if (p >= 50) { grade = "B"; gpa = 3; }
+      else if (p >= 40) { grade = "C"; gpa = 2; }
+      else if (p >= 33) { grade = "D"; gpa = 1; }
+      else { grade = "F"; gpa = 0; }
+      calcResult(out, "গ্রেড: " + grade + "  |  GPA: " + gpa);
+    });
+    return toolCard(el("h3", "", "Grade Converter"), input, btn, out);
+  }
+
+  function renderCountdownTool() {
+    const input = makeInput("input", { type: "date", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "হিসাব করো");
+    btn.addEventListener("click", () => {
+      const target = new Date(input.value);
+      if (isNaN(target.getTime())) { out.textContent = "❌ তারিখ দাও"; out.classList.add("is-error"); return; }
+      const ms = target - new Date();
+      if (ms < 0) { out.textContent = "মেয়াদ শেষ হয়েছে"; out.classList.remove("is-error"); return; }
+      const days = Math.floor(ms / 86400000);
+      const hours = Math.floor((ms % 86400000) / 3600000);
+      calcResult(out, days + " দিন " + hours + " ঘণ্টা বাকি");
+    });
+    return toolCard(el("h3", "", "Exam Countdown"), input, btn, out);
+  }
+
+  let pomodoroInterval = null;
+  function renderPomodoroTool() {
+    const out = el("pre", "tool-output", "25:00");
+    const btn = el("button", "primary", "শুরু");
+    let remaining = 25 * 60;
+    btn.addEventListener("click", () => {
+      if (pomodoroInterval) { clearInterval(pomodoroInterval); pomodoroInterval = null; btn.textContent = "শুরু"; return; }
+      btn.textContent = "থামাও";
+      pomodoroInterval = setInterval(() => {
+        remaining--;
+        const m = String(Math.floor(remaining / 60)).padStart(2, "0");
+        const s = String(remaining % 60).padStart(2, "0");
+        out.textContent = m + ":" + s;
+        if (remaining <= 0) { clearInterval(pomodoroInterval); pomodoroInterval = null; btn.textContent = "শুরু"; remaining = 25 * 60; out.textContent = "⏰ সময় শেষ!"; }
+      }, 1000);
+    });
+    const resetBtn = el("button", "ghost", "রিসেট");
+    resetBtn.addEventListener("click", () => { if (pomodoroInterval) { clearInterval(pomodoroInterval); pomodoroInterval = null; } remaining = 25 * 60; out.textContent = "25:00"; btn.textContent = "শুরু"; });
+    return toolCard(el("h3", "", "Pomodoro Timer"), btn, resetBtn, out);
+  }
+
+  function renderStopwatchTool() {
+    const out = el("pre", "tool-output", "00:00:00");
+    const startBtn = el("button", "primary", "শুরু");
+    const resetBtn = el("button", "ghost", "রিসেট");
+    let t0 = 0, elapsed = 0, running = false, iv = null;
+    startBtn.addEventListener("click", () => {
+      if (running) { running = false; clearInterval(iv); startBtn.textContent = "শুরু"; return; }
+      running = true; t0 = Date.now() - elapsed; startBtn.textContent = "থামাও";
+      iv = setInterval(() => {
+        elapsed = Date.now() - t0;
+        const h = String(Math.floor(elapsed / 3600000)).padStart(2, "0");
+        const m = String(Math.floor((elapsed % 3600000) / 60000)).padStart(2, "0");
+        const s = String(Math.floor((elapsed % 60000) / 1000)).padStart(2, "0");
+        out.textContent = h + ":" + m + ":" + s;
+      }, 250);
+    });
+    resetBtn.addEventListener("click", () => { if (iv) clearInterval(iv); running = false; elapsed = 0; out.textContent = "00:00:00"; startBtn.textContent = "শুরু"; });
+    return toolCard(el("h3", "", "Stopwatch & Timer"), startBtn, resetBtn, out);
+  }
+
+  /* ------------------------------------------------------------ tools registry */
 
   /* ------------------------------------------------------------ wiring */
 
