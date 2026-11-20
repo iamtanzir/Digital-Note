@@ -21,6 +21,8 @@
 
 সব ফাইলের চেকসাম: [`SHA256SUMS.txt`](https://github.com/iamtanzir/Digital-Note/releases/latest/download/SHA256SUMS.txt)
 
+Windows-এ Start Menu / Desktop-এ শর্টকাট বানাতে: `.\install-shortcut.ps1 -ExePath .\DigitalNote-Windows-x64.exe`
+
 ## ফিচার
 
 ### 📝 নোট
