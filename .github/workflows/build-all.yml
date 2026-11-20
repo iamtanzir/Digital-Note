@@ -169,6 +169,14 @@ jobs:
         run: gradle assembleRelease --no-daemon
         working-directory: android
 
+      - name: Verify APK contents
+        run: |
+          APK="$(ls app/build/outputs/apk/release/*.apk | head -n1)"
+          unzip -l "$APK" | grep -q "assets/web/index.html"
+          unzip -l "$APK" | grep -q "assets/web/.*\.wasm"
+          unzip -l "$APK" | grep "assets/web/" | head -n 5
+        working-directory: android
+
       - name: Verify APK signature
         run: |
           ls -l app/build/outputs/apk/release/
@@ -222,6 +230,14 @@ jobs:
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             build
+        working-directory: ios
+
+      - name: Verify bundled web assets
+        run: |
+          APP=build/DerivedData/Build/Products/Release-iphoneos/DigitalNote.app
+          ls -lh "$APP/dist"
+          test -f "$APP/dist/index.html"
+          test -n "$(find "$APP/dist" -name '*.wasm' -print -quit)"
         working-directory: ios
 
       - name: Package unsigned IPA
