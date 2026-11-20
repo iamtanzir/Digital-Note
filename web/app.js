@@ -481,6 +481,15 @@
     { cat: "Student", id: "countdown", name: "Exam Countdown", icon: "⏳" },
     { cat: "Student", id: "pomodoro", name: "Pomodoro Timer", icon: "🍅" },
     { cat: "Student", id: "stopwatch", name: "Stopwatch & Timer", icon: "⏱️" },
+    { cat: "Student", id: "assignment", name: "Assignment Tracker", icon: "📋" },
+    { cat: "Calculators", id: "currency", name: "Currency Converter", icon: "💱" },
+    { cat: "Calculators", id: "pregnancy", name: "Pregnancy Due Date", icon: "🤰" },
+    { cat: "Image", id: "imgresize", name: "Image Resizer", icon: "📐" },
+    { cat: "Image", id: "imgcompress", name: "Image Compressor", icon: "🗜️" },
+    { cat: "Image", id: "imgconvert", name: "Convert Image Format", icon: "🔄" },
+    { cat: "Image", id: "imgrotate", name: "Rotate / Flip Image", icon: "🔃" },
+    { cat: "Image", id: "watermark", name: "Add Watermark", icon: "💧" },
+    { cat: "Image", id: "imgcrop", name: "Crop Image", icon: "✂️" },
   ];
 
   const toolsState = { active: "json" };
@@ -608,6 +617,15 @@
     countdown: renderCountdownTool,
     pomodoro: renderPomodoroTool,
     stopwatch: renderStopwatchTool,
+    assignment: renderAssignmentTool,
+    currency: renderCurrencyTool,
+    pregnancy: renderPregnancyTool,
+    imgresize: renderImgresizeTool,
+    imgcompress: renderImgcompressTool,
+    imgconvert: renderImgconvertTool,
+    imgrotate: renderImgrotateTool,
+    watermark: renderWatermarkTool,
+    imgcrop: renderCropTool,
   };
 
   function renderJsonTool() {
@@ -1805,6 +1823,275 @@
   }
 
   /* ------------------------------------------------------------ tools registry */
+
+  /* ------------------------------------------------------------ image tools (canvas) */
+
+  function loadImageFile(input, cb) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => cb(img, file);
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function renderImgresizeTool() {
+    const input = document.createElement("input");
+    input.type = "file"; input.accept = "image/*";
+    const w = makeInput("input", { type: "number", placeholder: "প্রস্থ (px)", class: "tool-input" });
+    const h = makeInput("input", { type: "number", placeholder: "উচ্চতা (px)", class: "tool-input" });
+    const keep = makeInput("input", { type: "checkbox" });
+    const keepLabel = el("label", "", " অনুপাত রাখো");
+    keepLabel.prepend(keep);
+    const canvas = document.createElement("canvas");
+    canvas.style.maxWidth = "100%";
+    const out = el("div", "tool-output", "");
+    const btn = el("button", "primary", "রিসাইজ করো");
+    let currentImg = null;
+    input.addEventListener("change", () => loadImageFile(input, (img) => { currentImg = img; out.textContent = "লোড হয়েছে: " + img.width + "×" + img.height; }));
+    btn.addEventListener("click", () => {
+      if (!currentImg) { out.textContent = "❌ ছবি দাও"; out.classList.add("is-error"); return; }
+      let nw = parseInt(w.value, 10) || currentImg.width;
+      let nh = parseInt(h.value, 10) || currentImg.height;
+      if (keep.checked) {
+        const ratio = currentImg.width / currentImg.height;
+        if (!h.value) nh = Math.round(nw / ratio);
+        else if (!w.value) nw = Math.round(nh * ratio);
+      }
+      canvas.width = nw; canvas.height = nh;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(currentImg, 0, 0, nw, nh);
+      out.textContent = "";
+      const link = el("a", "ghost", "ডাউনলোড");
+      link.href = canvas.toDataURL("image/png");
+      link.download = "resized.png";
+      out.append(canvas, link);
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Image Resizer"), input, w, h, keepLabel, btn, out);
+  }
+
+  function renderImgcompressTool() {
+    const input = document.createElement("input");
+    input.type = "file"; input.accept = "image/*";
+    const quality = makeInput("input", { type: "number", value: "0.7", step: "0.1", min: "0.1", max: "1", class: "tool-input" });
+    const canvas = document.createElement("canvas");
+    canvas.style.maxWidth = "100%";
+    const out = el("div", "tool-output", "");
+    const btn = el("button", "primary", "কম্প্রেস করো");
+    let currentImg = null;
+    input.addEventListener("change", () => loadImageFile(input, (img) => { currentImg = img; out.textContent = "লোড হয়েছে: " + img.width + "×" + img.height; }));
+    btn.addEventListener("click", () => {
+      if (!currentImg) { out.textContent = "❌ ছবি দাও"; out.classList.add("is-error"); return; }
+      canvas.width = currentImg.width; canvas.height = currentImg.height;
+      canvas.getContext("2d").drawImage(currentImg, 0, 0);
+      const q = Math.max(0.1, Math.min(1, parseFloat(quality.value) || 0.7));
+      const url = canvas.toDataURL("image/jpeg", q);
+      out.textContent = "";
+      const link = el("a", "ghost", "ডাউনলোড (JPG)");
+      link.href = url; link.download = "compressed.jpg";
+      const img = new Image(); img.src = url; img.style.maxWidth = "100%";
+      out.append(img, link);
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Image Compressor"), input, quality, btn, out);
+  }
+
+  function renderImgconvertTool() {
+    const input = document.createElement("input");
+    input.type = "file"; input.accept = "image/*";
+    const fmt = makeInput("select", { class: "tool-select-inline" });
+    for (const f of ["png", "jpeg", "webp"]) { const o = document.createElement("option"); o.value = f; o.textContent = f.toUpperCase(); fmt.append(o); }
+    const canvas = document.createElement("canvas");
+    canvas.style.maxWidth = "100%";
+    const out = el("div", "tool-output", "");
+    const btn = el("button", "primary", "রূপান্তর করো");
+    let currentImg = null;
+    input.addEventListener("change", () => loadImageFile(input, (img) => { currentImg = img; out.textContent = "লোড হয়েছে"; }));
+    btn.addEventListener("click", () => {
+      if (!currentImg) { out.textContent = "❌ ছবি দাও"; out.classList.add("is-error"); return; }
+      canvas.width = currentImg.width; canvas.height = currentImg.height;
+      canvas.getContext("2d").drawImage(currentImg, 0, 0);
+      const mime = "image/" + fmt.value;
+      const url = canvas.toDataURL(mime, 0.9);
+      out.textContent = "";
+      const link = el("a", "ghost", "ডাউনলোড");
+      link.href = url; link.download = "converted." + fmt.value;
+      const img = new Image(); img.src = url; img.style.maxWidth = "100%";
+      out.append(img, link);
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Convert Image Format"), input, fmt, btn, out);
+  }
+
+  function renderImgrotateTool() {
+    const input = document.createElement("input");
+    input.type = "file"; input.accept = "image/*";
+    const angle = makeInput("select", { class: "tool-select-inline" });
+    for (const a of ["90", "180", "270", "flipH", "flipV"]) { const o = document.createElement("option"); o.value = a; o.textContent = a; angle.append(o); }
+    const canvas = document.createElement("canvas");
+    canvas.style.maxWidth = "100%";
+    const out = el("div", "tool-output", "");
+    const btn = el("button", "primary", "প্রয়োগ করো");
+    let currentImg = null;
+    input.addEventListener("change", () => loadImageFile(input, (img) => { currentImg = img; out.textContent = "লোড হয়েছে"; }));
+    btn.addEventListener("click", () => {
+      if (!currentImg) { out.textContent = "❌ ছবি দাও"; out.classList.add("is-error"); return; }
+      const w = currentImg.width, h = currentImg.height;
+      if (angle.value === "90" || angle.value === "270") { canvas.width = h; canvas.height = w; }
+      else { canvas.width = w; canvas.height = h; }
+      const ctx = canvas.getContext("2d");
+      ctx.save();
+      if (angle.value === "90") { ctx.translate(h, 0); ctx.rotate(Math.PI / 2); }
+      else if (angle.value === "180") { ctx.translate(w, h); ctx.rotate(Math.PI); }
+      else if (angle.value === "270") { ctx.translate(0, w); ctx.rotate(-Math.PI / 2); }
+      else if (angle.value === "flipH") { ctx.translate(w, 0); ctx.scale(-1, 1); }
+      else if (angle.value === "flipV") { ctx.translate(0, h); ctx.scale(1, -1); }
+      ctx.drawImage(currentImg, 0, 0);
+      ctx.restore();
+      out.textContent = "";
+      const link = el("a", "ghost", "ডাউনলোড");
+      link.href = canvas.toDataURL("image/png"); link.download = "rotated.png";
+      const img = new Image(); img.src = link.href; img.style.maxWidth = "100%";
+      out.append(img, link);
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Rotate / Flip Image"), input, angle, btn, out);
+  }
+
+  function renderWatermarkTool() {
+    const input = document.createElement("input");
+    input.type = "file"; input.accept = "image/*";
+    const text = makeInput("input", { type: "text", placeholder: "ওয়াটারমার্ক টেক্সট", class: "tool-input" });
+    const canvas = document.createElement("canvas");
+    canvas.style.maxWidth = "100%";
+    const out = el("div", "tool-output", "");
+    const btn = el("button", "primary", "ওয়াটারমার্ক দাও");
+    let currentImg = null;
+    input.addEventListener("change", () => loadImageFile(input, (img) => { currentImg = img; out.textContent = "লোড হয়েছে"; }));
+    btn.addEventListener("click", () => {
+      if (!currentImg) { out.textContent = "❌ ছবি দাও"; out.classList.add("is-error"); return; }
+      canvas.width = currentImg.width; canvas.height = currentImg.height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(currentImg, 0, 0);
+      ctx.font = Math.max(16, canvas.width / 20) + "px sans-serif";
+      ctx.fillStyle = "rgba(255,255,255,0.5)";
+      ctx.textAlign = "center";
+      ctx.fillText(text.value || "Watermark", canvas.width / 2, canvas.height / 2);
+      out.textContent = "";
+      const link = el("a", "ghost", "ডাউনলোড");
+      link.href = canvas.toDataURL("image/png"); link.download = "watermarked.png";
+      const img = new Image(); img.src = link.href; img.style.maxWidth = "100%";
+      out.append(img, link);
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Add Watermark"), input, text, btn, out);
+  }
+
+  function renderCropTool() {
+    const input = document.createElement("input");
+    input.type = "file"; input.accept = "image/*";
+    const x = makeInput("input", { type: "number", placeholder: "X", class: "tool-input" });
+    const y = makeInput("input", { type: "number", placeholder: "Y", class: "tool-input" });
+    const cw = makeInput("input", { type: "number", placeholder: "প্রস্থ", class: "tool-input" });
+    const ch = makeInput("input", { type: "number", placeholder: "উচ্চতা", class: "tool-input" });
+    const canvas = document.createElement("canvas");
+    canvas.style.maxWidth = "100%";
+    const out = el("div", "tool-output", "");
+    const btn = el("button", "primary", "ক্রপ করো");
+    let currentImg = null;
+    input.addEventListener("change", () => loadImageFile(input, (img) => { currentImg = img; out.textContent = "লোড হয়েছে: " + img.width + "×" + img.height; }));
+    btn.addEventListener("click", () => {
+      if (!currentImg) { out.textContent = "❌ ছবি দাও"; out.classList.add("is-error"); return; }
+      const xi = parseInt(x.value, 10) || 0;
+      const yi = parseInt(y.value, 10) || 0;
+      const wi = parseInt(cw.value, 10) || currentImg.width;
+      const hi = parseInt(ch.value, 10) || currentImg.height;
+      canvas.width = wi; canvas.height = hi;
+      canvas.getContext("2d").drawImage(currentImg, xi, yi, wi, hi, 0, 0, wi, hi);
+      out.textContent = "";
+      const link = el("a", "ghost", "ডাউনলোড");
+      link.href = canvas.toDataURL("image/png"); link.download = "cropped.png";
+      const img = new Image(); img.src = link.href; img.style.maxWidth = "100%";
+      out.append(img, link);
+      out.classList.remove("is-error");
+    });
+    return toolCard(el("h3", "", "Crop Image"), input, x, y, cw, ch, btn, out);
+  }
+
+  /* ------------------------------------------------------------ more calculators / student */
+
+  function renderCurrencyTool() {
+    const amount = makeInput("input", { type: "number", placeholder: "পরিমাণ", class: "tool-input" });
+    const from = makeInput("select", { class: "tool-select-inline" });
+    const to = makeInput("select", { class: "tool-select-inline" });
+    const rates = { USD: 1, EUR: 0.92, GBP: 0.79, JPY: 149, BDT: 109.5, INR: 83, CAD: 1.36, AUD: 1.52, CHF: 0.88, CNY: 7.24 };
+    for (const c of Object.keys(rates)) { for (const sel of [from, to]) { const o = document.createElement("option"); o.value = c; o.textContent = c; sel.append(o); } }
+    from.value = "USD"; to.value = "BDT";
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "রূপান্তর");
+    btn.addEventListener("click", () => {
+      const v = parseFloat(amount.value);
+      if (isNaN(v)) { out.textContent = "❌ সংখ্যা দাও"; out.classList.add("is-error"); return; }
+      const converted = v * (rates[to.value] / rates[from.value]);
+      calcResult(out, v + " " + from.value + " = " + converted.toFixed(2) + " " + to.value + "\n(আনুমানিক রেট)");
+    });
+    return toolCard(el("h3", "", "Currency Converter"), amount, from, to, btn, out);
+  }
+
+  function renderPregnancyTool() {
+    const input = makeInput("input", { type: "date", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "ডিউ ডেট বের করো");
+    btn.addEventListener("click", () => {
+      const d = new Date(input.value);
+      if (isNaN(d.getTime())) { out.textContent = "❌ তারিখ দাও"; out.classList.add("is-error"); return; }
+      const due = new Date(d.getTime() + 280 * 86400000);
+      const now = new Date();
+      const weeks = Math.floor((now - d) / (7 * 86400000));
+      calcResult(out, "ডিউ ডেট: " + due.toDateString() + "\nসপ্তাহ: " + Math.max(0, weeks) + " / 40");
+    });
+    return toolCard(el("h3", "", "Pregnancy Due Date"), input, btn, out);
+  }
+
+  function renderAssignmentTool() {
+    const name = makeInput("input", { type: "text", placeholder: "অ্যাসাইনমেন্টের নাম", class: "tool-input" });
+    const due = makeInput("input", { type: "date", class: "tool-input" });
+    const list = el("ul", "note-list", "");
+    const out = el("div", "tool-output", "");
+    const addBtn = el("button", "primary", "যোগ করো");
+    const KEY = "dn_assignments_v1";
+    function load() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
+    function save(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
+    function render() {
+      const data = load();
+      list.textContent = "";
+      for (const a of data) {
+        const li = el("li", "note", "");
+        li.append(el("span", "note-text", a.name + " — " + a.due));
+        const del = el("button", "note-del", "×");
+        del.addEventListener("click", () => { save(load().filter((x) => x.id !== a.id)); render(); });
+        li.append(del);
+        list.append(li);
+      }
+      out.textContent = data.length + "টি অ্যাসাইনমেন্ট";
+    }
+    addBtn.addEventListener("click", () => {
+      if (!name.value.trim()) return;
+      const data = load();
+      data.push({ id: Date.now(), name: name.value.trim(), due: due.value });
+      save(data);
+      name.value = ""; due.value = "";
+      render();
+    });
+    render();
+    return toolCard(el("h3", "", "Assignment Tracker"), name, due, addBtn, list, out);
+  }
+
+  /* ------------------------------------------------------------ tools registry (extra) */
 
   /* ------------------------------------------------------------ wiring */
 
