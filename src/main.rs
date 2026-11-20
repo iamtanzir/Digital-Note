@@ -1,3 +1,5 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 use eframe::egui;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
@@ -104,10 +106,11 @@ struct SkillPack {
 /// Knowledge packs are embedded into the binary at compile time,
 /// so search works instantly and completely offline on every platform.
 fn load_packs() -> Vec<SkillPack> {
-    const RAW: [&str; 3] = [
+    const RAW: [&str; 4] = [
         include_str!("../data/excel_formulas.json"),
         include_str!("../data/math.json"),
         include_str!("../data/chemistry.json"),
+        include_str!("../data/physics.json"),
     ];
     RAW.iter()
         .filter_map(|json| serde_json::from_str::<SkillPack>(json).ok())
