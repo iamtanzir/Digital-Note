@@ -1,0 +1,47 @@
+name: DigitalNote
+
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+
+settings:
+  SWIFT_VERSION: "5.0"
+  CODE_SIGNING_ALLOWED: NO
+  CODE_SIGNING_REQUIRED: NO
+  TARGETED_DEVICE_FAMILY: "1,2"
+  IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+
+targets:
+  DigitalNote:
+    type: application
+    platform: iOS
+    sources:
+      - path: DigitalNote/DigitalNoteApp.swift
+      - path: DigitalNote/LocalSchemeHandler.swift
+    resources:
+      - path: DigitalNote/dist
+    info:
+      path: DigitalNote/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: en
+        CFBundleName: DigitalNote
+        CFBundleDisplayName: Digital Note
+        CFBundleIdentifier: com.example.digitalnote
+        CFBundlePackageType: APPL
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UIRequiredDeviceCapabilities:
+          - arm64
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      CODE_SIGNING_ALLOWED: NO
+      CODE_SIGNING_REQUIRED: NO
+      PRODUCT_BUNDLE_IDENTIFIER: com.example.digitalnote
+      SWIFT_VERSION: "5.0"
+      TARGETED_DEVICE_FAMILY: "1,2"

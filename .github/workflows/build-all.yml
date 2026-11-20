@@ -1,0 +1,184 @@
+name: Build all platforms
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Native desktop: Windows, Linux, macOS — one Rust codebase, three binaries
+  # ---------------------------------------------------------------------------
+  native:
+    name: Native — ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - os: macos-latest
+            target: x86_64-apple-darwin
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Linux system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxcb1-dev libxkbcommon-dev libwayland-dev \
+            libatk1.0-dev libgdk-pixbuf-2.0-dev libpango1.0-dev libglib2.0-dev
+
+      - name: Build
+        run: cargo build --release --target ${{ matrix.target }}
+
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: digital-note-${{ matrix.os }}
+          path: |
+            target/${{ matrix.target }}/release/digital_note
+            target/${{ matrix.target }}/release/digital_note.exe
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # Web / WASM — runs in any browser on any OS, including iOS
+  # ---------------------------------------------------------------------------
+  web:
+    name: Web (WASM)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust (wasm target)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install Trunk
+        uses: jetli/trunk-action@v0.5.0
+        with:
+          version: latest
+
+      - name: Build web
+        run: trunk build --release
+
+      - name: Upload web bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: digital-note-web
+          path: web/dist
+
+  # ---------------------------------------------------------------------------
+  # Android — native APK wrapping the same WASM UI (WebViewAssetLoader)
+  # ---------------------------------------------------------------------------
+  android:
+    name: Android (APK)
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform 35
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Download web bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: digital-note-web
+          path: downloaded-web
+
+      - name: Sync WASM assets into Android shell
+        run: |
+          mkdir -p app/src/main/assets/web
+          cp -R ../downloaded-web/. app/src/main/assets/web/
+        working-directory: android
+
+      - name: Generate Gradle wrapper
+        run: gradle wrapper --gradle-version 8.9 --no-daemon
+        working-directory: android
+
+      - name: Build APK
+        run: ./gradlew assembleRelease --no-daemon
+        working-directory: android
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: digital-note-android
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # iOS — native app wrapping the same WASM UI (WKWebView + custom URL scheme)
+  # Builds on GitHub's macOS runner, so no locally owned Mac is required.
+  # The IPA is UNSIGNED; signing needs an Apple Developer account.
+  # ---------------------------------------------------------------------------
+  ios:
+    name: iOS (unsigned IPA)
+    needs: web
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download web bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: digital-note-web
+          path: downloaded-web
+
+      - name: Sync WASM assets into iOS shell
+        run: |
+          mkdir -p DigitalNote/dist
+          cp -R ../downloaded-web/. DigitalNote/dist/
+        working-directory: ios
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+        working-directory: ios
+
+      - name: Build (unsigned)
+        run: |
+          xcodebuild -project DigitalNote.xcodeproj -scheme DigitalNote \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build
+        working-directory: ios
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/DigitalNote.app build/ipa/Payload/
+          cd build/ipa && zip -qr ../DigitalNote-unsigned.ipa Payload
+        working-directory: ios
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: digital-note-ios
+          path: ios/DigitalNote-unsigned.ipa
+          if-no-files-found: error

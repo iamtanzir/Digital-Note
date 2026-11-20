@@ -1,0 +1,39 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# Trunk / WASM output (built by CI)
+/web/dist/
+/.trunk/
+/dist/
+
+# Copied WASM assets inside mobile shells (synced by CI / sync-web.ps1)
+/android/app/src/main/assets/web/*
+!/android/app/src/main/assets/web/.gitkeep
+/ios/DigitalNote/dist/*
+!/ios/DigitalNote/dist/.gitkeep
+
+# Android / Gradle
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/local.properties
+/android/.idea/
+/android/*.iml
+/android/gradle/wrapper/gradle-wrapper.jar
+
+# iOS / Xcode
+/ios/.build/
+/ios/build/
+/ios/*.xcodeproj/
+/ios/*.xcworkspace/
+/ios/DerivedData/
+*.xcuserstate
+*.xcuserdatad
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
