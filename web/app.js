@@ -491,6 +491,8 @@
     { cat: "Image", id: "watermark", name: "Add Watermark", icon: "💧" },
     { cat: "Image", id: "imgcrop", name: "Crop Image", icon: "✂️" },
     { cat: "PDF", id: "img2pdf", name: "Image to PDF", icon: "📄" },
+    { cat: "Calculators", id: "ipsubnet", name: "IP Subnet Calculator", icon: "🌐" },
+    { cat: "Calculators", id: "mathcalc", name: "Math Calculator (Dialpad)", icon: "🧮" },
   ];
 
   const toolsState = { active: "json" };
@@ -648,6 +650,8 @@
     watermark: renderWatermarkTool,
     imgcrop: renderCropTool,
     img2pdf: renderImg2pdfTool,
+    ipsubnet: renderIpSubnetTool,
+    mathcalc: renderMathCalcTool,
   };
 
   /* ---- tools declared in tools-extra.js (one small spec per tool) ---- */
@@ -2202,6 +2206,115 @@
       out.classList.remove("is-error");
     });
     return toolCard(el("h3", "", "Image to PDF"), input, btn, out);
+  }
+
+  function renderIpSubnetTool() {
+    const ipInput = makeInput("input", { type: "text", placeholder: "192.168.1.10", class: "tool-input" });
+    const maskInput = makeInput("input", { type: "text", placeholder: "255.255.255.0  বা  /24  বা  24", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const btn = el("button", "primary", "হিসাব করো");
+    const ipToInt = (ip) => {
+      const parts = ip.trim().split(".");
+      if (parts.length !== 4) throw new Error("IP ৪টি অংশে হতে হবে (x.x.x.x)");
+      let n = 0;
+      for (const p of parts) {
+        const v = Number(p);
+        if (!Number.isInteger(v) || v < 0 || v > 255) throw new Error("প্রতিটি অংশ 0-255 হতে হবে");
+        n = (n * 256 + v) >>> 0;
+      }
+      return n >>> 0;
+    };
+    const cidrToMask = (cidr) => {
+      if (cidr < 0 || cidr > 32) throw new Error("CIDR 0-32 হতে হবে");
+      return cidr === 0 ? 0 : ((0xffffffff << (32 - cidr)) >>> 0);
+    };
+    const intToIp = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join(".");
+    btn.addEventListener("click", () => {
+      try {
+        const ip = ipToInt(ipInput.value);
+        const m = maskInput.value.trim();
+        let mask;
+        if (m.startsWith("/")) mask = cidrToMask(Number(m.slice(1)));
+        else if (/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(m)) mask = ipToInt(m);
+        else if (/^\d{1,2}$/.test(m)) mask = cidrToMask(Number(m));
+        else throw new Error("মাস্ক দিন: 255.255.255.0 বা /24 বা 24");
+        const cidr = mask.toString(2).split("1").length - 1;
+        const network = (ip & mask) >>> 0;
+        const broadcast = (network | ((~mask) >>> 0)) >>> 0;
+        const hosts = cidr >= 31 ? (cidr === 32 ? 1 : 2) : Math.pow(2, 32 - cidr) - 2;
+        const first = cidr >= 31 ? network : (network + 1) >>> 0;
+        const last = cidr >= 31 ? broadcast : (broadcast - 1) >>> 0;
+        const wildcard = (~mask) >>> 0;
+        const toBin = (n) => (n >>> 0).toString(2).padStart(32, "0").replace(/(.{8})/g, "$1.").replace(/\.$/, "");
+        out.textContent =
+          "IP Address: " + intToIp(ip) + "\n" +
+          "Subnet Mask: " + intToIp(mask) + "  (/" + cidr + ")\n" +
+          "Wildcard Mask: " + intToIp(wildcard) + "\n" +
+          "Network Address: " + intToIp(network) + "\n" +
+          "Broadcast Address: " + intToIp(broadcast) + "\n" +
+          "First Usable Host: " + intToIp(first) + "\n" +
+          "Last Usable Host: " + intToIp(last) + "\n" +
+          "Usable Hosts: " + hosts + "\n" +
+          "Total Addresses: " + Math.pow(2, 32 - cidr) + "\n\n" +
+          "Binary:\n  IP:      " + toBin(ip) + "\n  Mask:    " + toBin(mask) + "\n  Network: " + toBin(network);
+        out.classList.remove("is-error");
+      } catch (e) {
+        out.textContent = "❌ " + e.message;
+        out.classList.add("is-error");
+      }
+    });
+    return toolCard(el("h3", "", "IP Subnet Calculator"), ipInput, maskInput, btn, out);
+  }
+
+  function renderMathCalcTool() {
+    const display = makeInput("input", { type: "text", class: "tool-input", placeholder: "0" });
+    display.readOnly = true;
+    display.style.textAlign = "right";
+    display.style.fontSize = "1.5rem";
+    display.style.fontFamily = "ui-monospace, monospace";
+    display.style.padding = "12px";
+    let expr = "";
+    const refresh = () => { display.value = expr || "0"; };
+    const press = (v) => {
+      if (v === "C") { expr = ""; refresh(); return; }
+      if (v === "CE") { expr = expr.replace(/[^+\-*/().%]*$/, ""); refresh(); return; }
+      if (v === "⌫") { expr = expr.slice(0, -1); refresh(); return; }
+      if (v === "=") {
+        try {
+          const safe = expr.replace(/[^0-9+\-*/().%\s]/g, "");
+          const val = Function('"use strict"; return (' + safe.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)") + ")")();
+          expr = String(val);
+        } catch (e) { expr = "Error"; }
+        refresh();
+        return;
+      }
+      expr += v;
+      refresh();
+    };
+    const keys = [
+      ["C", "CE", "⌫", "÷"],
+      ["7", "8", "9", "×"],
+      ["4", "5", "6", "−"],
+      ["1", "2", "3", "+"],
+      ["0", ".", "%", "="],
+    ];
+    const grid = el("div", "");
+    grid.style.display = "grid";
+    grid.style.gridTemplateColumns = "repeat(4, 1fr)";
+    grid.style.gap = "6px";
+    grid.style.marginTop = "8px";
+    for (const row of keys) {
+      for (const k of row) {
+        const b = el("button", k === "=" ? "primary" : "ghost", k);
+        b.style.fontSize = "1.15rem";
+        b.style.padding = "14px 0";
+        b.style.fontWeight = "600";
+        b.addEventListener("click", () => press(k === "÷" ? "/" : k === "×" ? "*" : k === "−" ? "-" : k));
+        grid.append(b);
+      }
+    }
+    const note = el("p", "muted", "অফলাইন ক্যালকুলেটর — কোনো ডেটা বাইরে যায় না।");
+    return toolCard(el("h3", "", "Math Calculator (Dialpad)"), display, grid, note);
   }
 
   /* ------------------------------------------------------------ wiring */
