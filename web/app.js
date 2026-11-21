@@ -513,14 +513,24 @@
     return card;
   }
 
+  let toolsBound = false;
+
   function renderTools() {
     const select = $("tool-select");
-    if (!select.options.length) {
-      const cats = [...new Set(TOOLS.map((t) => t.cat))];
-      for (const cat of cats) {
+    const search = $("tool-search");
+
+    const fillOptions = () => {
+      const q = (search.value || "").trim().toLowerCase();
+      const current = toolsState.active;
+      select.textContent = "";
+      for (const cat of [...new Set(TOOLS.map((t) => t.cat))]) {
+        const items = TOOLS.filter(
+          (t) => t.cat === cat && (!q || (t.name + " " + t.id).toLowerCase().includes(q))
+        );
+        if (!items.length) continue;
         const group = document.createElement("optgroup");
         group.label = cat;
-        for (const t of TOOLS.filter((x) => x.cat === cat)) {
+        for (const t of items) {
           const opt = document.createElement("option");
           opt.value = t.id;
           opt.textContent = t.icon + " " + t.name;
@@ -528,7 +538,17 @@
         }
         select.append(group);
       }
-      select.value = toolsState.active;
+      select.value = TOOLS.some((t) => t.id === current) ? current : (TOOLS[0] ? TOOLS[0].id : "");
+      toolsState.active = select.value;
+    };
+
+    fillOptions();
+    if (!toolsBound) {
+      toolsBound = true;
+      search.addEventListener("input", () => {
+        fillOptions();
+        renderToolArea();
+      });
       select.addEventListener("change", () => {
         toolsState.active = select.value;
         renderToolArea();
@@ -629,6 +649,48 @@
     imgcrop: renderCropTool,
     img2pdf: renderImg2pdfTool,
   };
+
+  /* ---- tools declared in tools-extra.js (one small spec per tool) ---- */
+
+  function renderExtraTool(spec) {
+    const card = toolCard(el("h3", "", spec.name));
+    const inputs = {};
+    const fields = el("div", "tool-fields");
+    for (const f of spec.fields) {
+      const node =
+        f.type === "text"
+          ? makeInput("input", { type: "text", placeholder: f.ph || "", class: "tool-input" })
+          : makeInput("textarea", { rows: String(f.rows || 6), placeholder: f.ph || "", class: "tool-textarea" });
+      inputs[f.key] = node;
+      fields.append(node);
+    }
+    const out = el("pre", "tool-output", "");
+    const actions = el("div", "tool-actions");
+    for (const a of spec.actions) {
+      const b = el("button", a.primary === false ? "ghost" : "primary", a.label);
+      b.addEventListener("click", () => {
+        try {
+          const values = {};
+          for (const key in inputs) values[key] = inputs[key].value;
+          const result = a.run(values);
+          out.textContent = typeof result === "string" ? result : JSON.stringify(result, null, 2);
+          out.classList.remove("is-error");
+        } catch (err) {
+          out.textContent = "❌ " + err.message;
+          out.classList.add("is-error");
+        }
+      });
+      actions.append(b);
+    }
+    card.append(fields, actions, out);
+    return card;
+  }
+
+  for (const spec of window.DN_EXTRA_TOOLS || []) {
+    if (TOOL_RENDERERS[spec.id]) continue;
+    TOOLS.push({ cat: spec.cat, id: spec.id, name: spec.name, icon: spec.icon });
+    TOOL_RENDERERS[spec.id] = () => renderExtraTool(spec);
+  }
 
   function renderJsonTool() {
     const input = makeInput("textarea", { rows: "8", placeholder: '{ "hello": "world" }', class: "tool-textarea" });

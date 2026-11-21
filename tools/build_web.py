@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "web")
 DIST = os.path.join(SRC, "dist")
 
-FILES = ("index.html", "styles.css", "app.js")
+FILES = ("index.html", "styles.css", "app.js", "tools-extra.js")
 DIRS = ("fonts",)
 
 

@@ -603,6 +603,7 @@ button { font: inherit; cursor: pointer; }
 .tool-picker label { color: var(--muted); font-size: 0.85rem; }
 
 .tool-picker select,
+.tool-picker input[type="search"],
 .tool-select-inline {
   background: var(--bg3);
   color: var(--text);
@@ -614,7 +615,11 @@ button { font: inherit; cursor: pointer; }
   min-width: 200px;
 }
 
+.tool-picker input[type="search"] { min-width: 160px; }
+
 .tool-area { display: flex; flex-direction: column; gap: 12px; }
+
+.tool-card .tool-fields { display: flex; flex-direction: column; gap: 8px; }
 
 .tool-card {
   background: var(--bg2);
