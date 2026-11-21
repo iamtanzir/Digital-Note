@@ -429,7 +429,7 @@
     { cat: "Image", id: "img2b64", name: "Image to Base64", icon: "🖼️" },
     { cat: "Image", id: "b642img", name: "Base64 to Image", icon: "🖼️" },
     { cat: "Image", id: "colorpicker", name: "Color Picker", icon: "🎨" },
-    { cat: "Image", id: "qrcode", name: "QR Code Generator", icon: " 대하여" },
+    { cat: "Image", id: "qrcode", name: "QR Code Generator", icon: "🔳" },
     // Calculators
     { cat: "Calculators", id: "percent", name: "Percentage Calculator", icon: "％" },
     { cat: "Calculators", id: "age", name: "Age Calculator", icon: "🎂" },
