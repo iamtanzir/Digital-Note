@@ -493,6 +493,7 @@
     { cat: "PDF", id: "img2pdf", name: "Image to PDF", icon: "📄" },
     { cat: "Calculators", id: "ipsubnet", name: "IP Subnet Calculator", icon: "🌐" },
     { cat: "Calculators", id: "mathcalc", name: "Math Calculator (Dialpad)", icon: "🧮" },
+    { cat: "Developer", id: "filetree", name: "File Tree Generator", icon: "🌳" },
   ];
 
   const toolsState = { active: "json" };
@@ -652,6 +653,7 @@
     img2pdf: renderImg2pdfTool,
     ipsubnet: renderIpSubnetTool,
     mathcalc: renderMathCalcTool,
+    filetree: renderFileTreeTool,
   };
 
   /* ---- tools declared in tools-extra.js (one small spec per tool) ---- */
@@ -2315,6 +2317,120 @@
     }
     const note = el("p", "muted", "অফলাইন ক্যালকুলেটর — কোনো ডেটা বাইরে যায় না।");
     return toolCard(el("h3", "", "Math Calculator (Dialpad)"), display, grid, note);
+  }
+
+  function renderFileTreeTool() {
+    const pathsInput = makeInput("textarea", { rows: "10", placeholder: "src/\nsrc/components/\nsrc/components/Button.tsx\nsrc/pages/index.tsx\npublic/\nREADME.md", class: "tool-textarea" });
+    const repoInput = makeInput("input", { type: "text", placeholder: "owner/repo  (ঐচ্ছিক, অনলাইনে)", class: "tool-input" });
+    const rootInput = makeInput("input", { type: "text", placeholder: "root folder name (ঐচ্ছিক)", class: "tool-input" });
+    const out = el("pre", "tool-output", "");
+    const actions = el("div", "tool-actions");
+
+    const buildTree = (paths) => {
+      const root = {};
+      for (const raw of paths) {
+        const parts = raw.trim().replace(/^\/+|\/+$/g, "").split("/").filter(Boolean);
+        if (!parts.length) continue;
+        let cur = root;
+        for (const part of parts) {
+          if (!cur[part]) cur[part] = {};
+          cur = cur[part];
+        }
+      }
+      return root;
+    };
+
+    const renderAscii = (node, prefix) => {
+      const names = Object.keys(node).sort((a, b) => {
+        const aDir = Object.keys(node[a]).length > 0;
+        const bDir = Object.keys(node[b]).length > 0;
+        if (aDir !== bDir) return aDir ? -1 : 1;
+        return a.localeCompare(b);
+      });
+      let result = "";
+      names.forEach((name, i) => {
+        const isLast = i === names.length - 1;
+        const connector = isLast ? "└── " : "├── ";
+        const childPrefix = prefix + (isLast ? "    " : "│   ");
+        const hasChildren = Object.keys(node[name]).length > 0;
+        result += prefix + connector + name + (hasChildren ? "/" : "") + "\n";
+        if (hasChildren) result += renderAscii(node[name], childPrefix);
+      });
+      return result;
+    };
+
+    const generateAscii = () => {
+      const paths = pathsInput.value.split("\n");
+      const tree = buildTree(paths);
+      const rootName = rootInput.value.trim() || "project/";
+      let ascii = rootName + "\n" + renderAscii(tree, "");
+      out.textContent = ascii;
+      out.classList.remove("is-error");
+      return ascii;
+    };
+
+    const generateMermaid = () => {
+      const paths = pathsInput.value.split("\n");
+      const tree = buildTree(paths);
+      const rootName = rootInput.value.trim() || "project";
+      const lines = ["graph TD", `  root["${rootName}"]`];
+      let counter = 0;
+      const walk = (node, parent) => {
+        for (const name of Object.keys(node).sort()) {
+          const id = "n" + (counter++);
+          const hasChildren = Object.keys(node[name]).length > 0;
+          lines.push(`  ${id}["${name}${hasChildren ? "/" : ""}"]`);
+          lines.push(`  ${parent} --> ${id}`);
+          if (hasChildren) walk(node[name], id);
+        }
+      };
+      walk(tree, "root");
+      out.textContent = lines.join("\n");
+      out.classList.remove("is-error");
+      return out.textContent;
+    };
+
+    const generateMarkdown = () => {
+      const ascii = generateAscii();
+      out.textContent = "```\n" + ascii + "```";
+      out.classList.remove("is-error");
+      return out.textContent;
+    };
+
+    const fetchGithub = async () => {
+      const repo = repoInput.value.trim();
+      if (!repo) throw new Error("owner/repo দিন (যেমন: facebook/react)");
+      const parts = repo.split("/");
+      if (parts.length < 2) throw new Error("owner/repo ফরম্যাটে দিন");
+      out.textContent = "লোড হচ্ছে…";
+      const res = await fetch(`https://api.github.com/repos/${parts[0]}/${parts[1]}/git/trees/HEAD?recursive=1`);
+      if (!res.ok) throw new Error("GitHub API error: " + res.status);
+      const data = await res.json();
+      const paths = (data.tree || []).map((e) => e.path);
+      pathsInput.value = paths.join("\n");
+      generateAscii();
+    };
+
+    const copyBtn = el("button", "ghost", "কপি করো");
+    copyBtn.addEventListener("click", () => {
+      navigator.clipboard.writeText(out.textContent).then(() => {
+        out.classList.remove("is-error");
+      }).catch(() => {});
+    });
+    const asciiBtn = el("button", "primary", "ASCII Tree");
+    asciiBtn.addEventListener("click", generateAscii);
+    const mermaidBtn = el("button", "ghost", "Mermaid");
+    mermaidBtn.addEventListener("click", generateMermaid);
+    const mdBtn = el("button", "ghost", "Markdown");
+    mdBtn.addEventListener("click", generateMarkdown);
+    const ghBtn = el("button", "ghost", "GitHub থেকে লোড");
+    ghBtn.addEventListener("click", () => {
+      fetchGithub().catch((e) => { out.textContent = "❌ " + e.message; out.classList.add("is-error"); });
+    });
+
+    actions.append(asciiBtn, mermaidBtn, mdBtn, copyBtn, ghBtn);
+    const note = el("p", "muted", "প্রতি লাইনে একটি পাথ দিন (folder/ দিয়ে শেষ করলে folder হিসেবে চিহ্নিত হয়)। GitHub repo URL দিলে অনলাইনে tree টেনে আনা যায়।");
+    return toolCard(el("h3", "", "File Tree Generator"), pathsInput, repoInput, rootInput, actions, out, note);
   }
 
   /* ------------------------------------------------------------ wiring */

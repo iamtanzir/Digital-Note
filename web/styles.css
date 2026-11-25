@@ -14,30 +14,30 @@
 }
 
 :root {
-  --bg: #08080a;
-  --bg2: #0f0f13;
-  --bg3: #16161c;
-  --bg4: #1e1e26;
-  --border: rgba(255, 255, 255, 0.075);
-  --border-h: rgba(255, 255, 255, 0.17);
-  --text: #eaeaf2;
-  --muted: #82829a;
-  --muted2: #3a3a4a;
-  --accent: #00e5b0;
-  --accent-ink: #04120e;
+  --bg: #000000;
+  --bg2: #050505;
+  --bg3: #0a0a0a;
+  --bg4: #111111;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-h: rgba(255, 255, 255, 0.2);
+  --text: #ffffff;
+  --muted: #888888;
+  --muted2: #333333;
+  --accent: #5fb95f;
+  --accent-ink: #000000;
   --ok: #69f0ae;
   --warn: #ffcc00;
   --err: #ff5f52;
-  --font-display: "Syne", "Segoe UI", sans-serif;
-  --font-body: "Inter", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "DM Mono", "Noto Sans Bengali", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font-display: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Noto Sans Bengali", "Cascadia Mono", Consolas, monospace;
   --r-sm: 6px;
-  --r-md: 10px;
+  --r-md: 12px;
   --r-lg: 14px;
-  --r-xl: 20px;
+  --r-xl: 24px;
   --r-pill: 100px;
   --tx: 0.2s ease;
-  --shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
 }
 
 * { box-sizing: border-box; }
@@ -102,8 +102,8 @@ h1, h2, h3, h4 {
 /* ---------------------------------------------------------------- header / banner */
 
 .banner {
-  background: linear-gradient(135deg, var(--bg2), var(--bg3));
-  border: 1px solid var(--border);
+  background: var(--bg2);
+  border: 1px solid var(--muted2);
   border-radius: var(--r-xl);
   padding: 22px 24px;
   box-shadow: var(--shadow);
@@ -623,9 +623,8 @@ button { font: inherit; cursor: pointer; }
 
 .tool-card {
   background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  padding: 16px;
+  border: 1px solid var(--muted2);
+  border-radius: var(--r-xl)Ôpx;
   box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
