@@ -2433,6 +2433,190 @@
     return toolCard(el("h3", "", "File Tree Generator"), pathsInput, repoInput, rootInput, actions, out, note);
   }
 
+  /* ------------------------------------------------------------ sync */
+  let syncTimer = 0;
+  function renderSync() {
+    const providersEl = $("sync-providers");
+    const statusEl = $("sync-status");
+    const configEl = $("sync-config");
+    if (!providersEl) return;
+    providersEl.textContent = "";
+    configEl.textContent = "";
+
+    const sync = window.DN_SYNC;
+    if (!sync) {
+      statusEl.textContent = "Sync মডিউল লোড হয়নি।";
+      return;
+    }
+
+    const connected = sync.connected();
+    const providers = [
+      { id: "github", name: "GitHub", icon: "🐙", desc: "Private Gist-এ ব্যাকআপ (device flow, কোনো secret লাগে না)" },
+      { id: "google", name: "Google Drive", icon: "🔵", desc: "appDataFolder-এ সেভ (PKCE, client ID দরকার)" },
+      { id: "microsoft", name: "Microsoft OneDrive", icon: "🪟", desc: "App folder-এ সেভ (PKCE, client ID দরকার)" },
+    ];
+
+    for (const p of providers) {
+      const card = el("div", "sync-card");
+      const isConnected = connected && connected.provider === p.id;
+      card.append(el("div", "sync-card-icon", p.icon));
+      const info = el("div", "sync-card-info");
+      info.append(el("strong", "", p.name));
+      info.append(el("p", "muted", p.desc));
+      if (isConnected) {
+        info.append(el("p", "muted", "✅ কানেক্টেড: " + (connected.user || p.name) + " · শেষ সিঙ্ক: " + (connected.lastSync ? new Date(connected.lastSync).toLocaleString() : "কখনো না")));
+      }
+      card.append(info);
+      const btn = el("button", isConnected ? "ghost" : "primary", isConnected ? "ডিসকানেক্ট" : "কানেক্ট");
+      btn.addEventListener("click", async () => {
+        if (isConnected) {
+          sync.disconnect();
+          renderSync();
+          setStatus("ডিসকানেক্ট করা হয়েছে");
+          return;
+        }
+        if (p.id !== "github") {
+          const clientId = prompt(p.name + " OAuth Client ID দিন:");
+          if (!clientId) return;
+          sync.setClientId(p.id, clientId.trim());
+        } else {
+          const ghClientId = prompt("GitHub OAuth Client ID দিন (github.com/settings/developers -> New OAuth App):");
+          if (!ghClientId) return;
+          sync.setClientId("github", ghClientId.trim());
+        }
+        btn.disabled = true;
+        btn.textContent = "কানেক্ট হচ্ছে…";
+        try {
+          if (p.id === "github") {
+            const result = await sync.connectGitHub(sync.getClientId("github"), (code, uri) => {
+              alert("GitHub-এ যাও: " + uri + "\nএবং এই কোড দাও: " + code);
+            });
+            setStatus("✅ GitHub-এ কানেক্ট: " + result.user);
+          } else if (p.id === "google") {
+            await sync.connectGoogle(sync.getClientId("google"));
+          } else {
+            await sync.connectMicrosoft(sync.getClientId("microsoft"));
+          }
+          renderSync();
+        } catch (e) {
+          btn.disabled = false;
+          btn.textContent = "কানেক্ট";
+          alert("❌ " + e.message);
+        }
+      });
+      card.append(btn);
+
+      // Client ID config input
+      const cfg = el("div", "sync-cfg");
+      const lbl = el("label", "muted", p.name + " Client ID (ঐচ্ছিক):");
+      const inp = makeInput("input", { type: "text", placeholder: "xxxxxxxx.apps.googleusercontent.com", class: "tool-input" });
+      inp.value = sync.getClientId(p.id) || "";
+      const saveBtn = el("button", "ghost", "সেভ");
+      saveBtn.addEventListener("click", () => {
+        sync.setClientId(p.id, inp.value.trim());
+        setStatus(p.name + " Client ID সেভ হয়েছে");
+      });
+      cfg.append(lbl, inp, saveBtn);
+      providersEl.append(card, cfg);
+    }
+
+    if (connected) {
+      statusEl.textContent = "✅ " + connected.provider.toUpperCase() + " কানেক্টেড · " + (connected.user || "");
+    } else {
+      statusEl.textContent = "কোনো অ্যাকাউন্ট কানেক্ট নেই। উপরে থেকে একটা বাছো।";
+    }
+
+    const pushBtn = $("sync-push");
+    const pullBtn = $("sync-pull");
+    const discBtn = $("sync-disconnect");
+    if (pushBtn && !pushBtn._wired) {
+      pushBtn._wired = true;
+      pushBtn.addEventListener("click", async () => {
+        if (!sync.connected()) { alert("আগে একটা অ্যাকাউন্ট কানেক্ট করো"); return; }
+        pushBtn.disabled = true;
+        pushBtn.textContent = "ব্যাকআপ হচ্ছে…";
+        try {
+          await sync.push({ notes, ts: Date.now() });
+          setStatus("✅ ব্যাকআপ সম্পন্ন");
+        } catch (e) { alert("❌ " + e.message); }
+        pushBtn.disabled = false;
+        pushBtn.textContent = "⬆️ এখনই ব্যাকআপ নাও";
+        renderSync();
+      });
+    }
+    if (pullBtn && !pullBtn._wired) {
+      pullBtn._wired = true;
+      pullBtn.addEventListener("click", async () => {
+        if (!sync.connected()) { alert("আগে একটা অ্যাকাউন্ট কানেক্ট করো"); return; }
+        pullBtn.disabled = true;
+        pullBtn.textContent = "রিস্টোর হচ্ছে…";
+        try {
+          const data = await sync.pull();
+          if (data && data.notes) {
+            notes = data.notes;
+            saveNotes();
+            renderNotes();
+            setStatus("✅ রিস্টোর সম্পন্ন");
+          } else {
+            alert("কোনো ব্যাকআপ পাওয়া যায়নি");
+          }
+        } catch (e) { alert("❌ " + e.message); }
+        pullBtn.disabled = false;
+        pullBtn.textContent = "⬇️ রিস্টোর করো";
+        renderSync();
+      });
+    }
+    if (discBtn && !discBtn._wired) {
+      discBtn._wired = true;
+      discBtn.addEventListener("click", () => {
+        sync.disconnect();
+        renderSync();
+        setStatus("ডিসকানেক্ট করা হয়েছে");
+      });
+    }
+  }
+
+  /* auto-sync on note changes (debounced) */
+  function scheduleAutoSync() {
+    if (!window.DN_SYNC || !window.DN_SYNC.connected()) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(async () => {
+      try { await window.DN_SYNC.push({ notes, ts: Date.now() }); } catch (e) { /* silent */ }
+    }, 4000);
+  }
+
+  /* handle OAuth redirect callback on page load */
+  (async () => {
+    if (!window.DN_SYNC) return;
+    try {
+      const r = await window.DN_SYNC.handleRedirectCallback();
+      if (r && r.provider) {
+        setStatus("✅ " + r.provider + " কানেক্ট হয়েছে");
+        if (typeof renderSync === "function") renderSync();
+      } else if (r && r.error) {
+        alert("সিঙ্ক এরর: " + r.error);
+      }
+      const c = window.DN_SYNC.connected();
+      if (c) {
+        try {
+          const data = await window.DN_SYNC.pull();
+          if (data && data.notes && data.notes.length) {
+            notes = data.notes;
+            saveNotes();
+            renderNotes();
+          }
+        } catch (e) { /* silent */ }
+      }
+    } catch (e) { /* silent */ }
+  })();
+
+  /* hook auto-sync into saveNotes by wrapping */
+  const _origSave = saveNotes;
+  saveNotes = function() {
+    _origSave();
+    scheduleAutoSync();
+  };
+
   /* ------------------------------------------------------------ wiring */
 
   function switchTab(name) {
@@ -2446,15 +2630,18 @@
     $("panel-skills").hidden = name !== "skills";
     $("panel-tools").hidden = name !== "tools";
     $("panel-download").hidden = name !== "download";
+    $("panel-sync").hidden = name !== "sync";
 
     if (name === "notes") setStatus("নোট মোড · সব ডেটা অফলাইনে সংরক্ষিত");
     else if (name === "skills") setStatus("স্কিলস মোড · Excel / গণিত / রসায়ন");
     else if (name === "tools") setStatus("টুলস মোড · অফলাইন ডেভেলপার টুলস");
+    else if (name === "sync") setStatus("সিঙ্ক মোড · ক্লাউড ব্যাকআপ");
     else setStatus("ডাউনলোড · তোমার ডিভাইস অনুযায়ী ফাইল");
 
     if (name === "skills" && skills.packs.length) renderSkills();
     if (name === "tools") renderTools();
     if (name === "download") renderDownloads();
+    if (name === "sync") renderSync();
   }
 
   function init() {

@@ -24,6 +24,7 @@
       <button class="tab" role="tab" aria-selected="false" data-tab="skills" id="tab-skills">📚 স্কিলস</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="tools" id="tab-tools">🛠️ টুলস</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="download" id="tab-download">⬇️ ডাউনলোড</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="sync" id="tab-sync">🔄 সিঙ্ক</button>
     </nav>
 
     <p class="status" id="status" role="status">অফলাইন-রেডি · সব ডেটা এই ডিভাইসে সংরক্ষিত</p>
@@ -108,6 +109,30 @@
       </div>
     </section>
 
+    <!-- ---------------------------------------------------------------- -->
+    <section id="panel-sync" class="panel" role="tabpanel" aria-labelledby="tab-sync" hidden>
+      <div class="sync-hero">
+        <h2>🔄 ক্লাউড সিঙ্ক</h2>
+        <p class="muted">নিজের GitHub / Google / Microsoft অ্যাকাউন্টে নোট ও ডেটা ব্যাকআপ রাখো — যেকোনো ডিভাইস থেকে অ্যাক্সেস করো। কোনো সার্ভার নেই, ডেটা তোমারই অ্যাকাউন্টে থাকে।</p>
+      </div>
+
+      <div class="sync-providers" id="sync-providers"></div>
+
+      <div class="sync-status" id="sync-status"></div>
+
+      <div class="sync-actions">
+        <button class="primary" id="sync-push">⬆️ এখনই ব্যাকআপ নাও</button>
+        <button class="ghost" id="sync-pull">⬇️ রিস্টোর করো</button>
+        <button class="ghost" id="sync-disconnect">🔌 ডিসকানেক্ট</button>
+      </div>
+
+      <div class="sync-config" id="sync-config"></div>
+
+      <p class="muted sync-note">
+        🔒 OAuth টোকেন শুধু এই ডিভাইসের localStorage-এ থাকে। কোনো তৃতীয় পক্ষের সার্ভারে ডেটা যায় না।
+      </p>
+    </section>
+
     <footer class="foot">
       <p class="credit">
         Developer: <a href="https://iamtanzir.github.io/" target="_blank" rel="noopener"><strong>Tanzir Ahmed</strong></a>
@@ -119,6 +144,7 @@
   </div>
 
   <script src="./tools-extra.js"></script>
+  <script src="./sync.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
