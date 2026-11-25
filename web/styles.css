@@ -68,7 +68,7 @@ body::before {
 }
 
 img, svg, video, canvas { display: block; max-width: 100%; }
-a { color: inherit; text-decoration: none; }
+a { color: var(--accent); text-decoration: none; }
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
