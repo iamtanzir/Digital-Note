@@ -305,36 +305,26 @@ jobs:
           ls -lh release
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.0.0
-          name: Digital Note v1.0.0
-          make_latest: true
-          body: |
-            ## Digital Note — offline notes + skills for every OS
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG="v1.0.0"
+          # Create release if it doesn't exist, or update if it does
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "Release exists, updating assets..."
+          else
+            gh release create "$TAG" --repo "${{ github.repository }}" --title "Digital Note v1.0.0" --notes "## Digital Note — offline notes + skills for every OS
 
-            **Easiest way for every device (including iPhone):**
-            👉 https://iamtanzir.github.io/Digital-Note/ — open it in any browser,
-            then "Add to Home Screen" / "Install" to use it offline like a normal app.
+**Easiest way for every device (including iPhone):**
+https://iamtanzir.github.io/Digital-Note/ — open it in any browser, then Add to Home Screen / Install to use it offline like a normal app.
 
-            Native downloads:
+Native downloads: see assets below.
 
-            | Your device | File | Notes |
-            |---|---|---|
-            | 🪟 Windows 10/11 (64-bit) | `DigitalNote-Windows-x64.exe` | Double-click. If SmartScreen warns: More info → Run anyway. |
-            | 🐧 Linux (64-bit) | `DigitalNote-Linux-x64` | `chmod +x` then run |
-            | 🍎 macOS (Intel + Apple Silicon) | `DigitalNote-macOS-universal` | `chmod +x` then run. First run: right-click → Open |
-            | 🌐 Any OS / iPhone / iPad | the Pages link above | Installs as an offline app |
-            | 🤖 Android | `DigitalNote-Android.apk` | Allow "install unknown apps" when asked |
-            | 📱 iOS (developers) | `DigitalNote-iOS-unsigned.ipa` | Needs your own Apple signing identity |
-
-            `SHA256SUMS.txt` lets you verify the downloads.
-
-            Everything is stored on your device — no account, no server, works offline.
-
-            ---
-
-            Developer: **Tanzir Ahmed** · [iamtanzir.github.io](https://iamtanzir.github.io/) ·
-            [Support Developer](https://www.supportkori.com/tanzirahmed) ❤️
-          files: release/*
-          fail_on_unmatched_files: true
+Developer: Tanzir Ahmed · https://iamtanzir.github.io/ · Support: https://www.supportkori.com/tanzirahmed"
+          fi
+          # Upload all release files (overwrite if exists)
+          for f in release/*; do
+            gh release upload "$TAG" "$f" --repo "${{ github.repository }}" --clobber
+          done
+          echo "Release published successfully"
