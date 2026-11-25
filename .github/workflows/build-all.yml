@@ -316,8 +316,14 @@ jobs:
           else
             gh release create "$TAG" --repo "${{ github.repository }}" --title "Digital Note v1.0.0" --notes "Release v1.0.0"
           fi
-          # Upload all release files (overwrite if exists)
+          # Upload all release files (overwrite if exists) with retry
           for f in release/*; do
-            gh release upload "$TAG" "$f" --repo "${{ github.repository }}" --clobber
+            for attempt in 1 2 3; do
+              if gh release upload "$TAG" "$f" --repo "${{ github.repository }}" --clobber; then
+                break
+              fi
+              echo "Upload failed for $f, attempt $attempt, retrying..."
+              sleep 5
+            done
           done
           echo "Release published successfully"
