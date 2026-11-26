@@ -411,8 +411,8 @@
     renderCategories();
 
     const entries = filteredEntries();
-    if (!entries.some((e) => e.id === skills.selected)) {
-      skills.selected = entries.length ? entries[0].id : null;
+    if (skills.selected && !entries.some((e) => e.id === skills.selected)) {
+      skills.selected = null;
     }
 
     $("result-count").textContent = `${entries.length} টি এন্ট্রি পাওয়া গেছে`;
