@@ -830,7 +830,7 @@ button { font: inherit; cursor: pointer; }
   /* Normal flow — footer sits at the very end of all content, never
      floats or sticks in the middle of a list or panel. */
   position: static;
-  margin-top: 24px;
+  margin-top: auto;
   padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
   text-align: center;
   background: transparent;
