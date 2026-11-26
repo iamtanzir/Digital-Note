@@ -827,23 +827,25 @@ button { font: inherit; cursor: pointer; }
 }
 
 .foot {
-  /* Permanently pinned to the bottom of the viewport — never floats
-     between list items on mobile. Content gets bottom padding so nothing
-     is hidden behind it. */
+  /* Pinned to the bottom, but no solid band — soft fade blends into the
+     page gradient so there is no visible "stain" while scrolling. */
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 50;
   margin: 0;
-  padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
   text-align: center;
-  background: rgba(10, 10, 26, 0.82);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.35);
+  background: linear-gradient(to top,
+    rgba(10, 10, 26, 0.92) 0%,
+    rgba(10, 10, 26, 0.55) 45%,
+    rgba(10, 10, 26, 0) 100%);
+  border: 0;
+  box-shadow: none;
+  pointer-events: none;
 }
+.foot a { pointer-events: auto; }
 
 /* Reserve space so the fixed footer never covers content */
 .app { padding-bottom: 90px !important; }
