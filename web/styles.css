@@ -827,14 +827,13 @@ button { font: inherit; cursor: pointer; }
 }
 
 .foot {
-  /* Pinned to the bottom, but no solid band — soft fade blends into the
-     page gradient so there is no visible "stain" while scrolling. */
-  position: fixed;
-  left: 0;
-  right: 0;
+  /* Sticky to the bottom of the viewport while scrolling, but scrolls
+     away at the end of content — never floats in the middle of a list. */
+  position: -webkit-sticky;
+  position: sticky;
   bottom: 0;
   z-index: 50;
-  margin: 0;
+  margin-top: auto;
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
   text-align: center;
   background: linear-gradient(to top,
@@ -848,7 +847,6 @@ button { font: inherit; cursor: pointer; }
 .foot a { pointer-events: auto; }
 
 /* Reserve space so the fixed footer never covers content */
-.app { padding-bottom: 90px !important; }
 
 .credit { margin: 0 0 4px; font-size: 0.8rem; color: var(--muted); }
 .credit strong { color: var(--text); }
@@ -886,7 +884,7 @@ button { font: inherit; cursor: pointer; }
   .foot { padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); }
   .credit { font-size: 0.72rem; margin-bottom: 2px; }
   .foot-links { font-size: 0.7rem; gap: 6px; }
-  .app { padding-bottom: 78px !important; }
+
 }
 
 @media (max-width: 400px) {
