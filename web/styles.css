@@ -827,23 +827,17 @@ button { font: inherit; cursor: pointer; }
 }
 
 .foot {
-  /* Sticky to the bottom of the viewport while scrolling, but scrolls
-     away at the end of content — never floats in the middle of a list. */
-  position: -webkit-sticky;
-  position: sticky;
-  bottom: 0;
-  z-index: 50;
-  margin-top: auto;
-  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  /* Normal flow — footer sits at the very end of all content, never
+     floats or sticks in the middle of a list or panel. */
+  position: static;
+  margin-top: 24px;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
   text-align: center;
-  background: linear-gradient(to top,
-    rgba(10, 10, 26, 0.92) 0%,
-    rgba(10, 10, 26, 0.55) 45%,
-    rgba(10, 10, 26, 0) 100%);
+  background: transparent;
   border: 0;
   box-shadow: none;
-  pointer-events: none;
 }
+.foot a { pointer-events: auto; }
 .foot a { pointer-events: auto; }
 
 /* Reserve space so the fixed footer never covers content */
