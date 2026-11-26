@@ -920,3 +920,50 @@ button { font: inherit; cursor: pointer; }
   .modal-actions { flex-direction: column-reverse; }
   .modal-actions button { width: 100%; }
 }
+
+
+/* Mobile skill detail sheet — opens instantly when a formula is tapped */
+.skill-sheet { align-items: flex-end; padding: 0; }
+.skill-sheet-card {
+  max-width: 100%;
+  width: 100%;
+  max-height: 88vh;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  animation: sheet-up 0.22s ease-out;
+}
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.skill-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.skill-sheet-head .modal-title { margin: 0; }
+.skill-sheet-close {
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text);
+  border-radius: var(--r-sm);
+  width: 34px;
+  height: 34px;
+  font-size: 1rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.skill-sheet-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  min-height: 0;
+}
+.skill-sheet-body code {
+  display: block;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

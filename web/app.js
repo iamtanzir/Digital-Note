@@ -367,22 +367,15 @@
       button.addEventListener("click", () => {
         skills.selected = entry.id;
         renderSkills();
+        if (window.innerWidth <= 640) showSkillDetailMobile(entry);
       });
       li.append(button);
       list.append(li);
     }
   }
 
-  function renderDetail(entries) {
-    const box = $("skill-detail");
+  function fillSkillDetail(box, entry) {
     box.textContent = "";
-
-    const entry = entries.find((e) => e.id === skills.selected);
-    if (!entry) {
-      box.append(el("p", "muted", "বামে থেকে একটি এন্ট্রি বাছো।"));
-      return;
-    }
-
     box.append(el("h3", "", entry.title), el("p", "cat-name", entry.category));
 
     if (entry.syntax) {
@@ -405,6 +398,44 @@
       for (const tag of entry.tags) tags.append(el("span", "tag", `#${tag}`));
       box.append(tags);
     }
+  }
+
+  function showSkillDetailMobile(entry) {
+    const overlay = el("div", "modal-overlay skill-sheet");
+    const card = el("div", "modal-card skill-sheet-card");
+    const head = el("div", "skill-sheet-head");
+    head.append(el("h3", "modal-title", entry.title));
+    const close = el("button", "skill-sheet-close", "✕");
+    close.type = "button";
+    close.setAttribute("aria-label", "বন্ধ করো");
+    head.append(close);
+    card.append(head);
+    const content = el("div", "detail skill-sheet-body");
+    fillSkillDetail(content, entry);
+    card.append(content);
+    overlay.append(card);
+    document.body.append(overlay);
+
+    const finish = () => {
+      document.removeEventListener("keydown", onKey);
+      overlay.remove();
+    };
+    const onKey = (e) => { if (e.key === "Escape") finish(); };
+    close.addEventListener("click", finish);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) finish(); });
+    document.addEventListener("keydown", onKey);
+  }
+
+  function renderDetail(entries) {
+    const box = $("skill-detail");
+    box.textContent = "";
+
+    const entry = entries.find((e) => e.id === skills.selected);
+    if (!entry) {
+      box.append(el("p", "muted", "বামে থেকে একটি এন্ট্রি বাছো।"));
+      return;
+    }
+    fillSkillDetail(box, entry);
   }
 
   function renderSkills() {
