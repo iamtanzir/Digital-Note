@@ -207,8 +207,8 @@
       renameBtn.type = "button";
       renameBtn.title = "নাম বদলাও";
       renameBtn.setAttribute("aria-label", "নোট rename করো");
-      renameBtn.addEventListener("click", () => {
-        const newText = prompt("নতুন নাম:", note.text);
+      renameBtn.addEventListener("click", async () => {
+        const newText = await showPrompt("নোট rename করো", "নতুন নাম লেখো:", note.text, "নতুন নাম…");
         if (newText !== null && newText.trim()) {
           note.text = newText.trim();
           saveNotes();
@@ -2493,12 +2493,12 @@
         btn.textContent = "কানেক্ট হচ্ছে…";
         try {
           if (p.id === "github") {
-            const pat = prompt("GitHub Personal Access Token দিন (github.com/settings/tokens -> Generate new token (classic) -> 'gist' scope):");
+            const pat = await showPrompt("GitHub PAT", "github.com/settings/tokens → Generate new token (classic) → 'gist' scope", "", "ghp_...");
             if (!pat) { btn.disabled = false; btn.textContent = "কানেক্ট"; return; }
             const result = await sync.connectGitHub(pat.trim());
             setStatus("✅ GitHub-এ কানেক্ট: " + result.user);
           } else {
-            const clientId = prompt(p.name + " OAuth Client ID দিন:");
+            const clientId = await showPrompt(p.name + " Client ID", "OAuth Client ID দিন:", sync.getClientId(p.id), "xxxxxxxx.apps.googleusercontent.com");
             if (!clientId) { btn.disabled = false; btn.textContent = "কানেক্ট"; return; }
             sync.setClientId(p.id, clientId.trim());
             if (p.id === "google") await sync.connectGoogle(sync.getClientId("google"));
@@ -2509,7 +2509,7 @@
         } catch (e) {
           btn.disabled = false;
           btn.textContent = "কানেক্ট";
-          alert("❌ " + e.message);
+          showAlert("❌ " + e.message);
         }
       });
       card.append(btn);
@@ -2540,13 +2540,13 @@
     if (pushBtn && !pushBtn._wired) {
       pushBtn._wired = true;
       pushBtn.addEventListener("click", async () => {
-        if (!sync.connected()) { alert("আগে একটা অ্যাকাউন্ট কানেক্ট করো"); return; }
+        if (!sync.connected()) { showAlert("আগে একটা অ্যাকাউন্ট কানেক্ট করো"); return; }
         pushBtn.disabled = true;
         pushBtn.textContent = "ব্যাকআপ হচ্ছে…";
         try {
           await sync.push({ notes, ts: Date.now() });
           setStatus("✅ ব্যাকআপ সম্পন্ন");
-        } catch (e) { alert("❌ " + e.message); }
+        } catch (e) { showAlert("❌ " + e.message); }
         pushBtn.disabled = false;
         pushBtn.textContent = "⬆️ এখনই ব্যাকআপ নাও";
         renderSync();
@@ -2555,7 +2555,7 @@
     if (pullBtn && !pullBtn._wired) {
       pullBtn._wired = true;
       pullBtn.addEventListener("click", async () => {
-        if (!sync.connected()) { alert("আগে একটা অ্যাকাউন্ট কানেক্ট করো"); return; }
+        if (!sync.connected()) { showAlert("আগে একটা অ্যাকাউন্ট কানেক্ট করো"); return; }
         pullBtn.disabled = true;
         pullBtn.textContent = "রিস্টোর হচ্ছে…";
         try {
@@ -2566,9 +2566,9 @@
             renderNotes();
             setStatus("✅ রিস্টোর সম্পন্ন");
           } else {
-            alert("কোনো ব্যাকআপ পাওয়া যায়নি");
+            showAlert("কোনো ব্যাকআপ পাওয়া যায়নি");
           }
-        } catch (e) { alert("❌ " + e.message); }
+        } catch (e) { showAlert("❌ " + e.message); }
         pullBtn.disabled = false;
         pullBtn.textContent = "⬇️ রিস্টোর করো";
         renderSync();
@@ -2602,7 +2602,7 @@
         setStatus("✅ " + r.provider + " কানেক্ট হয়েছে");
         if (typeof renderSync === "function") renderSync();
       } else if (r && r.error) {
-        alert("সিঙ্ক এরর: " + r.error);
+        showAlert("সিঙ্ক এরর: " + r.error);
       }
       const c = window.DN_SYNC.connected();
       if (c) {
@@ -2624,6 +2624,73 @@
     _origSave();
     scheduleAutoSync();
   };
+
+  /* ------------------------------------------------------------ custom modal */
+  function showPrompt(title, label, defaultValue, placeholder) {
+    return new Promise((resolve) => {
+      const overlay = el("div", "modal-overlay");
+      const card = el("div", "modal-card");
+      card.append(el("h3", "modal-title", title));
+      if (label) card.append(el("p", "muted", label));
+      const input = makeInput("input", { type: "text", class: "modal-input", placeholder: placeholder || "" });
+      input.value = defaultValue || "";
+      card.append(input);
+      const actions = el("div", "modal-actions");
+      const cancel = el("button", "ghost", "বাতিল");
+      const ok = el("button", "primary", "ঠিক আছে");
+      actions.append(cancel, ok);
+      card.append(actions);
+      overlay.append(card);
+      document.body.append(overlay);
+
+      let done = false;
+      const finish = (value) => {
+        if (done) return;
+        done = true;
+        document.removeEventListener("keydown", onKey);
+        overlay.remove();
+        resolve(value);
+      };
+      const onKey = (e) => {
+        if (e.key === "Escape") finish(null);
+        else if (e.key === "Enter") { e.preventDefault(); finish(input.value); }
+      };
+      cancel.addEventListener("click", () => finish(null));
+      ok.addEventListener("click", () => finish(input.value));
+      overlay.addEventListener("click", (e) => { if (e.target === overlay) finish(null); });
+      document.addEventListener("keydown", onKey);
+      input.focus();
+      input.select();
+    });
+  }
+
+  function showAlert(message) {
+    return new Promise((resolve) => {
+      const overlay = el("div", "modal-overlay");
+      const card = el("div", "modal-card");
+      card.append(el("h3", "modal-title", "❌ বার্তা"));
+      card.append(el("p", "modal-message", message));
+      const actions = el("div", "modal-actions");
+      const ok = el("button", "primary", "ঠিক আছে");
+      actions.append(ok);
+      card.append(actions);
+      overlay.append(card);
+      document.body.append(overlay);
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        document.removeEventListener("keydown", onKey);
+        overlay.remove();
+        resolve();
+      };
+      const onKey = (e) => { if (e.key === "Escape" || e.key === "Enter") finish(); };
+      ok.addEventListener("click", finish);
+      overlay.addEventListener("click", (e) => { if (e.target === overlay) finish(); });
+      document.addEventListener("keydown", onKey);
+      ok.focus();
+    });
+  }
 
   /* ------------------------------------------------------------ wiring */
 
