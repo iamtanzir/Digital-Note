@@ -60,46 +60,19 @@
     return data;
   }
 
-  // ---------- GitHub (device flow) ----------
+  // ---------- GitHub (Personal Access Token -> private Gist) ----------
+  // GitHub's device-code endpoint has no CORS headers, so we cannot run the
+  // OAuth device flow from a browser. Instead the user creates a classic PAT
+  // with the "gist" scope and pastes it here. The token is stored only on
+  // this device and used against api.github.com (which DOES send CORS).
   const GH = {
     name: "GitHub",
-    icon: "🐙",
-    clientIdKey: "github_client_id",
-    scope: "gist",
-    async startDeviceFlow(clientId) {
-      if (!clientId) throw new Error("GitHub OAuth Client ID দিন");
-      const data = await postForm("https://github.com/login/device/code", { client_id: clientId, scope: GH.scope });
-      return data; // device_code, user_code, verification_uri, expires_in, interval
-    },
-    async pollToken(clientId, deviceCode, interval) {
-      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const deadline = Date.now() + 15 * 60 * 1000;
-      while (Date.now() < deadline) {
-        await wait((interval || 5) * 1000);
-        let res, text;
-        try {
-          res = await fetch("https://github.com/login/oauth/access_token", {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
-            body: new URLSearchParams({ client_id: clientId, device_code: deviceCode, grant_type: "urn:ietf:params:oauth:grant-type:device_code" }).toString(),
-          });
-          text = await res.text();
-        } catch (e) { continue; }
-        let data;
-        try { data = JSON.parse(text); } catch (e) { continue; }
-        if (data.access_token) return data.access_token;
-        if (data.error === "authorization_pending") continue;
-        if (data.error === "slow_down") { interval = (interval || 5) + 5; continue; }
-        if (data.error) throw new Error(data.error_description || data.error);
-      }
-      throw new Error("টাইমআউট — আবার চেষ্টা করো");
-    },
-    async getUser(token) {
+    icon: "\u{1F419}",
+    async validateToken(token) {
       const u = await getJson("https://api.github.com/user", token);
       return u.login || u.name || "GitHub user";
     },
     async findGist(token) {
-      // search first 100 gists for our file
       const list = await getJson("https://api.github.com/gists?per_page=100", token);
       for (const g of list) {
         if (g.files && g.files["digital-note-sync.json"]) return g.id;
@@ -110,11 +83,12 @@
       const content = JSON.stringify(data, null, 2);
       const id = await GH.findGist(token);
       if (id) {
-        await fetch("https://api.github.com/gists/" + id, {
+        const res = await fetch("https://api.github.com/gists/" + id, {
           method: "PATCH",
           headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({ files: { "digital-note-sync.json": { content } } }),
         });
+        if (!res.ok) throw new Error("Gist update failed: " + res.status);
         return id;
       } else {
         const res = await fetch("https://api.github.com/gists", {
@@ -133,7 +107,11 @@
       const g = await getJson("https://api.github.com/gists/" + id, token);
       const f = g.files && g.files["digital-note-sync.json"];
       if (!f) return null;
-      const content = f.content || (f.raw_url ? await (await fetch(f.raw_url, { headers: { Authorization: "Bearer " + token } })).text() : null);
+      let content = f.content;
+      if (!content && f.raw_url) {
+        const r = await fetch(f.raw_url, { headers: { Authorization: "Bearer " + token } });
+        content = await r.text();
+      }
       if (!content) return null;
       return JSON.parse(content);
     },
@@ -346,12 +324,10 @@
     providers: PROVIDERS,
     state,
     connected,
-    async connectGitHub(clientId, onCode) {
-      const dev = await GH.startDeviceFlow(clientId);
-      if (onCode) onCode(dev.user_code, dev.verification_uri);
-      const token = await GH.pollToken(clientId, dev.device_code, dev.interval);
-      const user = await GH.getUser(token);
-      setConnected("github", token, clientId, user);
+    async connectGitHub(pat) {
+      if (!pat) throw new Error("GitHub Personal Access Token দিন");
+      const user = await GH.validateToken(pat);
+      setConnected("github", pat, "", user);
       return { user };
     },
     async connectGoogle(clientId) { GOOGLE.startAuth(clientId); },

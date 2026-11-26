@@ -2451,7 +2451,7 @@
 
     const connected = sync.connected();
     const providers = [
-      { id: "github", name: "GitHub", icon: "🐙", desc: "Private Gist-এ ব্যাকআপ (device flow, কোনো secret লাগে না)" },
+      { id: "github", name: "GitHub", icon: "🐙", desc: "Private Gist-এ ব্যাকআপ (classic PAT with gist scope, কোনো secret লাগে না)" },
       { id: "google", name: "Google Drive", icon: "🔵", desc: "appDataFolder-এ সেভ (PKCE, client ID দরকার)" },
       { id: "microsoft", name: "Microsoft OneDrive", icon: "🪟", desc: "App folder-এ সেভ (PKCE, client ID দরকার)" },
     ];
@@ -2475,27 +2475,21 @@
           setStatus("ডিসকানেক্ট করা হয়েছে");
           return;
         }
-        if (p.id !== "github") {
-          const clientId = prompt(p.name + " OAuth Client ID দিন:");
-          if (!clientId) return;
-          sync.setClientId(p.id, clientId.trim());
-        } else {
-          const ghClientId = prompt("GitHub OAuth Client ID দিন (github.com/settings/developers -> New OAuth App):");
-          if (!ghClientId) return;
-          sync.setClientId("github", ghClientId.trim());
-        }
         btn.disabled = true;
         btn.textContent = "কানেক্ট হচ্ছে…";
         try {
           if (p.id === "github") {
-            const result = await sync.connectGitHub(sync.getClientId("github"), (code, uri) => {
-              alert("GitHub-এ যাও: " + uri + "\nএবং এই কোড দাও: " + code);
-            });
+            const pat = prompt("GitHub Personal Access Token দিন (github.com/settings/tokens -> Generate new token (classic) -> 'gist' scope):");
+            if (!pat) { btn.disabled = false; btn.textContent = "কানেক্ট"; return; }
+            const result = await sync.connectGitHub(pat.trim());
             setStatus("✅ GitHub-এ কানেক্ট: " + result.user);
-          } else if (p.id === "google") {
-            await sync.connectGoogle(sync.getClientId("google"));
           } else {
-            await sync.connectMicrosoft(sync.getClientId("microsoft"));
+            const clientId = prompt(p.name + " OAuth Client ID দিন:");
+            if (!clientId) { btn.disabled = false; btn.textContent = "কানেক্ট"; return; }
+            sync.setClientId(p.id, clientId.trim());
+            if (p.id === "google") await sync.connectGoogle(sync.getClientId("google"));
+            else await sync.connectMicrosoft(sync.getClientId("microsoft"));
+            setStatus("✅ " + p.name + "-এ কানেক্ট হয়েছে");
           }
           renderSync();
         } catch (e) {
