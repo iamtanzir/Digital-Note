@@ -198,10 +198,24 @@
       });
 
       const body = el("div", "note-body");
-      body.append(
-        el("span", "note-text", note.text),
-        el("span", "note-meta", `${note.created || today()} · ${note.synced ? "সিঙ্ক" : "শুধু ডিভাইসে"}`)
-      );
+      const textSpan = el("span", "note-text", note.text);
+      const meta = el("span", "note-meta", `${note.created || today()} · ${note.synced ? "সিঙ্ক" : "শুধু ডিভাইসে"}`);
+      body.append(textSpan, meta);
+
+      // Rename button
+      const renameBtn = el("button", "note-rename", "✏️");
+      renameBtn.type = "button";
+      renameBtn.title = "নাম বদলাও";
+      renameBtn.setAttribute("aria-label", "নোট rename করো");
+      renameBtn.addEventListener("click", () => {
+        const newText = prompt("নতুন নাম:", note.text);
+        if (newText !== null && newText.trim()) {
+          note.text = newText.trim();
+          saveNotes();
+          renderNotes();
+          setStatus("নোট rename হয়েছে");
+        }
+      });
 
       const del = el("button", "note-del", "×");
       del.type = "button";
@@ -214,7 +228,7 @@
         setStatus("নোট মুছে ফেলা হয়েছে");
       });
 
-      li.append(check, body, del);
+      li.append(check, body, renameBtn, del);
       list.append(li);
     }
 
@@ -2647,8 +2661,26 @@
     $("note-form").addEventListener("submit", (event) => {
       event.preventDefault();
       const input = $("note-input");
-      if (addNote(input.value)) input.value = "";
+      if (addNote(input.value)) {
+        input.value = "";
+        input.style.height = "auto";
+      }
       input.focus();
+    });
+
+    // Enter = new line (default textarea behavior), Ctrl/Cmd+Enter = submit
+    $("note-input").addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        $("note-form").requestSubmit();
+      }
+    });
+
+    // Auto-grow textarea
+    $("note-input").addEventListener("input", (event) => {
+      const el = event.target;
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 200) + "px";
     });
 
     $("clear-done").addEventListener("click", () => {

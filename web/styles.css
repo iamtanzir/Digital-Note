@@ -244,6 +244,28 @@ h1, h2, h3, h4 {
   gap: 8px;
 }
 
+.composer textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  overflow: hidden;
+  min-height: 40px;
+  max-height: 200px;
+  line-height: 1.5;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--r-md);
+  color: var(--text);
+  font: inherit;
+}
+.composer textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(0, 245, 255, 0.15);
+}
+
+
 .composer input,
 .search input {
   flex: 1;
@@ -396,6 +418,18 @@ button { font: inherit; cursor: pointer; }
   text-decoration: line-through;
   color: var(--muted);
 }
+
+.note-rename {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 2px 6px;
+  border-radius: var(--r-sm);
+  transition: color var(--tx), background var(--tx);
+}
+.note-rename:hover { color: var(--accent); background: rgba(0, 245, 255, 0.08); }
 
 .note-del {
   border: 0;
@@ -668,14 +702,18 @@ button { font: inherit; cursor: pointer; }
 .tool-picker select,
 .tool-picker input[type="search"],
 .tool-select-inline {
-  background: var(--bg3);
-  color: var(--text);
-  border: 1px solid var(--border);
+  background: #000000;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: var(--r-md);
   padding: 8px 10px;
   font: inherit;
   flex: 1;
   min-width: 200px;
+}
+.tool-picker select option {
+  background: #000000;
+  color: #ffffff;
 }
 
 .tool-picker input[type="search"] { min-width: 160px; }
@@ -786,6 +824,23 @@ button { font: inherit; cursor: pointer; }
   .skill-list { max-height: 40vh; }
   .banner h1 { font-size: 1.3rem; }
   .banner .platform { display: none; }
+  .app { padding: 0 10px; }
+  .tabs { gap: 2px; }
+  .tab { padding: 7px 4px; font-size: 0.78rem; }
+  .composer { flex-direction: column; gap: 8px; }
+  .composer textarea, .composer .primary { width: 100%; }
+  .note-body { font-size: 0.9rem; }
+  .tool-picker { flex-direction: column; align-items: stretch; }
+  .tool-picker select, .tool-picker input[type="search"] { min-width: 0; width: 100%; }
+  .sync-actions { flex-direction: column; }
+  .sync-actions button { width: 100%; }
+}
+
+@media (max-width: 400px) {
+  .tab { padding: 6px 3px; font-size: 0.72rem; }
+  .composer .primary { width: 100%; text-align: center; }
+  .dl-hero .primary { width: 100%; text-align: center; }
+  .banner { padding: 10px 12px; }
 }
 
 @media (max-width: 400px) {
