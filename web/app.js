@@ -365,11 +365,17 @@
       button.type = "button";
       button.append(el("span", "", entry.title), el("small", "", entry.category));
       button.addEventListener("click", () => {
-        skills.selected = entry.id;
+        skills.selected = skills.selected === entry.id ? null : entry.id;
         renderSkills();
-        if (window.innerWidth <= 640) showSkillDetailMobile(entry);
       });
       li.append(button);
+
+      // Inline accordion detail — same layout on PC and mobile
+      if (skills.selected === entry.id) {
+        const inline = el("div", "skill-inline-detail detail");
+        fillSkillDetail(inline, entry);
+        li.append(inline);
+      }
       list.append(li);
     }
   }
@@ -400,44 +406,6 @@
     }
   }
 
-  function showSkillDetailMobile(entry) {
-    const overlay = el("div", "modal-overlay skill-sheet");
-    const card = el("div", "modal-card skill-sheet-card");
-    const head = el("div", "skill-sheet-head");
-    head.append(el("h3", "modal-title", entry.title));
-    const close = el("button", "skill-sheet-close", "✕");
-    close.type = "button";
-    close.setAttribute("aria-label", "বন্ধ করো");
-    head.append(close);
-    card.append(head);
-    const content = el("div", "detail skill-sheet-body");
-    fillSkillDetail(content, entry);
-    card.append(content);
-    overlay.append(card);
-    document.body.append(overlay);
-
-    const finish = () => {
-      document.removeEventListener("keydown", onKey);
-      overlay.remove();
-    };
-    const onKey = (e) => { if (e.key === "Escape") finish(); };
-    close.addEventListener("click", finish);
-    overlay.addEventListener("click", (e) => { if (e.target === overlay) finish(); });
-    document.addEventListener("keydown", onKey);
-  }
-
-  function renderDetail(entries) {
-    const box = $("skill-detail");
-    box.textContent = "";
-
-    const entry = entries.find((e) => e.id === skills.selected);
-    if (!entry) {
-      box.append(el("p", "muted", "বামে থেকে একটি এন্ট্রি বাছো।"));
-      return;
-    }
-    fillSkillDetail(box, entry);
-  }
-
   function renderSkills() {
     renderPacks();
     renderCategories();
@@ -449,7 +417,6 @@
 
     $("result-count").textContent = `${entries.length} টি এন্ট্রি পাওয়া গেছে`;
     renderSkillList(entries);
-    renderDetail(entries);
   }
 
   /* ------------------------------------------------------------ tools */
