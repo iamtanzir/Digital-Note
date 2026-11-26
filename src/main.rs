@@ -283,7 +283,7 @@ impl NotesApp {
             if self.notes.is_empty() {
                 ui.vertical_centered(|ui| {
                     ui.add_space(40.0);
-                    ui.label("এখনো কিছু নেই ✨\nউপরে লিখে প্রথম নোট বানাও");
+                    ui.label("এখনো কিছু নেই\nউপরে লিখে প্রথম নোট বানাও");
                 });
                 return;
             }
