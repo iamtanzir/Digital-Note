@@ -316,12 +316,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          TAG="v1.0.0"
+          TAG="v1.1.0"
           # Create release if it doesn't exist, or update if it does
           if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
             echo "Release exists, updating assets..."
           else
-            gh release create "$TAG" --repo "${{ github.repository }}" --title "Digital Note v1.0.0" --notes "Release v1.0.0"
+            gh release create "$TAG" --repo "${{ github.repository }}" --title "Digital Note v1.1.0" --notes "Release v1.1.0 — footer/scroll fixes, GPG verification, CI integrity checks"
           fi
           # Upload all release files (overwrite if exists) with retry
           for f in release/*; do
