@@ -106,12 +106,12 @@ struct SkillPack {
 /// Knowledge packs are embedded into the binary at compile time,
 /// so search works instantly and completely offline on every platform.
 fn load_packs() -> Vec<SkillPack> {
-    const RAW: [&str; 4] = [
+    const RAW: [&str; 5] = [
         include_str!("../data/excel_formulas.json"),
         include_str!("../data/math.json"),
         include_str!("../data/chemistry.json"),
         include_str!("../data/physics.json"),
-include_str!("../data/textile.json"),
+        include_str!("../data/textile.json"),
     ];
     RAW.iter()
         .filter_map(|json| serde_json::from_str::<SkillPack>(json).ok())
