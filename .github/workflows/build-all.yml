@@ -8,6 +8,13 @@ on:
 permissions:
   contents: write
 
+# Releases upload fixed filenames to a single tag. Two runs at once would
+# clobber each other's assets and leave SHA256SUMS.txt describing a different
+# build — serialise the whole workflow per branch.
+concurrency:
+  group: build-all-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   # ---------------------------------------------------------------------------
   # Native desktop: Windows, Linux, macOS — one Rust codebase, three binaries.
@@ -326,4 +333,20 @@ jobs:
               sleep 5
             done
           done
-          echo "Release published successfully"
+
+          # Fail the job if any upload silently failed or another run clobbered
+          # an asset after we computed the checksums. GitHub exposes the SHA-256
+          # of the stored asset, so compare it against the local file.
+          RELEASE_ID=$(gh release view "$TAG" --repo "${{ github.repository }}" --jq .id)
+          for f in release/DigitalNote-*; do
+            name=$(basename "$f")
+            local_sum=$(sha256sum "$f" | cut -d' ' -f1)
+            remote_sum=$(gh api "repos/${{ github.repository }}/releases/$RELEASE_ID/assets" \
+              --jq ".[] | select(.name == \"$name\") | .digest" | sed 's/^sha256://')
+            if [ "$local_sum" != "$remote_sum" ]; then
+              echo "::error::$name checksum mismatch: local=$local_sum remote=$remote_sum"
+              exit 1
+            fi
+          done
+          (cd release && sha256sum -c SHA256SUMS.txt)
+          echo "Release published and verified"
