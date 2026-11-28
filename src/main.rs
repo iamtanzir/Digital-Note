@@ -111,6 +111,7 @@ fn load_packs() -> Vec<SkillPack> {
         include_str!("../data/math.json"),
         include_str!("../data/chemistry.json"),
         include_str!("../data/physics.json"),
+include_str!("../data/textile.json"),
     ];
     RAW.iter()
         .filter_map(|json| serde_json::from_str::<SkillPack>(json).ok())

@@ -52,6 +52,7 @@
     { file: "math.json", icon: "🧮" },
     { file: "chemistry.json", icon: "🧪" },
     { file: "physics.json", icon: "⚛️" },
+    { file: "textile.json", icon: "🧵" },
   ];
 
   const $ = (id) => document.getElementById(id);

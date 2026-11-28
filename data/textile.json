@@ -1,0 +1,593 @@
+{
+  "name": "টেক্সটাইল ইঞ্জিনিয়ারিং",
+  "icon": "🧵",
+  "entries": [
+    {
+      "id": "yarn-count-direct",
+      "title": "Direct Yarn Count (Denier/Tex)",
+      "category": "সুতা কাউন্ট",
+      "syntax": "Direct Count = (W × k) / L",
+      "description": "Direct system-এ count = unit length-এর mass. W = sample-এর ওজন, L = sample-এর দৈর্ঘ্য, k = constant (Denier: 9000, Tex: 1000, Dtex: 10000). সংখ্যা বেশি মানে মোটা সুতা.",
+      "example": "100 m সুতা 1.67 g → Denier = 1.67×9000/100 = 150.3 D",
+      "tags": [
+        "denier",
+        "tex",
+        "direct count"
+      ]
+    },
+    {
+      "id": "yarn-count-indirect",
+      "title": "Indirect Yarn Count (Ne/Nm)",
+      "category": "সুতা কাউন্ট",
+      "syntax": "Indirect Count = (L × w)/(W × l)",
+      "description": "Indirect system-এ count = unit mass-এর length. L = sample length, W = sample weight, w/l = system-এর unit weight/length. সংখ্যা বেশি মানে পাতলা সুতা.",
+      "example": "120 yd সুতা 25 gr → Ne = 120×7000/(25×840) = 40 Ne",
+      "tags": [
+        "ne",
+        "nm",
+        "indirect count"
+      ]
+    },
+    {
+      "id": "ne-definition",
+      "title": "English Cotton Count (Ne)",
+      "category": "সুতা কাউন্ট",
+      "syntax": "Ne = (length in yards) / (840 × weight in lb)",
+      "description": "১ lb ওজনে কতটি 840-yard hank আছে. সংখ্যা বেশি = পাতলা সুতা. Ply yarn-এ resultant count: 1/Nr = 1/N1 + 1/N2.",
+      "example": "30 Ne = 30×840 yd = 25,200 yd per lb",
+      "tags": [
+        "ne",
+        "cotton"
+      ]
+    },
+    {
+      "id": "nm-definition",
+      "title": "Metric Count (Nm)",
+      "category": "সুতা কাউন্ট",
+      "syntax": "Nm = length (m) / weight (g)",
+      "description": "১ kg ওজনে কত কিলোমিটার সুতা. Nm = meters per gram. সংখ্যা বেশি = পাতলা.",
+      "example": "2000 m সুতা 450 g → Nm = 2000/450 = 4.44 Nm",
+      "tags": [
+        "nm",
+        "metric"
+      ]
+    },
+    {
+      "id": "tex-definition",
+      "title": "Tex",
+      "category": "সুতা কাউন্ট",
+      "syntax": "Tex = weight (g) / length (km) = (g × 1000)/length (m)",
+      "description": "১০০০ m সুতার ওজন গ্রামে. Universal direct system. সংখ্যা বেশি = মোটা.",
+      "example": "100 m সুতা 1.67 g → Tex = 1.67×1000/100 = 16.7 Tex",
+      "tags": [
+        "tex",
+        "direct"
+      ]
+    },
+    {
+      "id": "denier-definition",
+      "title": "Denier",
+      "category": "সুতা কাউন্ট",
+      "syntax": "Denier = (weight (g) × 9000) / length (m)",
+      "description": "৯০০০ m সুতার ওজন গ্রামে. Filament yarn-এ ব্যবহৃত. 1 Denier = 0.111 Tex.",
+      "example": "9000 m সুতা 15 g → 15 D",
+      "tags": [
+        "denier",
+        "filament"
+      ]
+    },
+    {
+      "id": "dtex-definition",
+      "title": "Decitex (Dtex)",
+      "category": "সুতা কাউন্ট",
+      "syntax": "Dtex = (weight (g) × 10000) / length (m)",
+      "description": "১০০০০ m সুতার ওজন গ্রামে. 1 Dtex = 0.9 Denier.",
+      "example": "10000 m সুতা 50 g → 50 Dtex",
+      "tags": [
+        "dtex"
+      ]
+    },
+    {
+      "id": "count-conversion",
+      "title": "Yarn Count Conversion",
+      "category": "সুতা কাউন্ট",
+      "syntax": "Nm = Ne×1.693 ; Tex = 590.5/Ne = 1000/Nm ; Den = 5314.5/Ne = 9×Tex ; Dtex = 10×Tex",
+      "description": "বিভিন্ন count system-এর মধ্যে রূপান্তর. Ne↔Nm, Ne↔Tex/Denier, Tex↔Denier/Dtex.",
+      "example": "30 Ne → Tex = 590.5/30 = 19.68 Tex; Denier = 9×19.68 = 177.1 D",
+      "tags": [
+        "conversion",
+        "ne",
+        "tex",
+        "denier"
+      ]
+    },
+    {
+      "id": "ply-resultant-count",
+      "title": "Ply/Resultant Yarn Count",
+      "category": "সুতা কাউন্ট",
+      "syntax": "1/Nr = 1/N1 + 1/N2 + … (equal plies: Nr = N/Nplies)",
+      "description": "একাধিক সুতা মিলিয়ে প্লাই সুতা বানালে resultant count বের করা.",
+      "example": "2/40 Ne (দুটি 40 Ne) → Nr = 40/2 = 20 Ne",
+      "tags": [
+        "ply",
+        "resultant"
+      ]
+    },
+    {
+      "id": "tpi-tpm",
+      "title": "Twist (TPI ↔ TPM)",
+      "category": "টুইস্ট",
+      "syntax": "TPM = TPI × 25.4 ; TPI = TPM / 25.4",
+      "description": "Twist per inch ও twist per meter-এর রূপান্তর (1 inch = 25.4 mm).",
+      "example": "10 TPI = 10×25.4 = 254 TPM",
+      "tags": [
+        "tpi",
+        "tpm",
+        "twist"
+      ]
+    },
+    {
+      "id": "twist-multiplier",
+      "title": "Twist Multiplier (TM)",
+      "category": "টুইস্ট",
+      "syntax": "TM = TPI / √Ne (cotton) = TPM/(25.4√Ne)",
+      "description": "Cotton yarn-এর twist level. TM বেশি = শক্ত সুতা. সাধারণত 3.0–4.5।",
+      "example": "30 Ne, 18 TPI → TM = 18/√30 = 3.29",
+      "tags": [
+        "twist multiplier",
+        "tm"
+      ]
+    },
+    {
+      "id": "twist-angle",
+      "title": "Twist Angle",
+      "category": "টুইস্ট",
+      "syntax": "tan α = π × d × TPI (d = yarn diameter)",
+      "description": "সুতার twist angle. α বেশি = শক্ত/কম প্রসারণশীল. d (inch) = √(Tex/πρ) থেকে বের করা যায়.",
+      "example": "d=0.01 inch, TPI=18 → tanα = π×0.01×18 = 0.565",
+      "tags": [
+        "twist angle"
+      ]
+    },
+    {
+      "id": "twist-factor",
+      "title": "Twist Factor (K)",
+      "category": "টুইস্ট",
+      "syntax": "K = TPI × √Tex / 30 (cotton)",
+      "description": "Cotton yarn-এর twist factor. বিভিন্ন yarn type-এর জন্য K-এর মান আলাদা.",
+      "example": "Tex=19.68, TPI=18 → K = 18×√19.68/30 = 2.67",
+      "tags": [
+        "twist factor"
+      ]
+    },
+    {
+      "id": "draft-ratio",
+      "title": "Draft Ratio",
+      "category": "স্পিনিং",
+      "syntax": "Draft = (delivery speed)/(feed speed) = (surface speed of delivery roller)/(surface speed of feed roller)",
+      "description": "Draft = output-এর linear speed / input-এর linear speed. Total draft = Ne_yarn / Ne_roving (cotton system).",
+      "example": "Roving 0.8 Ne → yarn 30 Ne: draft = 30/0.8 = 37.5",
+      "tags": [
+        "draft",
+        "spinning"
+      ]
+    },
+    {
+      "id": "rkm-tenacity",
+      "title": "Tenacity / RKM",
+      "category": "স্পিনিং",
+      "syntax": "Tenacity (cN/tex) = Breaking load (cN) / Tex ; RKM = Tenacity × 10.2",
+      "description": "সুতার শক্তি. RKM = কত km লম্বা সুতা নিজের ওজনে ছিঁড়বে না.",
+      "example": "Breaking load 500 cN, Tex=20 → Tenacity=25 cN/tex, RKM≈255 km",
+      "tags": [
+        "rkm",
+        "tenacity",
+        "strength"
+      ]
+    },
+    {
+      "id": "yarn-diameter",
+      "title": "Yarn Diameter",
+      "category": "স্পিনিং",
+      "syntax": "d (inch) = √(Tex / (π × ρ × 1000))  [ρ≈1.52 g/cm³ cotton]",
+      "description": "সুতার ব্যাস. ρ = fiber density (g/cm³). Cotton ≈1.52, Polyester ≈1.38.",
+      "example": "Tex=20, ρ=1.52 → d = √(20/(π×1.52×1000)) = 0.0646 inch",
+      "tags": [
+        "diameter",
+        "tex"
+      ]
+    },
+    {
+      "id": "yarn-irregularity",
+      "title": "Coefficient of Variation (CV%)",
+      "category": "স্পিনিং",
+      "syntax": "CV% = (σ / x̄) × 100",
+      "description": "সুতার অসমতা. U% (unevenness) = (mean deviation/mean)×100. কম CV% = সমান সুতা.",
+      "example": "σ=2.5, x̄=20 → CV% = 12.5%",
+      "tags": [
+        "cv",
+        "unevenness",
+        "quality"
+      ]
+    },
+    {
+      "id": "epi-ppi",
+      "title": "Ends/Picks Per Inch (EPI/PPI)",
+      "category": "বুনন",
+      "syntax": "EPI = ends / width (inch) ; PPI = picks / length (inch)",
+      "description": "Fabric-এর warp (lengthwise) ও weft (widthwise) thread density. GSM ও cover factor-এর মূল input.",
+      "example": "40 inch প্রস্থে 1600 ends → EPI = 40",
+      "tags": [
+        "epi",
+        "ppi",
+        "density"
+      ]
+    },
+    {
+      "id": "reed-count",
+      "title": "Reed Count & Ends per Dent",
+      "category": "বুনন",
+      "syntax": "Ends per dent = EPI / Reed count ; Reed count (dents/inch) = EPI / ends per dent",
+      "description": "Loom-এর reed-এর count ও প্রতি dent-এ কতটি end যাবে.",
+      "example": "EPI=80, 2 ends/dent → Reed count = 40 dents/inch",
+      "tags": [
+        "reed",
+        "dent",
+        "loom"
+      ]
+    },
+    {
+      "id": "cover-factor",
+      "title": "Cover Factor (K)",
+      "category": "বুনন",
+      "syntax": "K = EPI/√Ne_warp + PPI/√Ne_weft",
+      "description": "Fabric-এর ঢাকনা/compactness. K বেশি = denser fabric. Cotton plain weave-এর max K ≈ 28.",
+      "example": "EPI=60, Ne_warp=40, PPI=50, Ne_weft=30 → K = 60/6.32 + 50/5.48 = 9.5+9.1 = 18.6",
+      "tags": [
+        "cover factor",
+        "density"
+      ]
+    },
+    {
+      "id": "crimp",
+      "title": "Crimp %",
+      "category": "বুনন",
+      "syntax": "Crimp% = (l_yarn − l_fabric) / l_fabric × 100",
+      "description": "Yarn-এর crimp (ঢেউ) %. Warp crimp ও weft crimp আলাদা. GSM ও shrinkage-এ প্রভাব.",
+      "example": "Yarn length 110 cm, fabric length 100 cm → Crimp = (110-100)/100×100 = 10%",
+      "tags": [
+        "crimp",
+        "shrinkage"
+      ]
+    },
+    {
+      "id": "loom-efficiency",
+      "title": "Loom Efficiency",
+      "category": "বুনন",
+      "syntax": "Efficiency = (actual production / theoretical production) × 100",
+      "description": "Loom-এর দক্ষতা. Theoretical = RPM × picks/rev × width. Actual = meter produced.",
+      "example": "Theoretical 100 m/h, actual 85 m/h → Efficiency = 85%",
+      "tags": [
+        "efficiency",
+        "loom"
+      ]
+    },
+    {
+      "id": "picks-per-minute",
+      "title": "Picks Per Minute (PPM)",
+      "category": "বুনন",
+      "syntax": "PPM = Loom RPM × picks per revolution",
+      "description": "Loom-এর গতি. Air-jet loom: 500–800 PPM, rapier: 200–400 PPM.",
+      "example": "RPM=500, 1 pick/rev → PPM=500",
+      "tags": [
+        "ppm",
+        "loom speed"
+      ]
+    },
+    {
+      "id": "fabric-gsm-woven",
+      "title": "Fabric GSM (Woven)",
+      "category": "বুনন",
+      "syntax": "GSM = (EPI × 25.4 / Ne_warp) + (PPI × 25.4 / Ne_weft)  [approx, cotton]",
+      "description": "Woven fabric-এর ওজন (g/m²). 25.4 = inch→cm conversion factor. Approximate formula.",
+      "example": "EPI=60, Ne_warp=40, PPI=50, Ne_weft=30 → GSM = 60×25.4/40 + 50×25.4/30 = 38.1+42.3 = 80.4 g/m²",
+      "tags": [
+        "gsm",
+        "woven",
+        "weight"
+      ]
+    },
+    {
+      "id": "oz-to-gsm",
+      "title": "oz/yd² ↔ g/m²",
+      "category": "বুনন",
+      "syntax": "g/m² = oz/yd² × 33.906 ; oz/yd² = g/m² / 33.906",
+      "description": "Fabric weight-এর একক রূপান্তর.",
+      "example": "5 oz/yd² = 5×33.906 = 169.5 g/m²",
+      "tags": [
+        "conversion",
+        "gsm",
+        "oz"
+      ]
+    },
+    {
+      "id": "sett",
+      "title": "Sett (Threads per cm)",
+      "category": "বুনন",
+      "syntax": "Sett = EPI / 2.54  (threads/cm)",
+      "description": "Fabric-এর sett = threads per cm. Warp sett ও weft sett আলাদা.",
+      "example": "EPI=80 → sett = 80/2.54 = 31.5 threads/cm",
+      "tags": [
+        "sett",
+        "density"
+      ]
+    },
+    {
+      "id": "stitch-density",
+      "title": "Stitch Density",
+      "category": "নিটিং",
+      "syntax": "Stitch density = Courses per inch (CPI) × Wales per inch (WPI)",
+      "description": "Knit fabric-এর stitch density. Courses = horizontal rows, Wales = vertical columns.",
+      "example": "CPI=20, WPI=16 → density = 320 stitches/inch²",
+      "tags": [
+        "knitting",
+        "stitch density"
+      ]
+    },
+    {
+      "id": "stitch-length",
+      "title": "Stitch Length",
+      "category": "নিটিং",
+      "syntax": "Stitch length (mm) = 1 / (stitches per cm) × 10",
+      "description": "একটি stitch-এর দৈর্ঘ্য. GSM ও fabric dimension-এর মূল factor.",
+      "example": "5 stitches/cm → stitch length = 10/5 = 2 mm",
+      "tags": [
+        "stitch length",
+        "knitting"
+      ]
+    },
+    {
+      "id": "knit-gsm",
+      "title": "Fabric GSM (Knit)",
+      "category": "নিটিং",
+      "syntax": "GSM = (stitch length (mm) × CPI × WPI × Tex) / 10000  [approx]",
+      "description": "Knit fabric-এর ওজন. CPI/WPI = courses/wales per inch, Tex = yarn tex. Approximate formula.",
+      "example": "SL=2.5 mm, CPI=20, WPI=16, Tex=20 → GSM = 2.5×20×16×20/10000 = 16 g/m² (scale up)",
+      "tags": [
+        "gsm",
+        "knit"
+      ]
+    },
+    {
+      "id": "knit-shrinkage",
+      "title": "Knit Fabric Shrinkage",
+      "category": "নিটিং",
+      "syntax": "Shrinkage% = (L_before − L_after)/L_before × 100",
+      "description": "Knit fabric-এর shrinkage. Lengthwise ও widthwise আলাদা. Relaxation shrinkage সাধারণত 3–8%.",
+      "example": "Before 100 cm, after wash 95 cm → Shrinkage = 5%",
+      "tags": [
+        "shrinkage",
+        "knitting"
+      ]
+    },
+    {
+      "id": "liquor-ratio",
+      "title": "Liquor Ratio (M:L)",
+      "category": "রং ও ফিনিশিং",
+      "syntax": "M:L = liquor volume (L) : fabric weight (kg) ; e.g. 1:10",
+      "description": "Dyeing-এ liquor ratio. কম LR = কম পানি, বেশি dye exhaustion. সাধারণত 1:5 থেকে 1:20.",
+      "example": "5 kg fabric, 50 L liquor → M:L = 1:10",
+      "tags": [
+        "liquor ratio",
+        "dyeing"
+      ]
+    },
+    {
+      "id": "shade-percent",
+      "title": "Shade % (owf)",
+      "category": "রং ও ফিনিশিং",
+      "syntax": "Shade% = (dye weight (g) / fabric weight (g)) × 100",
+      "description": "Fabric-এর ওজনের শতাংশে dye. owf = on weight of fabric.",
+      "example": "5 kg fabric, 100 g dye → Shade = 100/5000×100 = 2% owf",
+      "tags": [
+        "shade",
+        "owf",
+        "dyeing"
+      ]
+    },
+    {
+      "id": "dye-required",
+      "title": "Dye Required (g)",
+      "category": "রং ও ফিনিশিং",
+      "syntax": "Dye (g) = (Shade% × fabric weight (g)) / 100",
+      "description": "Recipe থেকে প্রয়োজনীয় dye-এর পরিমাণ.",
+      "example": "2% shade, 5000 g fabric → Dye = 2×5000/100 = 100 g",
+      "tags": [
+        "recipe",
+        "dye"
+      ]
+    },
+    {
+      "id": "kubelka-munk",
+      "title": "Color Strength (K/S)",
+      "category": "রং ও ফিনিশিং",
+      "syntax": "K/S = (1 − R)² / (2R)  ; R = reflectance (0–1)",
+      "description": "Kubelka-Munk equation: color strength বের করে. R কম = darker shade = বেশি K/S.",
+      "example": "R=0.2 → K/S = (0.8)²/(0.4) = 1.6",
+      "tags": [
+        "k/s",
+        "color strength",
+        "reflectance"
+      ]
+    },
+    {
+      "id": "dye-exhaustion",
+      "title": "Dye Exhaustion %",
+      "category": "রং ও ফিনিশিং",
+      "syntax": "Exhaustion% = (C0 − Ct)/C0 × 100",
+      "description": "Dye bath থেকে fiber-এ কত % dye গেছে. C0 = initial, Ct = final dye concentration.",
+      "example": "C0=2 g/L, Ct=0.3 g/L → Exhaustion = (2-0.3)/2×100 = 85%",
+      "tags": [
+        "exhaustion",
+        "dyeing"
+      ]
+    },
+    {
+      "id": "fixation",
+      "title": "Fixation %",
+      "category": "রং ও ফিনিশিং",
+      "syntax": "Fixation% = (dye on fiber after wash / dye on fiber before wash) × 100",
+      "description": "Reactive dye-এর fixation. ভালো reactive dye-এর fixation 60–80%.",
+      "example": "Before 100 mg, after wash 70 mg → Fixation = 70%",
+      "tags": [
+        "fixation",
+        "reactive dye"
+      ]
+    },
+    {
+      "id": "shrinkage-finishing",
+      "title": "Shrinkage % (Finishing)",
+      "category": "রং ও ফিনিশিং",
+      "syntax": "Shrinkage% = (L0 − L1)/L0 × 100",
+      "description": "Finishing-এর পর fabric-এর shrinkage. L0 = before, L1 = after (wash/dry).",
+      "example": "Before 100 cm, after 96 cm → Shrinkage = 4%",
+      "tags": [
+        "shrinkage",
+        "finishing"
+      ]
+    },
+    {
+      "id": "tensile-strength",
+      "title": "Tensile Strength & Elongation",
+      "category": "টেস্টিং",
+      "syntax": "Tenacity = F_max / (w × t) ; Elongation% = (ΔL/L0)×100",
+      "description": "Fabric-এর টান শক্তি (N or lbs) ও প্রসারণ %. w×t = cross-section area.",
+      "example": "F=500 N, area=2 mm² → Tenacity=250 N/mm²",
+      "tags": [
+        "tensile",
+        "strength"
+      ]
+    },
+    {
+      "id": "abrasion",
+      "title": "Abrasion Resistance",
+      "category": "টেস্টিং",
+      "syntax": "Abrasion cycles to failure / weight loss %",
+      "description": "Martindale/Taber abrasion test. কত cycle-এ fabric fail হয় বা weight loss %.",
+      "example": "500 cycles → 2% weight loss",
+      "tags": [
+        "abrasion",
+        "durability"
+      ]
+    },
+    {
+      "id": "color-fastness-grade",
+      "title": "Color Fastness Grade",
+      "category": "টেস্টিং",
+      "syntax": "Grade 1 (poor) → 5 (excellent) ; Gray scale ΔE",
+      "description": "Wash/light/rub fastness-এর grade. Grade ≥4 সাধারণত acceptable. ΔE ≤1.5 = imperceptible.",
+      "example": "Wash fastness grade 4 = good",
+      "tags": [
+        "fastness",
+        "color"
+      ]
+    },
+    {
+      "id": "pilling-grade",
+      "title": "Pilling Grade",
+      "category": "টেস্টিং",
+      "syntax": "Grade 1 (severe pilling) → 5 (no pilling)",
+      "description": "Martindale pilling test-এর grade. Grade ≥3.5 acceptable for apparel.",
+      "example": "Grade 4 = slight pilling",
+      "tags": [
+        "pilling",
+        "quality"
+      ]
+    },
+    {
+      "id": "moisture-regain",
+      "title": "Moisture Regain %",
+      "category": "টেস্টিং",
+      "syntax": "Regain% = (W_wet − W_dry)/W_dry × 100",
+      "description": "Fiber-এর moisture regain. Cotton ≈8.5%, Wool ≈16%, Polyester ≈0.4%.",
+      "example": "Dry 100 g, wet 108.5 g → Regain = 8.5%",
+      "tags": [
+        "moisture",
+        "regain",
+        "fiber"
+      ]
+    },
+    {
+      "id": "air-permeability",
+      "title": "Air Permeability",
+      "category": "টেস্টিং",
+      "syntax": "Air permeability = air volume (cm³) / (area (cm²) × time (s))",
+      "description": "Fabric-এর air permeability (cm³/cm²/s). Breathability-র indicator.",
+      "example": "100 cm³ through 10 cm² in 10 s → 1 cm³/cm²/s",
+      "tags": [
+        "air permeability",
+        "breathability"
+      ]
+    },
+    {
+      "id": "inch-cm",
+      "title": "Inch ↔ cm",
+      "category": "ইউনিট রূপান্তর",
+      "syntax": "cm = inch × 2.54 ; inch = cm / 2.54",
+      "description": "Length conversion.",
+      "example": "1 inch = 2.54 cm",
+      "tags": [
+        "conversion",
+        "length"
+      ]
+    },
+    {
+      "id": "yard-meter",
+      "title": "Yard ↔ Meter",
+      "category": "ইউনিট রূপান্তর",
+      "syntax": "meter = yard × 0.9144 ; yard = meter / 0.9144",
+      "description": "Length conversion.",
+      "example": "1 yard = 0.9144 m",
+      "tags": [
+        "conversion",
+        "length"
+      ]
+    },
+    {
+      "id": "lb-kg",
+      "title": "Pound ↔ Kilogram",
+      "category": "ইউনিট রূপান্তর",
+      "syntax": "kg = lb × 0.453592 ; lb = kg / 0.453592",
+      "description": "Weight conversion.",
+      "example": "1 lb = 0.4536 kg",
+      "tags": [
+        "conversion",
+        "weight"
+      ]
+    },
+    {
+      "id": "oz-g",
+      "title": "Ounce ↔ Gram",
+      "category": "ইউনিট রূপান্তর",
+      "syntax": "g = oz × 28.3495 ; oz = g / 28.3495",
+      "description": "Weight conversion.",
+      "example": "1 oz = 28.35 g",
+      "tags": [
+        "conversion",
+        "weight"
+      ]
+    },
+    {
+      "id": "fahrenheit-celsius",
+      "title": "°F ↔ °C",
+      "category": "ইউনিট রূপান্তর",
+      "syntax": "°C = (°F − 32) × 5/9 ; °F = °C × 9/5 + 32",
+      "description": "Temperature conversion (dyeing process-এ লাগে).",
+      "example": "212 °F = 100 °C",
+      "tags": [
+        "conversion",
+        "temperature"
+      ]
+    }
+  ]
+}
