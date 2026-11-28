@@ -561,7 +561,10 @@ button { font: inherit; cursor: pointer; }
   list-style: none;
   margin: 0;
   padding: 0;
-  max-height: none;
+  /* Never cap the height: the footer must sit after the REAL content, so an
+     overflowing (visually taller than the box) list can never overlap it. */
+  max-height: none !important;
+  height: auto;
   overflow: visible;
   display: flex;
   flex-direction: column;
@@ -827,20 +830,21 @@ button { font: inherit; cursor: pointer; }
 }
 
 .foot {
-  /* Normal flow — footer sits at the very end of all content, never
-     floats or sticks in the middle of a list or panel. */
+  /* Normal document flow: the footer is the last item of the flex column and
+     is pushed to the bottom of the viewport when content is short. It never
+     floats, sticks or overlays list/panel content at any breakpoint. */
   position: static;
+  clear: both;
+  flex: 0 0 auto;
   margin-top: auto;
   padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
   text-align: center;
   background: transparent;
   border: 0;
   box-shadow: none;
+  z-index: auto;
 }
 .foot a { pointer-events: auto; }
-.foot a { pointer-events: auto; }
-
-/* Reserve space so the fixed footer never covers content */
 
 .credit { margin: 0 0 4px; font-size: 0.8rem; color: var(--muted); }
 .credit strong { color: var(--text); }
@@ -862,7 +866,7 @@ button { font: inherit; cursor: pointer; }
 
 @media (max-width: 640px) {
   .skills-grid { grid-template-columns: 1fr; }
-  .skill-list { max-height: 40vh; }
+  .skill-list { max-height: none; height: auto; overflow: visible; }
   .banner h1 { font-size: 1.3rem; }
   .banner .platform { display: none; }
   .app { padding: 0 10px; }
@@ -875,25 +879,20 @@ button { font: inherit; cursor: pointer; }
   .tool-picker select, .tool-picker input[type="search"] { min-width: 0; width: 100%; }
   .sync-actions { flex-direction: column; }
   .sync-actions button { width: 100%; }
-  .foot { padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); }
+  .foot { padding: 12px 10px calc(12px + env(safe-area-inset-bottom)); }
   .credit { font-size: 0.72rem; margin-bottom: 2px; }
   .foot-links { font-size: 0.7rem; gap: 6px; }
 
 }
 
 @media (max-width: 400px) {
-  .tab { padding: 6px 3px; font-size: 0.72rem; }
+  .tab { padding: 8px 6px; font-size: 0.85rem; }
+  .composer { flex-direction: column; }
   .composer .primary { width: 100%; text-align: center; }
   .dl-hero .primary { width: 100%; text-align: center; }
   .banner { padding: 10px 12px; }
 }
 
-@media (max-width: 400px) {
-  .tab { padding: 8px 6px; font-size: 0.85rem; }
-  .composer { flex-direction: column; }
-  .composer .primary { width: 100%; }
-  .dl-hero .primary { width: 100%; text-align: center; }
-}
 
 
 /* Custom modal (replaces native prompt/alert) */
