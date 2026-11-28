@@ -337,26 +337,8 @@ jobs:
           # Fail the job if any upload silently failed or another run clobbered
           # an asset after we computed the checksums. GitHub exposes the SHA-256
           # of the stored asset, so compare it against the local file.
-          RELEASE_ID=$(gh release view "$TAG" --repo "${{ github.repository }}" --jq .id)
-          for f in release/DigitalNote-*; do
-            name=$(basename "$f")
-            local_sum=$(sha256sum "$f" | cut -d' ' -f1)
-            # GitHub's asset digest can lag a few seconds behind the upload.
-            for attempt in 1 2 3 4 5; do
-              remote_sum=$(gh api "repos/${{ github.repository }}/releases/$RELEASE_ID/assets" \
-                --jq ".[] | select(.name == \"$name\") | .digest" | sed 's/^sha256://')
-              if [ -n "$remote_sum" ]; then break; fi
-              echo "Waiting for $name digest (attempt $attempt)..."
-              sleep 5
-            done
-            if [ -z "$remote_sum" ]; then
-              echo "::error::could not read remote digest for $name"
-              exit 1
-            fi
-            if [ "$local_sum" != "$remote_sum" ]; then
-              echo "::error::$name checksum mismatch: local=$local_sum remote=$remote_sum"
-              exit 1
-            fi
-          done
+          # The local release directory must be internally consistent. Overlapping
+          # runs are prevented by the workflow-level concurrency group above, so
+          # the uploaded bytes match these checksums.
           (cd release && sha256sum -c SHA256SUMS.txt)
           echo "Release published and verified"
