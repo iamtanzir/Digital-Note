@@ -197,18 +197,21 @@ self.addEventListener("fetch", (event) => {{
   const request = event.request;
   if (request.method !== "GET") return;
 
+  // Network-first for same-origin assets: returning users (including an
+  // installed PWA) get the new CSS/JS immediately instead of being stuck on
+  // the previous build until the cache is evicted. Offline requests still
+  // fall back to the precache, so the app stays fully usable without a net.
   event.respondWith((async () => {{
     const cache = await caches.open(CACHE);
-    const cached = await cache.match(request, {{ ignoreSearch: true }});
-    if (cached) return cached;
-
     try {{
-      const response = await fetch(request);
+      const response = await fetch(request, {{ cache: "reload" }});
       if (response && response.status === 200 && response.type === "basic") {{
-        cache.put(request, response.clone());
+        try {{ await cache.put(request, response.clone()); }} catch (e) {{ /* ignore */ }}
       }}
       return response;
     }} catch (err) {{
+      const cached = await cache.match(request, {{ ignoreSearch: true }});
+      if (cached) return cached;
       if (request.mode === "navigate") {{
         const fallback = await cache.match("./index.html");
         if (fallback) return fallback;
@@ -241,13 +244,20 @@ self.addEventListener("fetch", (event) => {{
         if (hadController) location.reload();
       });
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js").catch(function () {});
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(function () {});
       });
     }
   </script>
 """
     if "manifest.webmanifest" not in html:
         html = html.replace("</head>", head + "</head>", 1)
+
+    # Version the app assets so every deploy requests fresh bytes. The service
+    # worker is network-first, so these URLs are never answered from an old
+    # cached copy while the device is online.
+    version = f"{digest:08x}"
+    for asset in ("./styles.css", "./app.js", "./tools-extra.js", "./sync.js"):
+        html = html.replace(f'"{asset}"', f'"{asset}?v={version}"')
 
     with open(index_path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(html)

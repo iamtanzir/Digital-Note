@@ -417,6 +417,26 @@
 
     $("result-count").textContent = `${entries.length} টি এন্ট্রি পাওয়া গেছে`;
     renderSkillList(entries);
+    enforceFooterLayout();
+  }
+
+  // Defence in depth for the footer bug: an older cached stylesheet could
+  // still clamp the skills list (e.g. max-height:40vh) while the rows render
+  // with overflow:visible. The footer would then be laid out after the short
+  // box and end up in the middle of the list. Inline styles beat any rule,
+  // including one loaded from a stale service-worker cache.
+  function enforceFooterLayout() {
+    const list = $("skill-list");
+    if (list) {
+      list.style.setProperty("max-height", "none", "important");
+      list.style.setProperty("height", "auto", "important");
+      list.style.setProperty("overflow", "visible", "important");
+    }
+    const foot = document.querySelector(".foot");
+    if (foot) {
+      foot.style.setProperty("position", "static", "important");
+      foot.style.setProperty("margin-top", "auto", "important");
+    }
   }
 
   /* ------------------------------------------------------------ tools */
@@ -2719,6 +2739,7 @@
 
   function init() {
     $("platform").textContent = platformLabel();
+    enforceFooterLayout();
     renderNotes();
     renderDownloads();
     wireInstallPrompt();
