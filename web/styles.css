@@ -67,7 +67,10 @@ body {
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.6;
+  /* dvh tracks the *visible* viewport. Plain 100vh includes the space under
+     the mobile browser toolbar, which pushes the footer below the fold. */
   min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: hidden;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
@@ -111,6 +114,7 @@ h1, h2, h3, h4 {
   margin: 0 auto;
   padding: 24px 20px 40px;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -908,7 +912,7 @@ button { font: inherit; cursor: pointer; }
   .skill-list { max-height: none; height: auto; overflow: visible; }
   .banner h1 { font-size: 1.3rem; }
   .banner .platform { display: none; }
-  .app { padding: 0 10px; }
+  .app { padding: 0 10px 8px; }
   .tabs { gap: 2px; }
   .tab { padding: 7px 4px; font-size: 0.78rem; }
   .composer { flex-direction: column; gap: 8px; }
