@@ -2739,6 +2739,13 @@
 
   function init() {
     $("platform").textContent = platformLabel();
+
+    // Condense the sticky header once the page scrolls, while keeping the
+    // title, active tab and mode status visible for orientation.
+    const syncHeader = () => document.body.classList.toggle("is-scrolled", window.scrollY > 12);
+    window.addEventListener("scroll", syncHeader, { passive: true });
+    syncHeader();
+
     enforceFooterLayout();
     renderNotes();
     renderDownloads();

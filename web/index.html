@@ -13,21 +13,23 @@
 </head>
 <body>
   <div class="app">
-    <header class="banner">
-      <h1>Digital Note</h1>
-      <p class="sub">Cross-platform offline notes + skills · অফলাইন নোট ও স্কিলস</p>
-      <span class="platform" id="platform"></span>
+    <header class="site-header">
+      <div class="banner">
+        <h1>Digital Note</h1>
+        <p class="sub">Cross-platform offline notes + skills · অফলাইন নোট ও স্কিলস</p>
+        <span class="platform" id="platform"></span>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="বিভাগ">
+        <button class="tab is-active" role="tab" aria-selected="true" data-tab="notes" id="tab-notes">📝 নোট</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="skills" id="tab-skills">📚 স্কিলস</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="tools" id="tab-tools">🛠️ টুলস</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="download" id="tab-download">⬇️ ডাউনলোড</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="sync" id="tab-sync">🔄 সিঙ্ক</button>
+      </nav>
+
+      <p class="status" id="status" role="status">অফলাইন-রেডি · সব ডেটা এই ডিভাইসে সংরক্ষিত</p>
     </header>
-
-    <nav class="tabs" role="tablist" aria-label="বিভাগ">
-      <button class="tab is-active" role="tab" aria-selected="true" data-tab="notes" id="tab-notes">📝 নোট</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="skills" id="tab-skills">📚 স্কিলস</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="tools" id="tab-tools">🛠️ টুলস</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="download" id="tab-download">⬇️ ডাউনলোড</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="sync" id="tab-sync">🔄 সিঙ্ক</button>
-    </nav>
-
-    <p class="status" id="status" role="status">অফলাইন-রেডি · সব ডেটা এই ডিভাইসে সংরক্ষিত</p>
 
     <!-- ---------------------------------------------------------------- -->
     <section id="panel-notes" class="panel" role="tabpanel" aria-labelledby="tab-notes">
