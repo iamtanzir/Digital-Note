@@ -72,6 +72,14 @@
     return node;
   };
 
+  // Unique id for locally stored records. Date.now() alone collides when two
+  // records are created inside the same millisecond (fast typing, paste+Enter),
+  // which used to make "delete" remove both.
+  const uid = () =>
+    (window.crypto && typeof window.crypto.randomUUID === "function")
+      ? window.crypto.randomUUID()
+      : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+
   const platformLabel = () => {
     const ua = navigator.userAgent;
     if (/Android/i.test(ua)) return "Android";
@@ -163,18 +171,51 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
+      return normalizeNotes(parsed);
     } catch (_) {
       return [];
     }
   }
 
-  function saveNotes() {
+  // Notes can arrive from localStorage, a Gist or Drive, i.e. from a build that
+  // stored something slightly different. Normalise before rendering so a note
+  // without an id can still be renamed/deleted instead of silently breaking.
+  function normalizeNotes(list) {
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter((note) => note && typeof note === "object")
+      .map((note) => ({
+        id: note.id != null ? String(note.id) : uid(),
+        text: typeof note.text === "string" ? note.text : String(note.text == null ? "" : note.text),
+        done: !!note.done,
+        synced: !!note.synced,
+        created: typeof note.created === "string" ? note.created : today(),
+      }))
+      .filter((note) => note.text.trim() !== "");
+  }
+
+  // Restore must never delete notes that only exist on this device: merge by
+  // id, local wins, remote-only notes are appended.
+  function mergeNotes(local, remote) {
+    const seen = new Set(local.map((note) => note.id));
+    const merged = local.slice();
+    for (const note of remote) {
+      if (!seen.has(note.id)) { merged.push(note); seen.add(note.id); }
+    }
+    return merged;
+  }
+
+  function saveNotesQuiet() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
     } catch (_) {
       setStatus("সেভ করা যায়নি — ব্রাউজার স্টোরেজ বন্ধ থাকতে পারে");
     }
+  }
+
+  function saveNotes() {
+    saveNotesQuiet();
+    scheduleAutoSync();
   }
 
   function setStatus(text) {
@@ -194,8 +235,11 @@
       check.setAttribute("aria-label", note.done ? "আবার বাকি হিসেবে রাখো" : "সম্পন্ন করো");
       check.addEventListener("change", () => {
         note.done = check.checked;
+        // Update in place: a full re-render destroys the checkbox that was
+        // just clicked (focus loss, and rapid clicks hit detached nodes).
+        li.classList.toggle("done", note.done);
+        check.setAttribute("aria-label", note.done ? "আবার বাকি হিসেবে রাখো" : "সম্পন্ন করো");
         saveNotes();
-        renderNotes();
       });
 
       const body = el("div", "note-body");
@@ -242,7 +286,7 @@
     if (!value) return false;
 
     notes.unshift({
-      id: Date.now(),
+      id: uid(),
       text: value,
       done: false,
       synced: false,
@@ -298,6 +342,7 @@
         entry.title.toLowerCase().includes(query) ||
         (entry.syntax || "").toLowerCase().includes(query) ||
         (entry.description || "").toLowerCase().includes(query) ||
+        (entry.category || "").toLowerCase().includes(query) ||
         (entry.tags || []).some((tag) => tag.toLowerCase().includes(query))
       );
     });
@@ -319,6 +364,9 @@
         skills.selected = null;
         $("search").value = "";
         renderSkills();
+        // The pack row scrolls horizontally on phones; keep the chosen chip
+        // in view instead of leaving it half cut off at the edge.
+        try { button.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (_) {}
       });
       box.append(button);
     });
@@ -559,6 +607,7 @@
       const q = (search.value || "").trim().toLowerCase();
       const current = toolsState.active;
       select.textContent = "";
+      const visible = [];
       for (const cat of [...new Set(TOOLS.map((t) => t.cat))]) {
         const items = TOOLS.filter(
           (t) => t.cat === cat && (!q || (t.name + " " + t.id).toLowerCase().includes(q))
@@ -571,11 +620,19 @@
           opt.value = t.id;
           opt.textContent = t.icon + " " + t.name;
           group.append(opt);
+          visible.push(t);
         }
         select.append(group);
       }
-      select.value = TOOLS.some((t) => t.id === current) ? current : (TOOLS[0] ? TOOLS[0].id : "");
+      // If the active tool is filtered out, fall back to the first match.
+      // Previously select.value was set to the hidden tool, the browser
+      // resolved it to "", and the tool area rendered blank.
+      if (visible.some((t) => t.id === current)) select.value = current;
+      else if (visible.length) select.value = visible[0].id;
+      else select.value = "";
       toolsState.active = select.value;
+      // Badge follows the filter, not the full registry.
+      $("tool-count").textContent = String(visible.length);
     };
 
     fillOptions();
@@ -590,7 +647,6 @@
         renderToolArea();
       });
     }
-    $("tool-count").textContent = String(TOOLS.length);
     renderToolArea();
   }
 
@@ -598,7 +654,21 @@
     const area = $("tool-area");
     area.textContent = "";
     const fn = TOOL_RENDERERS[toolsState.active];
-    if (fn) area.append(fn());
+    if (fn) {
+      area.append(fn());
+      return;
+    }
+    // No renderer: either the search matched nothing or the stored id is stale.
+    const q = ($("tool-search").value || "").trim();
+    area.append(
+      el(
+        "p",
+        "muted tool-empty",
+        q
+          ? `"${q}" নামে কোনো টুল পাওয়া যায়নি — অন্য কীওয়ার্ড দিয়ে খুঁজো।`
+          : "টুল লোড হয়নি — পেজটা একবার রিফ্রেশ করো।"
+      )
+    );
   }
 
   const TOOL_RENDERERS = {
@@ -1236,15 +1306,40 @@
   function renderQrcodeTool() {
     const input = makeInput("input", { type: "text", placeholder: "https://example.com", class: "tool-input" });
     const canvas = document.createElement("canvas");
-    const out = el("div", "tool-output", "");
+    canvas.className = "qr-canvas";
+    const out = el("pre", "tool-output", "");
     const btn = el("button", "primary", "QR বানাও");
+    const dl = el("button", "ghost", "PNG নামাও");
+    dl.hidden = true;
+    let ready = false;
+
     btn.addEventListener("click", () => {
-      // Simple QR placeholder using a public API-free approach is complex;
-      // use a lightweight data-URL via google charts is network. Instead draw a placeholder.
-      out.textContent = "QR জেনারেশনের জন্য একটি লাইব্রেরি দরকার — আপাতত লিংক কপি করো: " + input.value;
-      out.classList.remove("is-error");
+      const value = input.value.trim();
+      if (!value) { out.textContent = "❌ আগে কিছু লেখো"; out.classList.add("is-error"); return; }
+      if (!window.DN_QR) { out.textContent = "❌ QR এনকোডার লোড হয়নি — পেজ রিফ্রেশ করো"; out.classList.add("is-error"); return; }
+      try {
+        const info = window.DN_QR.toCanvas(canvas, value, { scale: 8 });
+        out.textContent = "✅ QR তৈরি (ভার্সন " + info.version + ", " + info.size + "×" + info.size + " মডিউল)";
+        out.classList.remove("is-error");
+        ready = true;
+        dl.hidden = false;
+      } catch (e) {
+        out.textContent = "❌ " + e.message;
+        out.classList.add("is-error");
+        ready = false;
+        dl.hidden = true;
+      }
     });
-    return toolCard(el("h3", "", "QR Code Generator"), input, btn, out);
+
+    dl.addEventListener("click", () => {
+      if (!ready) return;
+      const link = document.createElement("a");
+      link.download = "digital-note-qr.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    return toolCard(el("h3", "", "QR Code Generator"), input, btn, canvas, dl, out);
   }
 
   /* ------------------------------------------------------------ calculators */
@@ -1686,7 +1781,8 @@
     const out = el("pre", "tool-output", "");
     const btn = el("button", "primary", "MD5 বানাও");
     btn.addEventListener("click", () => {
-      // Pure-JS MD5 (RFC 1321) minimal implementation.
+      // Pure-JS MD5 (RFC 1321). Message bytes are UTF-8 so Bengali text and
+      // emoji hash the same way every other tool hashes them.
       function md5(s) {
         function rl(n, c) { return (n << c) | (n >>> (32 - c)); }
         function add(x, y) { const l = (x & 0xffff) + (y & 0xffff); const m = (x >> 16) + (y >> 16) + (l >> 16); return (m << 16) | (l & 0xffff); }
@@ -1698,12 +1794,17 @@
         for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 0x100000000);
         const S = [7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21];
         let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
-        const bytes = [];
-        for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i) & 0xff);
+        const bytes = Array.from(new TextEncoder().encode(s));
+        const bitLen = bytes.length * 8;
         bytes.push(0x80);
         while (bytes.length % 64 !== 56) bytes.push(0);
-        const bitLen = s.length * 8;
-        for (let i = 0; i < 8; i++) bytes.push((bitLen >>> (i * 8)) & 0xff);
+        // 64-bit little-endian bit length. A plain `>>> (i * 8)` loop is wrong:
+        // JS masks the shift count to 5 bits, so i = 4 repeats i = 0 and the
+        // low length bytes get written twice (this broke every non-empty hash).
+        const lo = bitLen % 0x100000000;
+        const hi = Math.floor(bitLen / 0x100000000);
+        for (let i = 0; i < 4; i++) bytes.push((lo >>> (i * 8)) & 0xff);
+        for (let i = 0; i < 4; i++) bytes.push((hi >>> (i * 8)) & 0xff);
         for (let off = 0; off < bytes.length; off += 64) {
           const M = [];
           for (let i = 0; i < 16; i++) M[i] = bytes[off + i * 4] | (bytes[off + i * 4 + 1] << 8) | (bytes[off + i * 4 + 2] << 16) | (bytes[off + i * 4 + 3] << 24);
@@ -2185,7 +2286,7 @@
     addBtn.addEventListener("click", () => {
       if (!name.value.trim()) return;
       const data = load();
-      data.push({ id: Date.now(), name: name.value.trim(), due: due.value });
+      data.push({ id: uid(), name: name.value.trim(), due: due.value });
       save(data);
       name.value = ""; due.value = "";
       render();
@@ -2520,9 +2621,15 @@
             const clientId = await showPrompt(p.name + " Client ID", "OAuth Client ID দিন:", sync.getClientId(p.id), "xxxxxxxx.apps.googleusercontent.com");
             if (!clientId) { btn.disabled = false; btn.textContent = "কানেক্ট"; return; }
             sync.setClientId(p.id, clientId.trim());
+            // These providers leave the page for their consent screen, so no
+            // "connected" state exists yet. Say what is actually happening
+            // instead of claiming a successful connection.
+            setStatus(p.name + " লগইনে নিয়ে যাচ্ছে…");
             if (p.id === "google") await sync.connectGoogle(sync.getClientId("google"));
             else await sync.connectMicrosoft(sync.getClientId("microsoft"));
-            setStatus("✅ " + p.name + "-এ কানেক্ট হয়েছে");
+            btn.disabled = false;
+            btn.textContent = "কানেক্ট";
+            return;
           }
           renderSync();
         } catch (e) {
@@ -2564,6 +2671,9 @@
         pushBtn.textContent = "ব্যাকআপ হচ্ছে…";
         try {
           await sync.push({ notes, ts: Date.now() });
+          for (const note of notes) note.synced = true;
+          saveNotesQuiet();
+          renderNotes();
           setStatus("✅ ব্যাকআপ সম্পন্ন");
         } catch (e) { showAlert("❌ " + e.message); }
         pushBtn.disabled = false;
@@ -2580,9 +2690,7 @@
         try {
           const data = await sync.pull();
           if (data && data.notes) {
-            notes = data.notes;
-            saveNotes();
-            renderNotes();
+            applyRemote(data.notes);
             setStatus("✅ রিস্টোর সম্পন্ন");
           } else {
             showAlert("কোনো ব্যাকআপ পাওয়া যায়নি");
@@ -2608,8 +2716,33 @@
     if (!window.DN_SYNC || !window.DN_SYNC.connected()) return;
     clearTimeout(syncTimer);
     syncTimer = setTimeout(async () => {
-      try { await window.DN_SYNC.push({ notes, ts: Date.now() }); } catch (e) { /* silent */ }
+      try {
+        await window.DN_SYNC.push({ notes, ts: Date.now() });
+        let changed = false;
+        for (const note of notes) {
+          if (!note.synced) { note.synced = true; changed = true; }
+        }
+        if (changed) {
+          saveNotesQuiet();
+          // Do not rebuild the list while a checkbox/button in it has focus.
+          const active = document.activeElement;
+          if (!active || !active.closest || !active.closest("#note-list")) renderNotes();
+        }
+      } catch (e) { /* silent */ }
     }, 4000);
+  }
+
+  /* Apply a cloud snapshot: merge instead of replace, and only flag notes the
+     cloud actually contains as synced. */
+  function applyRemote(remoteNotes) {
+    const remote = normalizeNotes(remoteNotes);
+    const remoteIds = new Set(remote.map((note) => note.id));
+    notes = mergeNotes(notes, remote).map((note) =>
+      remoteIds.has(note.id) ? { ...note, synced: true } : note
+    );
+    saveNotesQuiet();
+    renderNotes();
+    return remote.length;
   }
 
   /* handle OAuth redirect callback on page load */
@@ -2627,88 +2760,113 @@
       if (c) {
         try {
           const data = await window.DN_SYNC.pull();
-          if (data && data.notes && data.notes.length) {
-            notes = data.notes;
-            saveNotes();
-            renderNotes();
-          }
+          if (data && data.notes && data.notes.length) applyRemote(data.notes);
         } catch (e) { /* silent */ }
       }
     } catch (e) { /* silent */ }
   })();
 
-  /* hook auto-sync into saveNotes by wrapping */
-  const _origSave = saveNotes;
-  saveNotes = function() {
-    _origSave();
-    scheduleAutoSync();
-  };
-
   /* ------------------------------------------------------------ custom modal */
-  function showPrompt(title, label, defaultValue, placeholder) {
+
+  // One dialog implementation for both prompt and alert: role=dialog,
+  // aria-modal, a labelled title, focus moved in, focus returned to the
+  // trigger on close, Escape to dismiss and a Tab trap. (Previously the
+  // overlay had no role and a screen reader announced nothing.)
+  let modalSeq = 0;
+
+  function openModal(opts) {
     return new Promise((resolve) => {
+      const titleId = "modal-title-" + (++modalSeq);
       const overlay = el("div", "modal-overlay");
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-labelledby", titleId);
+
       const card = el("div", "modal-card");
-      card.append(el("h3", "modal-title", title));
-      if (label) card.append(el("p", "muted", label));
-      const input = makeInput("input", { type: "text", class: "modal-input", placeholder: placeholder || "" });
-      input.value = defaultValue || "";
-      card.append(input);
+      const heading = el("h3", "modal-title", opts.title);
+      heading.id = titleId;
+      card.append(heading);
+      if (opts.message) card.append(el("p", opts.messageClass || "muted", opts.message));
+
+      let input = null;
+      if (opts.withInput) {
+        input = makeInput("input", { type: "text", class: "modal-input", placeholder: opts.placeholder || "" });
+        input.value = opts.defaultValue || "";
+        input.setAttribute("aria-label", opts.inputLabel || opts.title);
+        card.append(input);
+      }
+
       const actions = el("div", "modal-actions");
-      const cancel = el("button", "ghost", "বাতিল");
-      const ok = el("button", "primary", "ঠিক আছে");
-      actions.append(cancel, ok);
+      const cancel = opts.withInput ? el("button", "ghost", "বাতিল") : null;
+      const ok = el("button", "primary", opts.okLabel || "ঠিক আছে");
+      if (cancel) actions.append(cancel, ok);
+      else actions.append(ok);
       card.append(actions);
       overlay.append(card);
       document.body.append(overlay);
 
+      const prevFocus = document.activeElement;
       let done = false;
       const finish = (value) => {
         if (done) return;
         done = true;
-        document.removeEventListener("keydown", onKey);
+        document.removeEventListener("keydown", onKey, true);
         overlay.remove();
+        if (prevFocus && typeof prevFocus.focus === "function") {
+          try { prevFocus.focus(); } catch (_) { /* element gone */ }
+        }
         resolve(value);
       };
+
+      const focusables = () =>
+        [...card.querySelectorAll("button, input, textarea, select, a[href]")].filter((n) => !n.disabled);
+
       const onKey = (e) => {
-        if (e.key === "Escape") finish(null);
-        else if (e.key === "Enter") { e.preventDefault(); finish(input.value); }
+        if (e.key === "Escape") { e.preventDefault(); finish(null); return; }
+        if (e.key === "Enter" && !e.isComposing) {
+          if (input) {
+            if (e.target === input) { e.preventDefault(); finish(input.value); }
+          } else if (e.target === overlay || e.target === card || e.target === document.body) {
+            e.preventDefault();
+            finish();
+          }
+          return;
+        }
+        if (e.key === "Tab") {
+          const list = focusables();
+          if (!list.length) return;
+          const first = list[0];
+          const last = list[list.length - 1];
+          const outside = !card.contains(document.activeElement);
+          if (e.shiftKey && (document.activeElement === first || outside)) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && (document.activeElement === last || outside)) { e.preventDefault(); first.focus(); }
+        }
       };
-      cancel.addEventListener("click", () => finish(null));
-      ok.addEventListener("click", () => finish(input.value));
+
+      if (cancel) cancel.addEventListener("click", () => finish(null));
+      ok.addEventListener("click", () => finish(input ? input.value : undefined));
       overlay.addEventListener("click", (e) => { if (e.target === overlay) finish(null); });
-      document.addEventListener("keydown", onKey);
-      input.focus();
-      input.select();
+      document.addEventListener("keydown", onKey, true);
+
+      if (input) { input.focus(); input.select(); }
+      else ok.focus();
+    });
+  }
+
+  function showPrompt(title, label, defaultValue, placeholder) {
+    return openModal({
+      title,
+      message: label,
+      messageClass: "muted",
+      withInput: true,
+      defaultValue,
+      placeholder,
+      inputLabel: label || title,
     });
   }
 
   function showAlert(message) {
-    return new Promise((resolve) => {
-      const overlay = el("div", "modal-overlay");
-      const card = el("div", "modal-card");
-      card.append(el("h3", "modal-title", "❌ বার্তা"));
-      card.append(el("p", "modal-message", message));
-      const actions = el("div", "modal-actions");
-      const ok = el("button", "primary", "ঠিক আছে");
-      actions.append(ok);
-      card.append(actions);
-      overlay.append(card);
-      document.body.append(overlay);
-      let done = false;
-      const finish = () => {
-        if (done) return;
-        done = true;
-        document.removeEventListener("keydown", onKey);
-        overlay.remove();
-        resolve();
-      };
-      const onKey = (e) => { if (e.key === "Escape" || e.key === "Enter") finish(); };
-      ok.addEventListener("click", finish);
-      overlay.addEventListener("click", (e) => { if (e.target === overlay) finish(); });
-      document.addEventListener("keydown", onKey);
-      ok.focus();
-    });
+    return openModal({ title: "বার্তা", message, messageClass: "modal-message" });
   }
 
   /* ------------------------------------------------------------ wiring */
@@ -2736,6 +2894,12 @@
     if (name === "tools") renderTools();
     if (name === "download") renderDownloads();
     if (name === "sync") renderSync();
+
+    // Each tab is a fresh list: keep the previous scroll offset and the user
+    // lands in the middle of the new panel (or past its content). Reset to the
+    // top so the sticky header and the first row are always in view.
+    window.scrollTo(0, 0);
+    document.body.classList.remove("is-scrolled");
   }
 
   function init() {
@@ -2787,12 +2951,16 @@
       }
     });
 
+    // "সিঙ্ক" in the notes header used to mark every note as synced locally
+    // (a fake success). It now opens the real cloud-sync panel instead.
     $("sync").addEventListener("click", () => {
+      switchTab("sync");
       const pending = notes.filter((n) => !n.synced).length;
-      for (const note of notes) note.synced = true;
-      saveNotes();
-      renderNotes();
-      setStatus(`✅ ${pending}টি নোট সিঙ্ক হয়েছে (simulated)`);
+      setStatus(
+        window.DN_SYNC && window.DN_SYNC.connected()
+          ? `ক্লাউড সিঙ্ক · ${pending}টি নোট এখনো ব্যাকআপ হয়নি`
+          : "ক্লাউড সিঙ্ক · আগে একটা অ্যাকাউন্ট কানেক্ট করো"
+      );
     });
 
     for (const tab of document.querySelectorAll(".tab")) {
@@ -2811,7 +2979,11 @@
 
     loadPacks().then(() => {
       if (skills.packs.length) renderSkills();
-      else $("skill-detail").append(el("p", "muted", "নলেজ প্যাক লোড হয়নি।"));
+      else {
+        // #skill-detail is display:none, so the old message was never visible.
+        $("skill-list").append(el("li", "muted", "নলেজ প্যাক লোড হয়নি — পেজটা একবার রিফ্রেশ করো।"));
+        setStatus("নলেজ প্যাক লোড হয়নি");
+      }
     });
   }
 

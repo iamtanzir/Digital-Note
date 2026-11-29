@@ -646,7 +646,7 @@ button { font: inherit; cursor: pointer; }
   -webkit-text-fill-color: rgba(255, 255, 255, 0.85) !important;
 }
 
-.detail {
+.detail:not(.skill-inline-detail) {
   background: var(--bg2);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
@@ -797,6 +797,26 @@ button { font: inherit; cursor: pointer; }
 
 .tool-area { display: flex; flex-direction: column; gap: 12px; }
 
+.tool-empty {
+  padding: 18px 16px;
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  border-radius: var(--r-lg);
+  text-align: center;
+}
+
+/* QR output: keep the modules crisp and inside the card on every width. */
+.qr-canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 4px auto 0;
+  background: #ffffff;
+  border-radius: 10px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
 .tool-card .tool-fields { display: flex; flex-direction: column; gap: 8px; }
 
 .tool-card {
@@ -929,7 +949,11 @@ button { font: inherit; cursor: pointer; }
 }
 
 @media (max-width: 400px) {
-  .tab { padding: 8px 6px; font-size: 0.85rem; }
+  /* Five Bengali tab labels are wider than a 320–375px screen. Without
+     wrapping the row forces the layout viewport wider than the device and
+     the whole page renders zoomed out. Two rows keep every tab reachable. */
+  .tabs { flex-wrap: wrap; }
+  .tab { flex: 1 1 auto; padding: 7px 8px; font-size: 0.8rem; }
   .composer { flex-direction: column; }
   .composer .primary { width: 100%; text-align: center; }
   .dl-hero .primary { width: 100%; text-align: center; }

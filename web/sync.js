@@ -154,7 +154,18 @@
         grant_type: "authorization_code",
         redirect_uri: GOOGLE.redirectUri(),
       });
-      return { token: data.access_token, clientId: saved.clientId };
+      return { token: data.access_token, clientId: saved.clientId, refreshToken: data.refresh_token || "" };
+    },
+    // Access tokens live ~1 hour. Without this the app kept a dead token and
+    // every push/pull failed with 401 until the user reconnected by hand.
+    async refresh(refreshToken, clientId) {
+      if (!refreshToken) throw new Error("refresh token নেই — আবার কানেক্ট করো");
+      const data = await postForm(GOOGLE.tokenUrl, {
+        client_id: clientId,
+        refresh_token: refreshToken,
+        grant_type: "refresh_token",
+      });
+      return { token: data.access_token, refreshToken: data.refresh_token || refreshToken };
     },
     async findFile(token) {
       const q = encodeURIComponent("name='digital-note-sync.json' and 'appDataFolder' in parents and trashed=false");
@@ -236,7 +247,17 @@
         redirect_uri: MS.redirectUri(),
         scope: MS.scope,
       });
-      return { token: data.access_token, clientId: saved.clientId };
+      return { token: data.access_token, clientId: saved.clientId, refreshToken: data.refresh_token || "" };
+    },
+    async refresh(refreshToken, clientId) {
+      if (!refreshToken) throw new Error("refresh token নেই — আবার কানেক্ট করো");
+      const data = await postForm(MS.tokenUrl, {
+        client_id: clientId,
+        refresh_token: refreshToken,
+        grant_type: "refresh_token",
+        scope: MS.scope,
+      });
+      return { token: data.access_token, refreshToken: data.refresh_token || refreshToken };
     },
     async findFile(token) {
       const d = await getJson("https://graph.microsoft.com/v1.0/me/drive/special/approot:/digital-note-sync.json", token);
@@ -271,13 +292,23 @@
 
   // ---------- state management ----------
   function connected() {
-    return state.provider && state.token ? { provider: state.provider, token: state.token, clientId: state.clientId, user: state.user } : null;
+    return state.provider && state.token
+      ? {
+          provider: state.provider,
+          token: state.token,
+          clientId: state.clientId,
+          user: state.user,
+          refreshToken: state.refreshToken,
+          lastSync: state.lastSync,
+        }
+      : null;
   }
-  function setConnected(provider, token, clientId, user) {
+  function setConnected(provider, token, clientId, user, refreshToken) {
     state.provider = provider;
     state.token = token;
     state.clientId = clientId;
     state.user = user;
+    state.refreshToken = refreshToken || "";
     state.lastSync = Date.now();
     saveState();
   }
@@ -286,8 +317,31 @@
     state.token = null;
     state.clientId = null;
     state.user = null;
+    state.refreshToken = null;
     state.lastSync = null;
     saveState();
+  }
+
+  // Run a provider call and, if it fails because the access token expired,
+  // refresh once and retry. GitHub PATs never expire this way (no refresh()).
+  async function withRefresh(provider, fn) {
+    const c = connected();
+    if (!c) throw new Error("কোনো অ্যাকাউন্ট কানেক্ট নেই");
+    const p = PROVIDERS[provider];
+    try {
+      return await fn(p, c.token);
+    } catch (e) {
+      const msg = String((e && e.message) || e);
+      if (!/401|403|invalid_token|InvalidAuthenticationToken|unauthenticated/i.test(msg)) throw e;
+      if (typeof p.refresh !== "function" || !c.refreshToken) {
+        throw new Error("সেশন মেয়াদোত্তীর্ণ — আবার কানেক্ট করো");
+      }
+      const r = await p.refresh(c.refreshToken, c.clientId);
+      state.token = r.token;
+      state.refreshToken = r.refreshToken || c.refreshToken;
+      saveState();
+      return await fn(p, r.token);
+    }
   }
 
   // ---------- redirect callback handling ----------
@@ -305,14 +359,20 @@
     let provider = null;
     if (sessionStorage.getItem("dn_pkce_google")) provider = "google";
     else if (sessionStorage.getItem("dn_pkce_ms")) provider = "microsoft";
-    if (!provider) return null;
+    if (!provider) {
+      // A code without the PKCE state (private window, cleared storage, or a
+      // stale bookmarked URL) can never be exchanged. Clean the URL so the
+      // next load is not stuck on it.
+      window.history.replaceState({}, "", window.location.pathname);
+      return { error: "লগইন সেশন পাওয়া যায়নি — আবার কানেক্ট করো" };
+    }
     // clean URL
     window.history.replaceState({}, "", window.location.pathname);
     try {
       const p = PROVIDERS[provider];
       const result = await p.finishAuth(code);
       const user = provider === "google" ? "Google user" : "Microsoft user";
-      setConnected(provider, result.token, result.clientId, user);
+      setConnected(provider, result.token, result.clientId, user, result.refreshToken);
       return { provider, user };
     } catch (e) {
       return { error: e.message };
@@ -336,8 +396,7 @@
     async push(data) {
       const c = connected();
       if (!c) throw new Error("কোনো অ্যাকাউন্ট কানেক্ট নেই");
-      const p = PROVIDERS[c.provider];
-      await p.push(c.token, data);
+      await withRefresh(c.provider, (p, token) => p.push(token, data));
       state.lastSync = Date.now();
       saveState();
       return true;
@@ -345,8 +404,7 @@
     async pull() {
       const c = connected();
       if (!c) throw new Error("কোনো অ্যাকাউন্ট কানেক্ট নেই");
-      const p = PROVIDERS[c.provider];
-      const data = await p.pull(c.token);
+      const data = await withRefresh(c.provider, (p, token) => p.pull(token));
       if (data) { state.lastSync = Date.now(); saveState(); }
       return data;
     },
