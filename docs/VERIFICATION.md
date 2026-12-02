@@ -38,5 +38,9 @@ Get-FileHash DigitalNote-Windows-x64.exe -Algorithm SHA256
 sha256sum DigitalNote-* | sha256sum -c -
 ```
 
-The release CI job compares every uploaded asset's server-side digest against
-the locally generated checksum and fails the build on any mismatch.
+The release CI job generates `SHA256SUMS.txt` from the exact files it uploads and
+then runs `sha256sum -c` on that directory, so a truncated or mismatched local
+file fails the build. Workflow-level concurrency serialises runs per branch, so
+two builds cannot overwrite each other's release assets. GitHub does not expose
+a stable server-side digest to compare against, so the check is local — download
+a file and compare its hash to `SHA256SUMS.txt` yourself.
