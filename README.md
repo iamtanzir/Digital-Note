@@ -1,6 +1,6 @@
 # Digital Note — অফলাইন নোট ও স্কিলস
 
-দ্রুত, অফলাইন-first নোট অ্যাপ — সঙ্গে Excel ফরমুলা, গণিত ও রসায়নের রেফারেন্স।
+দ্রুত, অফলাইন-first নোট অ্যাপ — সঙ্গে ২০টি নলেজ প্যাক: Excel, গণিত, রসায়ন, পদার্থবিজ্ঞান এবং ইলেকট্রিক্যাল, টেক্সটাইল, সিভিল, মেকানিক্যাল, ইলেকট্রনিক্স, কেমিক্যাল, ইন্ডাস্ট্রিয়াল, অ্যারোস্পেস, এনভায়রনমেন্টাল, মাইনিং, পেট্রোলিয়াম, কৃষি, মেরিন, নিউক্লিয়ার, বায়োমেডিক্যাল ও কম্পিউটার ইঞ্জিনিয়ারিং।
 **Windows, macOS, Linux, Android, iOS** — সব জায়গায় চলে, কোনো অ্যাকাউন্ট বা সার্ভার লাগে না।
 
 > **Developer: [Tanzir Ahmed](https://iamtanzir.github.io/)**
@@ -57,6 +57,7 @@ Windows-এ Start Menu / Desktop-এ শর্টকাট বানাতে: `
 | 💻 কম্পিউটার ইঞ্জিনিয়ারিং | 27 | CPU time, CPI, Amdahl, cache, MIPS, Shannon, subnet, RAID, Big-O… |
 
 নতুন এন্ট্রি যোগ করতে শুধু `data/*.json`-এ একটা অবজেক্ট যোগ করো — বাকিটা অটোমেটিক।
+প্রতিটি প্যাকের সূত্র-পরিবারের উৎস ও যাচাই পদ্ধতি: [`docs/FORMULA-SOURCES.md`](docs/FORMULA-SOURCES.md)।
 
 ## আর্কিটেকচার (দুটো UI, একই ডেটা)
 
@@ -79,6 +80,7 @@ Digital-Note/
 ├─ src/main.rs              # Rust desktop app (নোট + স্কিলস + storage)
 ├─ data/                    # অফলাইন নলেজ JSON (২০ প্যাক, ৬০৪ এন্ট্রি)
 ├─ assets/fonts/            # Noto Sans Bengali + Noto Emoji subset (OFL 1.1)
+├─ docs/                    # ফর্মুলা সোর্স, ভেরিফিকেশন, রিলিজ গাইড
 ├─ web/                     # PWA source: index.html, styles.css, app.js, fonts
 ├─ tools/build_web.py       # web/ + data/ → web/dist → PWA (icons/manifest/SW)
 ├─ tools/make_pwa.py        # icons, manifest, offline service worker
@@ -92,7 +94,7 @@ Digital-Note/
 ### Desktop (Rust)
 ```bash
 cargo run --release          # বা: cargo build --release
-cargo test                   # date conversion unit test
+cargo test                   # date conversion + সব ২০ প্যাক parse/unique-id টেস্ট
 ```
 Binary: `target/release/digital_note(.exe)`
 
@@ -113,7 +115,16 @@ python -m http.server -d web/dist 8765
 - **Desktop:** `eframe::Storage` (user data dir) — প্রতিটি পরিবর্তনে লেখা হয়।
 - **Web/মোবাইল:** `localStorage` + service worker precache, তাই একবার খোলার পর
   ইন্টারনেট ছাড়াই পুরো অ্যাপ চলে।
-- "সিঙ্ক" বাটন এখনো **simulated** (শুধু লোকাল ফ্ল্যাগ) — বাস্তব সার্ভার sync ভবিষ্যতে যোগ করা যাবে।
+
+## ক্লাউড সিঙ্ক (ঐচ্ছিক)
+কোনো সার্ভার নেই — প্রতিটি ইউজার নিজের অ্যাকাউন্ট ব্যবহার করে, টোকেন শুধু
+নিজের ডিভাইসে থাকে:
+- **GitHub:** `gist` scope-সহ classic Personal Access Token → প্রাইভেট Gist
+- **Google Drive:** নিজের OAuth Client ID + PKCE → `appDataFolder`
+- **Microsoft OneDrive:** নিজের OAuth Client ID + PKCE → app folder
+
+Pull করলে লোকাল ও রিমোট নোট merge হয় (নোটের `id` ধরে), push করলে `synced`
+ফ্ল্যাগ সেট হয়। কেউ connect না করলে অ্যাপ পুরোপুরি লোকাল ও অফলাইন।
 
 ## ডেটা মডেল
 `Note { id, text, done, synced, created }` — দুই বিল্ডেই একই JSON shape, তাই
