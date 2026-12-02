@@ -39,6 +39,22 @@ Windows-এ Start Menu / Desktop-এ শর্টকাট বানাতে: `
 | 🧮 গণিত | 36 | পিথাগোরাস, দ্বিঘাত, অবকলন/সমাকলন, ত্রিকোণমিতি, লগ, সম্ভাব্যতা, ম্যাট্রিক্স… |
 | ⚗️ রসায়নিক বিক্রিয়া | 16 | দহন, নিরপেক্ষকরণ, সালোকসংশ্লেষণ, মরিচা, Redox, হেবার, সাবান তৈরি… |
 | ⚛️ পদার্থবিজ্ঞান | 25 | গতি, নিউটন, কাজ-শক্তি, ওহম, তাপ, আলো, তরঙ্গ, তড়িৎ, ঘনত্ব… |
+| ⚡ ইলেকট্রিক্যাল ইঞ্জিনিয়ারিং | 34 | Ohm, KVL/KCL, RLC, transformer, DC machine, slip, cable, battery, illumination… |
+| 🧵 টেক্সটাইল ইঞ্জিনিয়ারিং | 48 | Yarn count, twist, fabric GSM, weaving, dyeing, knitting, quality… |
+| 🏗️ সিভিল ইঞ্জিনিয়ারিং | 32 | Concrete mix, rebar, beam, column, soil, survey, hydraulics, road… |
+| ⚙️ মেকানিক্যাল ইঞ্জিনিয়ারিং | 33 | Thermodynamics, stress, shaft, gear, bearing, fluid, heat transfer, machining… |
+| 📡 ইলেকট্রনিক্স ও কমিউনিকেশন | 34 | RC, diode, BJT, op-amp, ADC, PWM, AM/FM, Friis, path loss, noise… |
+| ⚗️ কেমিক্যাল ইঞ্জিনিয়ারিং | 35 | Mass balance, kinetics, equilibrium, distillation, heat exchanger, reactor… |
+| 🏭 ইন্ডাস্ট্রিয়াল ও প্রোডাকশন | 34 | Work study, EOQ, queueing, OEE, SPC, forecasting, break-even, MTBF… |
+| ✈️ অ্যারোস্পেস ইঞ্জিনিয়ারিং | 30 | Lift/drag, Mach, thrust, rocket equation, orbit, turn, Breguet… |
+| 🌱 এনভায়রনমেন্টাল ইঞ্জিনিয়ারিং | 30 | BOD/COD, settling, chlorine, Gaussian plume, noise, runoff, landfill… |
+| ⛏️ মাইনিং ইঞ্জিনিয়ারিং | 29 | Reserve, grade, stripping ratio, blasting, ventilation, hoist, Bond… |
+| 🛢️ পেট্রোলিয়াম ইঞ্জিনিয়ারিং | 31 | STOIIP, porosity, Darcy, GOR, API, mud weight, decline, refinery… |
+| 🌾 কৃষি ইঞ্জিনিয়ারিং | 23 | ET0, irrigation, soil moisture, tractor, seed rate, sprayer, drying… |
+| 🚢 মেরিন ও নেভাল আর্কিটেকচার | 23 | Buoyancy, displacement, GM, Froude, propeller, trim, hull speed… |
+| ☢️ নিউক্লিয়ার ইঞ্জিনিয়ারিং | 23 | Decay, half-life, fission, keff, reactivity, burnup, dose, shielding… |
+| 🩺 বায়োমেডিক্যাল ইঞ্জিনিয়ারিং | 28 | Blood flow, cardiac output, lung, GFR, pharmacokinetics, ECG, CT/MRI… |
+| 💻 কম্পিউটার ইঞ্জিনিয়ারিং | 27 | CPU time, CPI, Amdahl, cache, MIPS, Shannon, subnet, RAID, Big-O… |
 
 নতুন এন্ট্রি যোগ করতে শুধু `data/*.json`-এ একটা অবজেক্ট যোগ করো — বাকিটা অটোমেটিক।
 
@@ -61,7 +77,7 @@ Windows-এ Start Menu / Desktop-এ শর্টকাট বানাতে: `
 ```
 Digital-Note/
 ├─ src/main.rs              # Rust desktop app (নোট + স্কিলস + storage)
-├─ data/                    # অফলাইন নলেজ JSON (৪ প্যাক, ১১০ এন্ট্রি)
+├─ data/                    # অফলাইন নলেজ JSON (২০ প্যাক, ৬০৪ এন্ট্রি)
 ├─ assets/fonts/            # Noto Sans Bengali + Noto Emoji subset (OFL 1.1)
 ├─ web/                     # PWA source: index.html, styles.css, app.js, fonts
 ├─ tools/build_web.py       # web/ + data/ → web/dist → PWA (icons/manifest/SW)

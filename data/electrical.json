@@ -1,0 +1,312 @@
+{
+  "name": "ইলেকট্রিক্যাল ইঞ্জিনিয়ারিং",
+  "icon": "⚡",
+  "entries": [
+    {
+      "id": "ohms-law",
+      "title": "Ohm's Law ও Power",
+      "category": "ডিসি সার্কিট",
+      "syntax": "V = I × R · P = V × I = I²R = V²/R",
+      "description": "কোনো resistor-এ voltage, current ও resistance-এর সম্পর্ক। Power বের করতে যেকোনো দুটি রাশি জানলেই হয়।",
+      "example": "12 V, 4 Ω → I = 12/4 = 3 A, P = 12×3 = 36 W",
+      "tags": ["ohm", "power", "voltage", "current"]
+    },
+    {
+      "id": "series-resistance",
+      "title": "Series Resistance",
+      "category": "ডিসি সার্কিট",
+      "syntax": "Req = R1 + R2 + R3 + …",
+      "description": "Series-এ একই current সব resistor দিয়ে যায়, তাই resistance সরাসরি যোগ হয়। Voltage গুলো ভাগ হয়ে যায়।",
+      "example": "10 Ω + 22 Ω + 33 Ω = 65 Ω",
+      "tags": ["series", "resistance"]
+    },
+    {
+      "id": "parallel-resistance",
+      "title": "Parallel Resistance",
+      "category": "ডিসি সার্কিট",
+      "syntax": "1/Req = 1/R1 + 1/R2 + … · দুইটি হলে Req = R1R2/(R1+R2)",
+      "description": "Parallel-এ voltage একই থাকে, current ভাগ হয়। Equivalent resistance সবচেয়ে ছোট resistor-এর চেয়েও ছোট হয়।",
+      "example": "6 Ω ∥ 3 Ω = (6×3)/(6+3) = 2 Ω",
+      "tags": ["parallel", "resistance"]
+    },
+    {
+      "id": "voltage-divider",
+      "title": "Voltage Divider",
+      "category": "ডিসি সার্কিট",
+      "syntax": "Vout = Vin × R2/(R1 + R2)",
+      "description": "দুই resistor series-এ থাকলে যেকোনো একটির উপর voltage drop বের করা যায়। Load যুক্ত করলে actual output কমে যায়।",
+      "example": "12 V, R1 = 10 kΩ, R2 = 4.7 kΩ → Vout = 12×4.7/14.7 = 3.84 V",
+      "tags": ["divider", "voltage"]
+    },
+    {
+      "id": "current-divider",
+      "title": "Current Divider",
+      "category": "ডিসি সার্কিট",
+      "syntax": "I1 = Itotal × R2/(R1 + R2)",
+      "description": "দুই resistor parallel-এ থাকলে একটির মধ্য দিয়ে যাওয়া current বের করার সূত্র। যে branch-এর resistance কম, তার current বেশি।",
+      "example": "3 A, 6 Ω ∥ 3 Ω → I(3Ω) = 3×6/9 = 2 A",
+      "tags": ["divider", "current"]
+    },
+    {
+      "id": "kirchhoff-kvl",
+      "title": "Kirchhoff Voltage Law (KVL)",
+      "category": "ডিসি সার্কিট",
+      "syntax": "ΣV = 0 (closed loop)",
+      "description": "যেকোনো closed loop-এ voltage rise ও drop-এর বীজগাণিতিক যোগফল শূন্য। Loop analysis-এর ভিত্তি।",
+      "example": "12 V source − 4 V − 8 V = 0",
+      "tags": ["kvl", "kirchhoff", "loop"]
+    },
+    {
+      "id": "kirchhoff-kcl",
+      "title": "Kirchhoff Current Law (KCL)",
+      "category": "ডিসি সার্কিট",
+      "syntax": "ΣI(in) = ΣI(out)",
+      "description": "কোনো node-এ ঢোকা current-এর যোগফল বের হওয়া current-এর যোগফলের সমান। Node analysis-এর ভিত্তি।",
+      "example": "5 A ঢুকছে → 2 A + 3 A বের হচ্ছে",
+      "tags": ["kcl", "kirchhoff", "node"]
+    },
+    {
+      "id": "dc-energy-cost",
+      "title": "Electrical Energy ও Bill",
+      "category": "ডিসি সার্কিট",
+      "syntax": "E(kWh) = P(W) × t(h) / 1000 · Cost = E × rate",
+      "description": "বিদ্যুৎ বিল হিসাবের সূত্র। Watt-কে kilowatt-এ নিয়ে ঘণ্টা দিয়ে গুণ করলে unit (kWh) পাওয়া যায়।",
+      "example": "100 W বাল্ব ১০ ঘণ্টা → 1 kWh; rate ৮ টাকা → ৮ টাকা",
+      "tags": ["energy", "kwh", "bill", "cost"]
+    },
+    {
+      "id": "rms-voltage",
+      "title": "RMS Voltage",
+      "category": "এসি সার্কিট",
+      "syntax": "Vrms = Vpeak/√2 = 0.707 Vpeak",
+      "description": "Sinusoidal AC-এর effective value, যা একই heating effect দেয়। Household 230 V বলতে RMS বোঝায়।",
+      "example": "Vpeak = 325 V → Vrms = 325/1.414 = 230 V",
+      "tags": ["rms", "ac", "peak"]
+    },
+    {
+      "id": "average-voltage",
+      "title": "Average Voltage (Half Wave)",
+      "category": "এসি সার্কিট",
+      "syntax": "Vavg = 2Vpeak/π = 0.637 Vpeak",
+      "description": "Half-wave rectified sine-এর গড় মান। Full-wave হলে 0.637 Vpeak একই থাকে।",
+      "example": "Vpeak = 100 V → Vavg = 63.7 V",
+      "tags": ["average", "rectifier"]
+    },
+    {
+      "id": "reactance",
+      "title": "Inductive ও Capacitive Reactance",
+      "category": "এসি সার্কিট",
+      "syntax": "XL = 2πfL · XC = 1/(2πfC)",
+      "description": "Frequency বাড়লে inductive reactance বাড়ে, capacitive reactance কমে। একক Ohm।",
+      "example": "50 Hz, 0.1 H → XL = 31.4 Ω; 10 µF → XC = 318 Ω",
+      "tags": ["reactance", "inductor", "capacitor"]
+    },
+    {
+      "id": "impedance",
+      "title": "Impedance (RLC Series)",
+      "category": "এসি সার্কিট",
+      "syntax": "Z = √(R² + (XL − XC)²)",
+      "description": "AC সার্কিটের মোট opposition। Phase angle φ = tan⁻¹((XL − XC)/R)।",
+      "example": "R = 30 Ω, XL = 50 Ω, XC = 10 Ω → Z = √(900+1600) = 50 Ω",
+      "tags": ["impedance", "rlc", "phase"]
+    },
+    {
+      "id": "resonance-frequency",
+      "title": "Resonance Frequency",
+      "category": "এসি সার্কিট",
+      "syntax": "fr = 1/(2π√(LC))",
+      "description": "Series RLC-তে XL = XC হলে impedance শুধু R থাকে এবং current সর্বোচ্চ হয়। এই অবস্থাকে resonance বলে।",
+      "example": "L = 10 mH, C = 100 µF → fr = 159.2 Hz",
+      "tags": ["resonance", "lc", "frequency"]
+    },
+    {
+      "id": "power-factor",
+      "title": "Power Factor",
+      "category": "এসি সার্কিট",
+      "syntax": "pf = cos φ = P/S · S = √(P² + Q²)",
+      "description": "Actual power (P) ও apparent power (S)-এর অনুপাত। pf কম হলে same load-এ current বেশি হয় ও loss বাড়ে।",
+      "example": "P = 8 kW, S = 10 kVA → pf = 0.8",
+      "tags": ["power factor", "apparent", "reactive"]
+    },
+    {
+      "id": "three-phase-power",
+      "title": "Three-Phase Power",
+      "category": "এসি সার্কিট",
+      "syntax": "P = √3 × VL × IL × cos φ · S = √3 VL IL",
+      "description": "Balanced three-phase load-এর active ও apparent power। Line ও phase value গুলো star/delta অনুযায়ী বদলায়।",
+      "example": "400 V, 20 A, pf 0.85 → P = 1.732×400×20×0.85 = 11.8 kW",
+      "tags": ["three phase", "power", "line"]
+    },
+    {
+      "id": "star-delta",
+      "title": "Star-Delta Relationship",
+      "category": "এসি সার্কিট",
+      "syntax": "Star: VL = √3 Vph, IL = Iph · Delta: VL = Vph, IL = √3 Iph",
+      "description": "Three-phase winding সংযোগের line ও phase রাশির সম্পর্ক। Star-এ phase voltage কম, delta-এ phase current কম।",
+      "example": "Star 400 V line → phase voltage = 231 V",
+      "tags": ["star", "delta", "three phase"]
+    },
+    {
+      "id": "transformer-ratio",
+      "title": "Transformer Turns Ratio",
+      "category": "ট্রান্সফরমার",
+      "syntax": "V1/V2 = N1/N2 = I2/I1",
+      "description": "Primary ও secondary-এর voltage ratio turns ratio-এর সমান; current বিপরীত অনুপাতে বদলায়।",
+      "example": "N1/N2 = 10, V1 = 2300 V → V2 = 230 V",
+      "tags": ["transformer", "turns ratio"]
+    },
+    {
+      "id": "transformer-emf",
+      "title": "Transformer EMF Equation",
+      "category": "ট্রান্সফরমার",
+      "syntax": "E = 4.44 × f × N × Φm",
+      "description": "প্রতি turn-এ induced EMF-এর সূত্র। Φm = peak flux (Wb), f = frequency (Hz), N = turns।",
+      "example": "f = 50 Hz, N = 200, Φm = 0.01 Wb → E = 444 V",
+      "tags": ["transformer", "emf", "flux"]
+    },
+    {
+      "id": "transformer-regulation",
+      "title": "Voltage Regulation",
+      "category": "ট্রান্সফরমার",
+      "syntax": "% Regulation = (Vno-load − Vfull-load)/Vfull-load × 100",
+      "description": "Load বাড়ালে secondary voltage কতটা কমে তা প্রকাশ করে। ভালো transformer-এ মান কম হয়।",
+      "example": "No-load 240 V, full-load 230 V → 4.35%",
+      "tags": ["regulation", "transformer"]
+    },
+    {
+      "id": "transformer-efficiency",
+      "title": "Transformer Efficiency",
+      "category": "ট্রান্সফরমার",
+      "syntax": "η = Pout/(Pout + Pcore + Pcu) × 100%",
+      "description": "Output power ও মোট input power-এর অনুপাত। Core loss constant, copper loss load-এর বর্গের সমানুপাতিক।",
+      "example": "Pout = 9 kW, loss = 1 kW → η = 90%",
+      "tags": ["efficiency", "loss", "transformer"]
+    },
+    {
+      "id": "dc-machine-emf",
+      "title": "DC Machine EMF",
+      "category": "ডিসি মেশিন",
+      "syntax": "E = (Φ × Z × N × P)/(60 × A)",
+      "description": "DC generator/motor-এর induced EMF। Z = conductor সংখ্যা, P = pole, A = parallel path, N = rpm।",
+      "example": "Φ = 0.02 Wb, Z = 400, N = 1000, P = 4, A = 4 → E = 133.3 V",
+      "tags": ["dc machine", "emf", "generator"]
+    },
+    {
+      "id": "dc-motor-torque",
+      "title": "DC Motor Torque",
+      "category": "ডিসি মেশিন",
+      "syntax": "T = (0.159 × Φ × Z × Ia × P)/A  (N·m)",
+      "description": "Armature current ও flux থেকে torque। Series motor-এ high starting torque পাওয়া যায়।",
+      "example": "Φ = 0.02, Z = 400, Ia = 20, P = 4, A = 4 → T = 25.4 N·m",
+      "tags": ["torque", "dc motor", "armature"]
+    },
+    {
+      "id": "dc-motor-speed",
+      "title": "DC Motor Speed",
+      "category": "ডিসি মেশিন",
+      "syntax": "N ∝ (V − IaRa)/Φ",
+      "description": "Supply voltage বাড়লে speed বাড়ে, flux বাড়লে speed কমে। Field control ও armature control এভাবেই কাজ করে।",
+      "example": "V কমালে (field অপরিবর্তিত) speed কমে",
+      "tags": ["speed", "dc motor", "field"]
+    },
+    {
+      "id": "synchronous-speed",
+      "title": "Synchronous Speed",
+      "category": "ইন্ডাকশন মোটর",
+      "syntax": "Ns = 120 f / P",
+      "description": "Induction ও synchronous machine-এর rotating magnetic field-এর speed। Pole সংখ্যা বাড়লে speed কমে।",
+      "example": "50 Hz, 4 pole → Ns = 1500 rpm",
+      "tags": ["synchronous", "speed", "pole"]
+    },
+    {
+      "id": "slip",
+      "title": "Slip",
+      "category": "ইন্ডাকশন মোটর",
+      "syntax": "s = (Ns − Nr)/Ns × 100%",
+      "description": "Rotor speed synchronous speed থেকে কত পিছিয়ে আছে তার পরিমাপ। Full-load slip সাধারণত 2–5%।",
+      "example": "Ns = 1500, Nr = 1440 → s = 4%",
+      "tags": ["slip", "induction motor", "rotor"]
+    },
+    {
+      "id": "rotor-frequency",
+      "title": "Rotor Frequency",
+      "category": "ইন্ডাকশন মোটর",
+      "syntax": "fr = s × f",
+      "description": "Rotor-এ induced current-এর frequency slip-এর সমানুপাতিক। Standstill-এ fr = f।",
+      "example": "s = 0.04, f = 50 Hz → fr = 2 Hz",
+      "tags": ["rotor", "frequency", "slip"]
+    },
+    {
+      "id": "motor-torque-power",
+      "title": "Torque থেকে Power",
+      "category": "ইন্ডাকশন মোটর",
+      "syntax": "P(kW) = 2πNT/60000 · T(N·m) = 9550 × P(kW)/N",
+      "description": "Motor-এর shaft power, torque ও rpm-এর সম্পর্ক। Gear বা pulley design-এ বেশি ব্যবহৃত।",
+      "example": "1440 rpm, 15 kW → T = 9550×15/1440 = 99.5 N·m",
+      "tags": ["torque", "power", "rpm"]
+    },
+    {
+      "id": "line-loss",
+      "title": "Line Loss",
+      "category": "পাওয়ার সিস্টেম",
+      "syntax": "Ploss = I² × R × (number of conductors)",
+      "description": "Transmission line-এ Joule loss। Voltage বাড়িয়ে current কমানো হলে loss অনেক কমে (HVDC/HVAC-এর কারণ)।",
+      "example": "100 A, 0.5 Ω, 2 wire → 10 kW loss",
+      "tags": ["loss", "transmission", "i2r"]
+    },
+    {
+      "id": "voltage-drop",
+      "title": "Cable Voltage Drop",
+      "category": "পাওয়ার সিস্টেম",
+      "syntax": "Single-phase: Vd = 2ρLI/A · Three-phase: Vd = √3ρLI/A",
+      "description": "Cable-এর length ও current বাড়লে voltage drop বাড়ে; conductor area বাড়ালে কমে। ρ = resistivity (Ω·m)।",
+      "example": "ρ = 1.72e−8, L = 50 m, I = 20 A, A = 4 mm² → Vd ≈ 8.6 V (2 wire)",
+      "tags": ["voltage drop", "cable", "conductor"]
+    },
+    {
+      "id": "short-circuit-current",
+      "title": "Short-Circuit Current",
+      "category": "প্রটেকশন",
+      "syntax": "Isc = V/Z",
+      "description": "Fault-এর সময় expected short-circuit current। Circuit breaker ও fuse-এর breaking capacity এর চেয়ে বেশি হতে হয়।",
+      "example": "230 V, loop impedance 0.5 Ω → Isc = 460 A",
+      "tags": ["short circuit", "fault", "protection"]
+    },
+    {
+      "id": "per-unit",
+      "title": "Per-Unit Value",
+      "category": "পাওয়ার সিস্টেম",
+      "syntax": "pu = Actual/Base · Zpu = Zactual/Zbase",
+      "description": "Power system calculation সহজ করতে সব রাশি base value-এর অনুপাতে প্রকাশ করা হয়। Transformer ও generator-এর rating মিশিয়ে হিসাব করতে সুবিধা।",
+      "example": "Zactual = 5 Ω, Zbase = 100 Ω → 0.05 pu",
+      "tags": ["per unit", "base", "power system"]
+    },
+    {
+      "id": "battery-capacity",
+      "title": "Battery Capacity ও Energy",
+      "category": "ব্যাটারি",
+      "syntax": "Ah = I × t · Wh = Ah × V",
+      "description": "Battery-এর charge capacity ও stored energy। Actual usable energy discharge rate ও temperature-এ কমে।",
+      "example": "5 A × 4 h = 20 Ah; 12 V → 240 Wh",
+      "tags": ["battery", "ah", "wh"]
+    },
+    {
+      "id": "c-rate",
+      "title": "C-Rate",
+      "category": "ব্যাটারি",
+      "syntax": "C-rate = Charge/Discharge current (A) / Capacity (Ah)",
+      "description": "Battery কত দ্রুত charge/discharge হচ্ছে তা প্রকাশ করে। 1C মানে ১ ঘণ্টায় পুরো capacity।",
+      "example": "2 A, 10 Ah → 0.2C (৫ ঘণ্টা)",
+      "tags": ["battery", "c rate", "charging"]
+    },
+    {
+      "id": "illumination",
+      "title": "Illumination (Lumen Method)",
+      "category": "ইলুমিনেশন",
+      "syntax": "E = Φ/A · N = (E × A)/(Φ × CU × MF)",
+      "description": "কোনো room-এ required illuminance (lux) পাওয়ার জন্য কতটি lamp লাগবে। CU = utilization factor, MF = maintenance factor।",
+      "example": "E = 300 lux, A = 50 m², Φ = 3000 lm, CU = 0.6, MF = 0.8 → N ≈ 11",
+      "tags": ["illumination", "lux", "lamp"]
+    }
+  ]
+}

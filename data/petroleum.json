@@ -1,0 +1,285 @@
+{
+  "name": "পেট্রোলিয়াম ইঞ্জিনিয়ারিং",
+  "icon": "🛢️",
+  "entries": [
+    {
+      "id": "stoiip",
+      "title": "Stock Tank Oil Initially In Place (STOIIP)",
+      "category": "রিজার্ভ",
+      "syntax": "N = A h φ (1 − Sw)/Bo",
+      "description": "Reservoir-এ মোট oil-এর পরিমাণ। A = area, h = net thickness, φ = porosity, Sw = water saturation, Bo = formation volume factor।",
+      "example": "A = 1×10⁶ m², h = 20 m, φ = 0.2, Sw = 0.3, Bo = 1.2 → 2.33×10⁶ m³",
+      "tags": ["stoiip", "oil in place", "reservoir"]
+    },
+    {
+      "id": "giip",
+      "title": "Gas Initially In Place (GIIP)",
+      "category": "রিজার্ভ",
+      "syntax": "G = A h φ (1 − Sw)/Bg",
+      "description": "Reservoir-এ gas-এর initial volume। Bg = gas formation volume factor।",
+      "example": "A = 5×10⁶ m², h = 10 m, φ = 0.25, Sw = 0.2, Bg = 0.005 → 2×10⁹ m³",
+      "tags": ["giip", "gas", "reservoir"]
+    },
+    {
+      "id": "recovery-factor",
+      "title": "Recovery Factor",
+      "category": "রিজার্ভ",
+      "syntax": "RF = Np/N × 100%",
+      "description": "Original oil in place-এর কত অংশ উদ্ধার করা যায়। Primary recovery সাধারণত 10–30%।",
+      "example": "Np = 5 MMbbl, N = 25 MMbbl → RF = 20%",
+      "tags": ["recovery factor", "production", "reserve"]
+    },
+    {
+      "id": "porosity",
+      "title": "Porosity",
+      "category": "রিজার্ভয়ার",
+      "syntax": "φ = Vpore/Vbulk × 100%",
+      "description": "Rock-এর মোট volume-এ pore space-এর অনুপাত। Storage capacity নির্ধারণ করে।",
+      "example": "Pore 2 m³, bulk 10 m³ → φ = 20%",
+      "tags": ["porosity", "pore", "rock"]
+    },
+    {
+      "id": "permeability-darcy",
+      "title": "Darcy's Law (Linear Flow)",
+      "category": "রিজার্ভয়ার",
+      "syntax": "Q = k A ΔP/(μ L)",
+      "description": "Porous media-তে fluid flow। k = permeability (Darcy), μ = viscosity (cP)।",
+      "example": "k = 100 mD, A = 1 m², ΔP = 10 atm, μ = 1 cP, L = 100 m → Q ≈ 1.18×10⁻⁴ m³/s",
+      "tags": ["darcy", "permeability", "flow"]
+    },
+    {
+      "id": "radial-flow",
+      "title": "Radial Flow (Darcy)",
+      "category": "রিজার্ভয়ার",
+      "syntax": "Q = 2π k h ΔP/(μ ln(re/rw))",
+      "description": "Well-এর চারপাশে radial flow। re = drainage radius, rw = wellbore radius।",
+      "example": "k = 100 mD, h = 10 m, ΔP = 500 psi, μ = 1 cP → Q ≈ 1,050 bbl/day",
+      "tags": ["radial flow", "well", "darcy"]
+    },
+    {
+      "id": "productivity-index",
+      "title": "Productivity Index",
+      "category": "রিজার্ভয়ার",
+      "syntax": "J = Q/(P̄ − Pwf)",
+      "description": "Well-এর production capacity। ΔP = drawdown, Pwf = flowing bottomhole pressure।",
+      "example": "Q = 500 bbl/day, drawdown 1,000 psi → J = 0.5 bbl/day/psi",
+      "tags": ["productivity index", "well", "drawdown"]
+    },
+    {
+      "id": "skin-factor",
+      "title": "Skin Factor",
+      "category": "রিজার্ভয়ার",
+      "syntax": "ΔPskin = Q μ S/(2π k h)",
+      "description": "Wellbore damage বা stimulation-এর প্রভাব। S > 0 মানে damage, S < 0 মানে stimulation।",
+      "example": "Positive skin হলে same flow-এ বেশি drawdown লাগে",
+      "tags": ["skin", "wellbore", "damage"]
+    },
+    {
+      "id": "water-cut",
+      "title": "Water Cut",
+      "category": "প্রোডাকশন",
+      "syntax": "WC = qw/(qo + qw) × 100%",
+      "description": "Produced fluid-এ water-এর শতাংশ। Water cut বাড়লে oil production কমে।",
+      "example": "Oil 80 bbl, water 20 bbl → WC = 20%",
+      "tags": ["water cut", "production", "water"]
+    },
+    {
+      "id": "gor",
+      "title": "Gas-Oil Ratio (GOR)",
+      "category": "প্রোডাকশন",
+      "syntax": "GOR = Gas produced/Oil produced  (scf/bbl)",
+      "description": "প্রতি barrel oil-এর সঙ্গে কত gas produce হয়। Solution gas drive-এ GOR বাড়ে।",
+      "example": "Gas 1,000 scf, oil 10 bbl → GOR = 100 scf/bbl",
+      "tags": ["gor", "gas oil ratio", "production"]
+    },
+    {
+      "id": "api-gravity",
+      "title": "API Gravity",
+      "category": "প্রোডাকশন",
+      "syntax": "API = 141.5/SG − 131.5",
+      "description": "Oil-এর density-র measure। API বাড়লে oil হালকা; > 31.1 light, < 22.3 heavy।",
+      "example": "SG = 0.85 → API = 35.0",
+      "tags": ["api gravity", "density", "oil"]
+    },
+    {
+      "id": "specific-gravity-oil",
+      "title": "Specific Gravity",
+      "category": "প্রোডাকশন",
+      "syntax": "SG = ρfluid/ρwater",
+      "description": "Fluid-এর density water-এর সাপেক্ষে। API থেকে SG = 141.5/(API + 131.5)।",
+      "example": "API 35 → SG = 0.85",
+      "tags": ["specific gravity", "density", "fluid"]
+    },
+    {
+      "id": "hydrostatic-pressure",
+      "title": "Hydrostatic Pressure",
+      "category": "ড্রিলিং",
+      "syntax": "P = 0.052 × MW × TVD  (psi)",
+      "description": "Wellbore-এ mud column-এর pressure। MW = mud weight (ppg), TVD = true vertical depth (ft)।",
+      "example": "MW = 10 ppg, TVD = 10,000 ft → P = 5,200 psi",
+      "tags": ["hydrostatic", "mud", "pressure"]
+    },
+    {
+      "id": "mud-weight",
+      "title": "Required Mud Weight",
+      "category": "ড্রিলিং",
+      "syntax": "MW = P/(0.052 × TVD)",
+      "description": "Formation pressure balance করতে প্রয়োজনীয় mud weight। Excess হলে fracture risk।",
+      "example": "P = 5,000 psi, TVD = 10,000 ft → MW = 9.6 ppg",
+      "tags": ["mud weight", "drilling", "pressure"]
+    },
+    {
+      "id": "equivalent-circulating-density",
+      "title": "Equivalent Circulating Density (ECD)",
+      "category": "ড্রিলিং",
+      "syntax": "ECD = MW + (Annular pressure loss)/(0.052 × TVD)",
+      "description": "Circulation-এর সময় effective mud weight। High ECD হলে lost circulation হতে পারে।",
+      "example": "MW = 10 ppg, annular loss 200 psi, TVD 10,000 ft → ECD = 10.38 ppg",
+      "tags": ["ecd", "drilling", "annular"]
+    },
+    {
+      "id": "lag-time",
+      "title": "Mud Lag Time",
+      "category": "ড্রিলিং",
+      "syntax": "Lag time = Annular volume/Pump rate",
+      "description": "Bottom-hole sample surface-এ আসতে সময়। Cutting description-এর depth correction-এ লাগে।",
+      "example": "Annular volume 100 bbl, pump 10 bbl/min → 10 min",
+      "tags": ["lag time", "mud", "drilling"]
+    },
+    {
+      "id": "bit-hydraulic-power",
+      "title": "Bit Hydraulic Power",
+      "category": "ড্রিলিং",
+      "syntax": "HHP = ΔP × Q/1714",
+      "description": "Bit-এ hydraulic power। ΔP = pressure drop across bit (psi), Q = flow (gpm)।",
+      "example": "ΔP = 1,000 psi, Q = 500 gpm → 292 HHP",
+      "tags": ["bit hydraulic", "drilling", "power"]
+    },
+    {
+      "id": "drilling-cost-per-foot",
+      "title": "Cost per Foot",
+      "category": "ড্রিলিং",
+      "syntax": "C = (Bit cost + Rig rate × Trip time + Rig rate × Drilling time)/Footage",
+      "description": "Drilling cost efficiency। Bit life ও penetration rate-এর trade-off।",
+      "example": "Bit 10,000, rig 20,000/day, 2 day trip + 3 day drill, 1,000 ft → 110 $/ft",
+      "tags": ["cost per foot", "drilling", "bit"]
+    },
+    {
+      "id": "formation-volume-factor",
+      "title": "Formation Volume Factor (Bo)",
+      "category": "রিজার্ভয়ার",
+      "syntax": "Bo = Reservoir volume at P,T/Stock tank volume",
+      "description": "Reservoir condition-এ oil-এর volume ও surface volume-এর অনুপাত। সাধারণত 1.1–1.5।",
+      "example": "1 bbl stock tank oil → 1.3 bbl reservoir → Bo = 1.3",
+      "tags": ["bo", "formation volume", "reservoir"]
+    },
+    {
+      "id": "gas-z-factor",
+      "title": "Real Gas Law (z-factor)",
+      "category": "রিজার্ভয়ার",
+      "syntax": "P V = z n R T",
+      "description": "Real gas behavior। z = compressibility factor; ideal gas হলে z = 1।",
+      "example": "z = 0.9 হলে same P,T-তে volume ideal-এর 90%",
+      "tags": ["z factor", "gas", "real gas"]
+    },
+    {
+      "id": "gas-specific-gravity",
+      "title": "Gas Specific Gravity",
+      "category": "রিজার্ভয়ার",
+      "syntax": "γg = Mgas/Mair = Mgas/28.97",
+      "description": "Gas-এর molecular weight air-এর সাপেক্ষে। Natural gas ≈ 0.6–0.8।",
+      "example": "Mgas = 18 → γg = 0.62",
+      "tags": ["gas gravity", "molecular weight", "gas"]
+    },
+    {
+      "id": "decline-exponential",
+      "title": "Exponential Decline",
+      "category": "প্রোডাকশন",
+      "syntax": "q = qi e^(−D t)",
+      "description": "Production rate time-এর সঙ্গে exponential কমে। D = nominal decline rate।",
+      "example": "qi = 1,000 bbl/day, D = 0.1/year, t = 5 year → 607 bbl/day",
+      "tags": ["decline", "exponential", "production"]
+    },
+    {
+      "id": "decline-hyperbolic",
+      "title": "Hyperbolic Decline (Arps)",
+      "category": "প্রোডাকশন",
+      "syntax": "q = qi/(1 + b D t)^(1/b)",
+      "description": "বাস্তব reservoir-এ বেশি ব্যবহৃত decline model। b = decline exponent (0–1)।",
+      "example": "qi = 1,000, b = 0.5, D = 0.1/year, t = 5 → 756 bbl/day",
+      "tags": ["arps", "hyperbolic", "decline"]
+    },
+    {
+      "id": "cumulative-production",
+      "title": "Cumulative Production (Exponential)",
+      "category": "প্রোডাকশন",
+      "syntax": "Np = (qi − q)/D",
+      "description": "Exponential decline-এ time t পর্যন্ত মোট production।",
+      "example": "qi = 1,000, q = 607, D = 0.1/year → Np = 3,930 bbl",
+      "tags": ["cumulative", "production", "decline"]
+    },
+    {
+      "id": "waterflood-recovery",
+      "title": "Waterflood Recovery",
+      "category": "EOR",
+      "syntax": "RF = (Sw,o − Sw,i)/(1 − Sw,i) × (1/Bo)",
+      "description": "Waterflood-এ displaceable oil recovery। Sw,o = average water saturation at breakthrough।",
+      "example": "Sw,i = 0.25, Sw,o = 0.55 → RF ≈ 40% (Bo বাদে)",
+      "tags": ["waterflood", "eor", "recovery"]
+    },
+    {
+      "id": "mobility-ratio",
+      "title": "Mobility Ratio",
+      "category": "EOR",
+      "syntax": "M = (kw/μw)/(ko/μo)",
+      "description": "Water ও oil-এর mobility-র অনুপাত। M < 1 হলে stable displacement।",
+      "example": "kw = 100 mD, μw = 1 cP, ko = 50 mD, μo = 5 cP → M = 10",
+      "tags": ["mobility ratio", "waterflood", "eor"]
+    },
+    {
+      "id": "refinery-yield",
+      "title": "Refinery Yield",
+      "category": "রিফাইনিং",
+      "syntax": "Yield = Product volume/Feed volume × 100%",
+      "description": "Crude oil থেকে নির্দিষ্ট product-এর output। Product slate ও process-এর উপর নির্ভর করে।",
+      "example": "Feed 1,000 bbl → gasoline 450 bbl → 45%",
+      "tags": ["refinery", "yield", "product"]
+    },
+    {
+      "id": "octane-number",
+      "title": "Octane Number",
+      "category": "রিফাইনিং",
+      "syntax": "ON = (% iso-octane in blend with n-heptane)",
+      "description": "Gasoline-এর anti-knock quality। Research Octane Number (RON) ও Motor Octane Number (MON)।",
+      "example": "95 RON মানে 95% iso-octane equivalent",
+      "tags": ["octane", "gasoline", "knock"]
+    },
+    {
+      "id": "flash-point",
+      "title": "Flash Point (Definition)",
+      "category": "রিফাইনিং",
+      "syntax": "Lowest temperature at which vapour ignites momentarily",
+      "description": "Fire hazard নির্ধারণ করে। Gasoline < −40 °C, diesel ≈ 52–96 °C।",
+      "example": "Diesel flash point 60 °C মানে 60 °C-এর নিচে vapour ignition হয় না",
+      "tags": ["flash point", "safety", "fuel"]
+    },
+    {
+      "id": "distillation-tbp",
+      "title": "TBP Distillation",
+      "category": "রিফাইনিং",
+      "syntax": "Vol% distilled vs temperature curve",
+      "description": "Crude oil-এর boiling point distribution। Product cut points নির্ধারণে ব্যবহৃত।",
+      "example": "Gasoline cut ≈ 40–180 °C, kerosene ≈ 180–250 °C",
+      "tags": ["tbp", "distillation", "crude"]
+    },
+    {
+      "id": "viscosity-temperature",
+      "title": "Viscosity-Temperature Relation",
+      "category": "প্রোডাকশন",
+      "syntax": "log log(μ + 0.7) = A − B log T  (ASTM D341)",
+      "description": "Temperature বাড়লে oil-এর viscosity কমে। Pipeline design ও production-এ গুরুত্বপূর্ণ।",
+      "example": "T 40→80 °C হলে heavy oil-এর viscosity অনেক কমে",
+      "tags": ["viscosity", "temperature", "oil"]
+    }
+  ]
+}

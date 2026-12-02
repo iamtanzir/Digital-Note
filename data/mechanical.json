@@ -1,0 +1,303 @@
+{
+  "name": "মেকানিক্যাল ইঞ্জিনিয়ারিং",
+  "icon": "⚙️",
+  "entries": [
+    {
+      "id": "ideal-gas",
+      "title": "Ideal Gas Law",
+      "category": "থার্মোডাইনামিক্স",
+      "syntax": "P V = n R T · P V = m R_specific T",
+      "description": "Gas-এর pressure, volume, temperature ও mole সংখ্যার সম্পর্ক। R = 8.314 J/(mol·K)।",
+      "example": "n = 2 mol, T = 300 K, V = 0.05 m³ → P = 99.8 kPa",
+      "tags": ["ideal gas", "thermodynamics", "pv=nrt"]
+    },
+    {
+      "id": "first-law",
+      "title": "First Law of Thermodynamics",
+      "category": "থার্মোডাইনামিক্স",
+      "syntax": "Q = ΔU + W · W = ∫P dV",
+      "description": "Energy conservation: প্রদত্ত heat = internal energy পরিবর্তন + কাজ। Sign convention system-ভিত্তিক।",
+      "example": "Q = 500 J, W = 200 J → ΔU = 300 J",
+      "tags": ["first law", "energy", "heat", "work"]
+    },
+    {
+      "id": "carnot-efficiency",
+      "title": "Carnot Efficiency",
+      "category": "থার্মোডাইনামিক্স",
+      "syntax": "η = 1 − Tc/Th  (absolute temperature)",
+      "description": "দুই reservoir-এর মধ্যে সম্ভাব্য সর্বোচ্চ heat engine efficiency। কোনো real engine এর বেশি দিতে পারে না।",
+      "example": "Th = 800 K, Tc = 300 K → η = 62.5%",
+      "tags": ["carnot", "efficiency", "heat engine"]
+    },
+    {
+      "id": "otto-efficiency",
+      "title": "Otto Cycle Efficiency",
+      "category": "থার্মোডাইনামিক্স",
+      "syntax": "η = 1 − 1/r^(γ−1)",
+      "description": "Spark-ignition engine-এর ideal efficiency। r = compression ratio, γ = cp/cv (air ≈ 1.4)।",
+      "example": "r = 10, γ = 1.4 → η = 60.2%",
+      "tags": ["otto", "si engine", "efficiency"]
+    },
+    {
+      "id": "diesel-efficiency",
+      "title": "Diesel Cycle Efficiency",
+      "category": "থার্মোডাইনামিক্স",
+      "syntax": "η = 1 − (1/r^(γ−1)) × (rc^γ − 1)/(γ(rc − 1))",
+      "description": "Compression-ignition engine-এর ideal efficiency। rc = cut-off ratio। Same r-এ Otto-র চেয়ে কম।",
+      "example": "r = 18, rc = 2, γ = 1.4 → η ≈ 63%",
+      "tags": ["diesel", "ci engine", "efficiency"]
+    },
+    {
+      "id": "entropy-change",
+      "title": "Entropy Change",
+      "category": "থার্মোডাইনামিক্স",
+      "syntax": "ΔS = ∫dQrev/T · ΔS = m cp ln(T2/T1) (constant pressure)",
+      "description": "Reversible process-এ entropy পরিবর্তন। Irreversible process-এ universe-এর total entropy বাড়ে।",
+      "example": "m = 1 kg, cp = 1.005, T1 = 300 K, T2 = 600 K → ΔS = 0.697 kJ/K",
+      "tags": ["entropy", "second law", "reversible"]
+    },
+    {
+      "id": "newton-second-law",
+      "title": "Newton's Second Law",
+      "category": "মেকানিক্স",
+      "syntax": "F = m a = d(mv)/dt",
+      "description": "Force = mass × acceleration। Rotational form: T = I α।",
+      "example": "m = 50 kg, a = 3 m/s² → F = 150 N",
+      "tags": ["newton", "force", "acceleration"]
+    },
+    {
+      "id": "kinetic-potential-energy",
+      "title": "Kinetic ও Potential Energy",
+      "category": "মেকানিক্স",
+      "syntax": "KE = ½ m v² · PE = m g h",
+      "description": "Moving body-র kinetic energy ও height-এর potential energy। Energy conservation-এ দুটো রূপান্তরিত হয়।",
+      "example": "m = 2 kg, v = 5 m/s → KE = 25 J; h = 10 m → PE = 196 J",
+      "tags": ["kinetic", "potential", "energy"]
+    },
+    {
+      "id": "momentum-impulse",
+      "title": "Momentum ও Impulse",
+      "category": "মেকানিক্স",
+      "syntax": "p = m v · J = F Δt = Δp",
+      "description": "Linear momentum ও impulse-এর সম্পর্ক। Collision analysis-এ momentum conserved থাকে।",
+      "example": "m = 0.5 kg, v = 20 m/s → p = 10 kg·m/s",
+      "tags": ["momentum", "impulse", "collision"]
+    },
+    {
+      "id": "torque",
+      "title": "Torque",
+      "category": "মেকানিক্স",
+      "syntax": "T = F × r × sin θ",
+      "description": "Force-এর ঘূর্ণনকারী প্রভাব। Shaft-এ T = P/ω।",
+      "example": "F = 200 N, r = 0.3 m, θ = 90° → T = 60 N·m",
+      "tags": ["torque", "moment", "rotation"]
+    },
+    {
+      "id": "stress-strain",
+      "title": "Stress ও Strain",
+      "category": "মেশিন ডিজাইন",
+      "syntax": "σ = F/A · ε = ΔL/L · E = σ/ε",
+      "description": "Engineering stress-strain ও Young's modulus। Elastic limit-এর মধ্যে Hooke's law প্রযোজ্য।",
+      "example": "F = 10 kN, A = 100 mm² → σ = 100 MPa; ε = 0.0005 → E = 200 GPa",
+      "tags": ["stress", "strain", "young modulus"]
+    },
+    {
+      "id": "bending-stress-mech",
+      "title": "Bending Stress (Machine Member)",
+      "category": "মেশিন ডিজাইন",
+      "syntax": "σ = M c / I · Z = I/c",
+      "description": "Shaft, beam বা lever-এর bending stress। c = neutral axis থেকে outermost fibre-এর দূরত্ব।",
+      "example": "M = 500 N·m, c = 25 mm, I = 3×10⁵ mm⁴ → σ = 41.7 MPa",
+      "tags": ["bending", "stress", "machine design"]
+    },
+    {
+      "id": "torsion-shaft",
+      "title": "Torsion in Shaft",
+      "category": "মেশিন ডিজাইন",
+      "syntax": "τ = T r / J · θ = T L/(G J)",
+      "description": "Circular shaft-এ torsional shear stress ও twist angle। J = polar moment of inertia।",
+      "example": "T = 300 N·m, r = 20 mm, J = 2.5×10⁵ mm⁴ → τ = 24 MPa",
+      "tags": ["torsion", "shaft", "shear"]
+    },
+    {
+      "id": "shaft-power",
+      "title": "Shaft Power",
+      "category": "মেশিন ডিজাইন",
+      "syntax": "P = 2π N T / 60 · T = 9550 P(kW)/N",
+      "description": "Rotating shaft-এর transmitted power, torque ও rpm-এর সম্পর্ক।",
+      "example": "N = 1500 rpm, T = 100 N·m → P = 15.7 kW",
+      "tags": ["shaft", "power", "torque", "rpm"]
+    },
+    {
+      "id": "belt-drive",
+      "title": "Belt Drive Ratio",
+      "category": "মেশিন ডিজাইন",
+      "syntax": "N1/N2 = D2/D1 · v = π D N/60",
+      "description": "Belt pulley-এর speed ratio ও belt velocity। Slip থাকলে actual ratio সামান্য কমে।",
+      "example": "D1 = 100 mm, D2 = 250 mm → N2 = 0.4 N1",
+      "tags": ["belt", "pulley", "ratio"]
+    },
+    {
+      "id": "gear-ratio",
+      "title": "Gear Ratio",
+      "category": "মেশিন ডিজাইন",
+      "syntax": "i = N2/N1 = D2/D1 = T2/T1",
+      "description": "Driver ও driven gear-এর speed ratio। Teeth সংখ্যার অনুপাতই gear ratio নির্ধারণ করে।",
+      "example": "T1 = 20, T2 = 60 → i = 3; input 900 rpm → output 300 rpm",
+      "tags": ["gear", "ratio", "teeth"]
+    },
+    {
+      "id": "bearing-life",
+      "title": "Bearing Life (L10)",
+      "category": "মেশিন ডিজাইন",
+      "syntax": "L10 = (C/P)^p × 10⁶ revolutions",
+      "description": "Ball bearing-এ p = 3, roller bearing-এ p = 10/3। C = dynamic load rating, P = equivalent load।",
+      "example": "C = 30 kN, P = 5 kN → L10 = 6³×10⁶ = 216×10⁶ rev",
+      "tags": ["bearing", "life", "l10"]
+    },
+    {
+      "id": "spring-rate",
+      "title": "Helical Spring Rate",
+      "category": "মেশিন ডিজাইন",
+      "syntax": "k = G d⁴ / (8 D³ n)",
+      "description": "Close-coiled helical spring-এর stiffness। d = wire diameter, D = mean coil diameter, n = active coils।",
+      "example": "G = 80 GPa, d = 2 mm, D = 20 mm, n = 10 → k = 2 N/mm",
+      "tags": ["spring", "stiffness", "helical"]
+    },
+    {
+      "id": "reynolds-number",
+      "title": "Reynolds Number",
+      "category": "ফ্লুইড মেকানিক্স",
+      "syntax": "Re = ρ V D/μ = V D/ν",
+      "description": "Laminar ও turbulent flow-এর সীমা নির্ধারণ করে। Pipe flow-এ Re < 2000 laminar, > 4000 turbulent।",
+      "example": "V = 2 m/s, D = 0.05 m, ν = 1×10⁻⁶ m²/s → Re = 100,000",
+      "tags": ["reynolds", "laminar", "turbulent"]
+    },
+    {
+      "id": "continuity-equation",
+      "title": "Continuity Equation",
+      "category": "ফ্লুইড মেকানিক্স",
+      "syntax": "A1 V1 = A2 V2 · Q = A V",
+      "description": "Incompressible flow-এ mass conservation। Pipe সরু হলে velocity বাড়ে।",
+      "example": "A1 = 0.02 m², V1 = 1 m/s, A2 = 0.01 m² → V2 = 2 m/s",
+      "tags": ["continuity", "flow", "pipe"]
+    },
+    {
+      "id": "darcy-weisbach",
+      "title": "Darcy-Weisbach Head Loss",
+      "category": "ফ্লুইড মেকানিক্স",
+      "syntax": "hf = f L V² / (2 g D)",
+      "description": "Pipe friction-এর কারণে head loss। f = friction factor (Moody chart থেকে)।",
+      "example": "f = 0.02, L = 100 m, V = 2 m/s, D = 0.1 m → hf = 4.08 m",
+      "tags": ["head loss", "friction", "pipe"]
+    },
+    {
+      "id": "pump-power",
+      "title": "Pump Power",
+      "category": "ফ্লুইড মেকানিক্স",
+      "syntax": "P = ρ g Q H / η",
+      "description": "Pump-এর shaft power। Q = flow (m³/s), H = total head (m), η = overall efficiency।",
+      "example": "Q = 0.02 m³/s, H = 30 m, η = 0.75 → P = 7.85 kW",
+      "tags": ["pump", "power", "head"]
+    },
+    {
+      "id": "heat-conduction",
+      "title": "Fourier Heat Conduction",
+      "category": "হিট ট্রান্সফার",
+      "syntax": "Q = k A ΔT / L",
+      "description": "Wall বা slab-এর মাধ্যমে steady conduction। k = thermal conductivity (W/m·K)।",
+      "example": "k = 0.5, A = 10 m², ΔT = 20 K, L = 0.1 m → Q = 1000 W",
+      "tags": ["conduction", "fourier", "heat"]
+    },
+    {
+      "id": "convection-heat",
+      "title": "Newton's Law of Cooling (Convection)",
+      "category": "হিট ট্রান্সফার",
+      "syntax": "Q = h A ΔT",
+      "description": "Fluid ও surface-এর মধ্যে convective heat transfer। h = heat transfer coefficient।",
+      "example": "h = 25 W/m²K, A = 2 m², ΔT = 40 K → Q = 2000 W",
+      "tags": ["convection", "cooling", "heat transfer"]
+    },
+    {
+      "id": "radiation-heat",
+      "title": "Radiation Heat Transfer",
+      "category": "হিট ট্রান্সফার",
+      "syntax": "Q = ε σ A (T1⁴ − T2⁴)",
+      "description": "Stefan-Boltzmann law। σ = 5.67×10⁻⁸ W/m²K⁴, ε = emissivity, T = absolute temperature।",
+      "example": "ε = 0.9, A = 1 m², 500 K → 300 K → Q = 1.96 kW",
+      "tags": ["radiation", "stefan", "emissivity"]
+    },
+    {
+      "id": "lmtd",
+      "title": "Log Mean Temperature Difference",
+      "category": "হিট ট্রান্সফার",
+      "syntax": "LMTD = (ΔT1 − ΔT2)/ln(ΔT1/ΔT2)",
+      "description": "Heat exchanger-এর average temperature difference। ΔT1, ΔT2 = দুই প্রান্তের temperature difference।",
+      "example": "ΔT1 = 70 K, ΔT2 = 30 K → LMTD = 47.2 K",
+      "tags": ["lmtd", "heat exchanger", "temperature"]
+    },
+    {
+      "id": "cutting-speed",
+      "title": "Cutting Speed (Machining)",
+      "category": "ম্যানুফ্যাকচারিং",
+      "syntax": "V = π D N / 1000  (m/min)",
+      "description": "Lathe বা milling-এ cutting speed। D = workpiece/cutter diameter (mm), N = rpm।",
+      "example": "D = 50 mm, N = 800 rpm → V = 125.7 m/min",
+      "tags": ["cutting speed", "lathe", "machining"]
+    },
+    {
+      "id": "machining-time",
+      "title": "Machining Time",
+      "category": "ম্যানুফ্যাকচারিং",
+      "syntax": "T = L / (f × N)",
+      "description": "Turning বা drilling-এ required time। L = total travel, f = feed per revolution, N = rpm।",
+      "example": "L = 200 mm, f = 0.2 mm/rev, N = 500 rpm → T = 2 min",
+      "tags": ["machining time", "feed", "turning"]
+    },
+    {
+      "id": "metal-removal-rate",
+      "title": "Metal Removal Rate",
+      "category": "ম্যানুফ্যাকচারিং",
+      "syntax": "MRR = V × f × d  (mm³/min)",
+      "description": "Turning-এ material removal rate। V = cutting speed, f = feed, d = depth of cut।",
+      "example": "V = 120 m/min = 120,000 mm/min, f = 0.2, d = 2 → MRR = 48,000 mm³/min",
+      "tags": ["mrr", "machining", "material removal"]
+    },
+    {
+      "id": "weld-strength",
+      "title": "Fillet Weld Strength",
+      "category": "ম্যানুফ্যাকচারিং",
+      "syntax": "P = 0.707 × t × L × σallow",
+      "description": "Fillet weld-এর throat thickness = 0.707 × leg size। Weld capacity allowable shear stress দিয়ে হিসাব হয়।",
+      "example": "t = 6 mm, L = 100 mm, σallow = 100 MPa → P = 42.4 kN",
+      "tags": ["weld", "fillet", "strength"]
+    },
+    {
+      "id": "spring-index",
+      "title": "Spring Index",
+      "category": "মেশিন ডিজাইন",
+      "syntax": "C = D/d",
+      "description": "Mean coil diameter ও wire diameter-এর অনুপাত। সাধারণত 4–12; খুব কম হলে stress concentration বাড়ে।",
+      "example": "D = 20 mm, d = 2 mm → C = 10",
+      "tags": ["spring", "index", "design"]
+    },
+    {
+      "id": "thermal-expansion",
+      "title": "Thermal Expansion",
+      "category": "মেশিন ডিজাইন",
+      "syntax": "ΔL = α L ΔT",
+      "description": "Temperature বাড়লে material-এর length পরিবর্তন। α = coefficient of linear expansion।",
+      "example": "α = 12×10⁻⁶/K, L = 2 m, ΔT = 50 K → ΔL = 1.2 mm",
+      "tags": ["thermal expansion", "expansion", "temperature"]
+    },
+    {
+      "id": "efficiency-machine",
+      "title": "Mechanical Efficiency",
+      "category": "মেশিন ডিজাইন",
+      "syntax": "η = Output power / Input power × 100%",
+      "description": "Machine বা mechanism-এ friction-এর কারণে loss হিসাব। Efficiency সবসময় 100%-এর কম।",
+      "example": "Input 10 kW, output 8.5 kW → η = 85%",
+      "tags": ["efficiency", "machine", "power"]
+    }
+  ]
+}

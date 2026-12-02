@@ -1,0 +1,213 @@
+{
+  "name": "নিউক্লিয়ার ইঞ্জিনিয়ারিং",
+  "icon": "☢️",
+  "entries": [
+    {
+      "id": "radioactive-decay",
+      "title": "Radioactive Decay Law",
+      "category": "রেডিওঅ্যাকটিভিটি",
+      "syntax": "N(t) = N0 e^(−λt) · A = λN",
+      "description": "Radioactive nucleus-এর সংখ্যা time-এর সঙ্গে কমে। λ = decay constant, A = activity (Bq)।",
+      "example": "N0 = 1×10²⁰, λ = 0.1/day, t = 10 day → 3.68×10¹⁹",
+      "tags": ["decay", "activity", "radioactivity"]
+    },
+    {
+      "id": "half-life",
+      "title": "Half-Life",
+      "category": "রেডিওঅ্যাকটিভিটি",
+      "syntax": "t½ = ln 2/λ = 0.693/λ",
+      "description": "অর্ধেক nucleus decay হতে সময়। λ = decay constant।",
+      "example": "λ = 0.0231/day → t½ = 30 day",
+      "tags": ["half life", "decay", "lambda"]
+    },
+    {
+      "id": "mean-life",
+      "title": "Mean Life",
+      "category": "রেডিওঅ্যাকটিভিটি",
+      "syntax": "τ = 1/λ = t½/0.693",
+      "description": "Average lifetime of a radioactive nucleus। τ ≈ 1.44 t½।",
+      "example": "t½ = 30 day → τ = 43.3 day",
+      "tags": ["mean life", "decay", "lifetime"]
+    },
+    {
+      "id": "activity-units",
+      "title": "Activity Units",
+      "category": "রেডিওঅ্যাকটিভিটি",
+      "syntax": "1 Ci = 3.7×10¹⁰ Bq · 1 Bq = 1 decay/s",
+      "description": "Radioactivity-র একক। Curie (Ci) পুরনো একক, Becquerel (Bq) SI একক।",
+      "example": "2 Ci = 7.4×10¹⁰ Bq = 74 GBq",
+      "tags": ["becquerel", "curie", "activity"]
+    },
+    {
+      "id": "fission-energy",
+      "title": "Fission Energy Release",
+      "category": "রিঅ্যাক্টর ফিজিক্স",
+      "syntax": "E = Δm × c²",
+      "description": "Mass defect থেকে energy। U-235 fission-এ প্রায় 200 MeV per fission।",
+      "example": "1 g U-235 fission → ≈ 8.2×10¹⁰ J = 1 MWd",
+      "tags": ["fission", "mass defect", "energy"]
+    },
+    {
+      "id": "avogadro-moles",
+      "title": "Atoms from Mass",
+      "category": "রিঅ্যাক্টর ফিজিক্স",
+      "syntax": "N = (m/M) × NA  (NA = 6.022×10²³)",
+      "description": "কোনো isotope-এর নির্দিষ্ট mass-এ atom সংখ্যা। Reaction rate ও burnup হিসাবে ব্যবহৃত।",
+      "example": "1 g U-235 → (1/235)×6.022×10²³ = 2.56×10²¹ atoms",
+      "tags": ["avogadro", "atoms", "moles"]
+    },
+    {
+      "id": "fission-rate",
+      "title": "Fission Rate",
+      "category": "রিঅ্যাক্টর ফিজিক্স",
+      "syntax": "R = Σf × Φ = N σf Φ",
+      "description": "Reactor-এ প্রতি unit volume-এ fission rate। Σf = macroscopic fission cross-section, Φ = neutron flux।",
+      "example": "Σf = 0.1 cm⁻¹, Φ = 1×10¹³ n/cm²s → 1×10¹² fission/cm³s",
+      "tags": ["fission rate", "flux", "cross section"]
+    },
+    {
+      "id": "reactor-power",
+      "title": "Reactor Thermal Power",
+      "category": "রিঅ্যাক্টর ফিজিক্স",
+      "syntax": "P = R × E × V",
+      "description": "Fission rate ও energy release থেকে reactor power। E ≈ 200 MeV/fission।",
+      "example": "R = 1×10¹² /cm³s, V = 1×10⁶ cm³ → P ≈ 32 W",
+      "tags": ["reactor power", "fission", "thermal"]
+    },
+    {
+      "id": "multiplication-factor",
+      "title": "Effective Multiplication Factor",
+      "category": "রিঅ্যাক্টর ফিজিক্স",
+      "syntax": "keff = k∞ × Pnon-leakage",
+      "description": "এক generation-এ neutron সংখ্যার অনুপাত। keff = 1 critical, < 1 subcritical, > 1 supercritical।",
+      "example": "k∞ = 1.05, leakage factor 0.95 → keff = 0.9975",
+      "tags": ["keff", "critical", "neutron"]
+    },
+    {
+      "id": "reactivity",
+      "title": "Reactivity",
+      "category": "রিঅ্যাক্টর ফিজিক্স",
+      "syntax": "ρ = (keff − 1)/keff",
+      "description": "Criticality থেকে দূরত্ব। pcm = 10⁻⁵। Positive reactivity মানে power বাড়ছে।",
+      "example": "keff = 1.005 → ρ = 0.00498 = 498 pcm",
+      "tags": ["reactivity", "keff", "pcm"]
+    },
+    {
+      "id": "reactor-period",
+      "title": "Reactor Period",
+      "category": "রিঅ্যাক্টর ফিজিক্স",
+      "syntax": "P(t) = P0 e^(t/T) · T = 1/(ρ − β)/Λ + β/(ρ − β)",
+      "description": "Power কত দ্রুত বাড়ে। Prompt period simplified: T = Λ/ρ।",
+      "example": "ρ = 0.001, Λ = 1×10⁻⁴ s → T ≈ 0.1 s (prompt)",
+      "tags": ["reactor period", "prompt", "power"]
+    },
+    {
+      "id": "delayed-neutron-fraction",
+      "title": "Delayed Neutron Fraction",
+      "category": "রিঅ্যাক্টর ফিজিক্স",
+      "syntax": "βeff = Σ βi",
+      "description": "মোট neutron-এর যে অংশ delayed emitted হয়। U-235-এ β ≈ 0.0065। Reactor control-এ অত্যন্ত গুরুত্বপূর্ণ।",
+      "example": "β = 650 pcm মানে reactivity 650 pcm-এর নিচে থাকলে controllable",
+      "tags": ["delayed neutron", "beta", "control"]
+    },
+    {
+      "id": "doppler-coefficient",
+      "title": "Doppler Reactivity Coefficient",
+      "category": "রিঅ্যাক্টর ফিজিক্স",
+      "syntax": "αD = dρ/dT",
+      "description": "Fuel temperature বাড়লে resonance absorption বাড়ে, reactivity কমে। Negative coefficient inherent safety দেয়।",
+      "example": "αD = −3 pcm/K; T 100 K বাড়লে −300 pcm",
+      "tags": ["doppler", "temperature coefficient", "safety"]
+    },
+    {
+      "id": "moderator-ratio",
+      "title": "Moderator-to-Fuel Ratio",
+      "category": "রিঅ্যাক্টর ফিজিক্স",
+      "syntax": "Nmod/Nfuel",
+      "description": "Neutron slowing-down ক্ষমতা ও fuel-এর অনুপাত। Thermal reactor design-এ গুরুত্বপূর্ণ।",
+      "example": "PWR-এ water-to-fuel ratio নির্দিষ্ট design limit-এ রাখা হয়",
+      "tags": ["moderator", "ratio", "thermal reactor"]
+    },
+    {
+      "id": "burnup",
+      "title": "Fuel Burnup",
+      "category": "ফুয়েল সাইকেল",
+      "syntax": "BU = Energy released/Mass of fuel  (MWd/tU)",
+      "description": "Nuclear fuel কতটা energy দিয়েছে। PWR burnup ≈ 40–60 GWd/tU।",
+      "example": "1,000 MWd / 0.1 t = 10,000 MWd/t",
+      "tags": ["burnup", "fuel", "energy"]
+    },
+    {
+      "id": "conversion-ratio",
+      "title": "Conversion Ratio",
+      "category": "ফুয়েল সাইকেল",
+      "syntax": "CR = Fissile produced/Fissile consumed",
+      "description": "Breeder reactor-এ নতুন fissile material production। CR > 1 হলে breeder।",
+      "example": "CR = 1.05 → breeding ratio > 1",
+      "tags": ["conversion ratio", "breeder", "fuel"]
+    },
+    {
+      "id": "enrichment",
+      "title": "Uranium Enrichment",
+      "category": "ফুয়েল সাইকেল",
+      "syntax": "E = (N235/Ntotal) × 100%",
+      "description": "U-235-এর শতাংশ। Natural uranium ≈ 0.72%, LEU < 20%, HEU > 20%।",
+      "example": "3–5% U-235 → typical power reactor fuel",
+      "tags": ["enrichment", "uranium", "leu"]
+    },
+    {
+      "id": "separation-work",
+      "title": "Separative Work Unit (SWU)",
+      "category": "ফুয়েল সাইকেল",
+      "syntax": "SWU = P V(xp) + W V(xw) − F V(xf)",
+      "description": "Enrichment-এ isotope separation-এর কাজ। V(x) = (2x − 1) ln(x/(1−x))।",
+      "example": "Natural 0.71% → 4.5% product, tails 0.3% → নির্দিষ্ট SWU/kg",
+      "tags": ["swu", "enrichment", "separation"]
+    },
+    {
+      "id": "decay-heat",
+      "title": "Decay Heat",
+      "category": "সেফটি",
+      "syntax": "Pdecay/P0 ≈ 0.066(t)^(−0.2)  (t in seconds, approx)",
+      "description": "Shutdown-এর পরও fission product decay থেকে heat। Reactor cooling-এর জন্য গুরুত্বপূর্ণ।",
+      "example": "t = 1 h → ≈ 0.9% of full power",
+      "tags": ["decay heat", "shutdown", "safety"]
+    },
+    {
+      "id": "radiation-dose",
+      "title": "Absorbed Dose ও Equivalent Dose",
+      "category": "রেডিয়েশন প্রোটেকশন",
+      "syntax": "D = E/m (Gy) · H = D × wR (Sv)",
+      "description": "Radiation-এর energy absorption ও biological effect। wR = radiation weighting factor।",
+      "example": "1 Gy gamma × 1 = 1 Sv; 1 Gy alpha × 20 = 20 Sv",
+      "tags": ["dose", "gray", "sievert"]
+    },
+    {
+      "id": "dose-rate",
+      "title": "Dose Rate ও Distance",
+      "category": "রেডিয়েশন প্রোটেকশন",
+      "syntax": "D2 = D1 (r1/r2)²",
+      "description": "Point source থেকে distance বাড়লে dose inverse-square কমে। Shielding-ও হিসাব করতে হয়।",
+      "example": "1 m-এ 100 µSv/h → 2 m-এ 25 µSv/h",
+      "tags": ["dose rate", "inverse square", "shielding"]
+    },
+    {
+      "id": "half-value-layer",
+      "title": "Half-Value Layer (Shielding)",
+      "category": "রেডিয়েশন প্রোটেকশন",
+      "syntax": "I = I0 e^(−μx) · HVL = ln 2/μ",
+      "description": "Shielding material-এ radiation attenuation। μ = linear attenuation coefficient।",
+      "example": "μ = 0.1/cm → HVL = 6.93 cm",
+      "tags": ["hvl", "attenuation", "shielding"]
+    },
+    {
+      "id": "thermal-efficiency-rankine",
+      "title": "Rankine Cycle Efficiency (Nuclear)",
+      "category": "পাওয়ার কনভার্সন",
+      "syntax": "η = (Wt − Wp)/Qin",
+      "description": "Nuclear steam cycle-এর thermal efficiency। PWR ≈ 33%, fast reactor ≈ 40%।",
+      "example": "Turbine work 1,200 MW, pump 20 MW, heat 3,600 MW → 32.8%",
+      "tags": ["rankine", "thermal efficiency", "turbine"]
+    }
+  ]
+}

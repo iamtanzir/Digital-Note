@@ -1,0 +1,312 @@
+{
+  "name": "ইলেকট্রনিক্স ও কমিউনিকেশন",
+  "icon": "📡",
+  "entries": [
+    {
+      "id": "rc-charging",
+      "title": "RC Charging",
+      "category": "বেসিক সার্কিট",
+      "syntax": "Vc = V (1 − e^(−t/RC)) · Ic = (V/R) e^(−t/RC)",
+      "description": "Capacitor resistor-এর মাধ্যমে charge হওয়ার সূত্র। ১ time constant (τ = RC)-এ 63.2% charge হয়।",
+      "example": "V = 5 V, R = 10 kΩ, C = 100 µF → τ = 1 s; t = 1 s → Vc = 3.16 V",
+      "tags": ["rc", "charging", "capacitor"]
+    },
+    {
+      "id": "rc-time-constant",
+      "title": "RC Time Constant",
+      "category": "বেসিক সার্কিট",
+      "syntax": "τ = R × C",
+      "description": "Capacitor-এর charge/discharge speed নির্ধারণ করে। ৫τ-তে কার্যত fully charge/discharge হয়।",
+      "example": "R = 1 kΩ, C = 10 µF → τ = 10 ms; 5τ = 50 ms",
+      "tags": ["time constant", "rc", "tau"]
+    },
+    {
+      "id": "rl-time-constant",
+      "title": "RL Time Constant",
+      "category": "বেসিক সার্কিট",
+      "syntax": "τ = L/R · I = (V/R)(1 − e^(−tR/L))",
+      "description": "Inductor-এর current build-up-এর সময়। Inductor current হঠাৎ বদলাতে পারে না।",
+      "example": "L = 10 mH, R = 100 Ω → τ = 0.1 ms",
+      "tags": ["rl", "inductor", "time constant"]
+    },
+    {
+      "id": "lc-resonance",
+      "title": "LC Resonance",
+      "category": "বেসিক সার্কিট",
+      "syntax": "f0 = 1/(2π√(LC))",
+      "description": "Tank circuit-এর resonant frequency। এই frequency-তে impedance সর্বোচ্চ বা সর্বনিম্ন হয় circuit configuration অনুযায়ী।",
+      "example": "L = 100 µH, C = 100 pF → f0 = 1.59 MHz",
+      "tags": ["lc", "resonance", "tank"]
+    },
+    {
+      "id": "diode-equation",
+      "title": "Shockley Diode Equation",
+      "category": "সেমিকন্ডাক্টর",
+      "syntax": "I = Is (e^(V/(nVT)) − 1)",
+      "description": "Diode-এর current-voltage সম্পর্ক। VT ≈ 26 mV at room temperature, n = ideality factor (1–2)।",
+      "example": "V = 0.7 V, n = 1, VT = 26 mV → e^26.9 ≈ 4.8×10¹¹",
+      "tags": ["diode", "shockley", "semiconductor"]
+    },
+    {
+      "id": "rectifier-ripple",
+      "title": "Full-Wave Rectifier Ripple",
+      "category": "সেমিকন্ডাক্টর",
+      "syntax": "Vr(rms) ≈ Vdc/(4√3 f C RL) · ripple factor ≈ 1/(4√3 f C RL)",
+      "description": "Capacitor filter-সহ full-wave rectifier-এর ripple voltage। C বা RL বাড়লে ripple কমে।",
+      "example": "Vdc = 12 V, f = 50 Hz, C = 1000 µF, RL = 1 kΩ → Vr ≈ 0.017 V",
+      "tags": ["rectifier", "ripple", "filter"]
+    },
+    {
+      "id": "transistor-beta",
+      "title": "Transistor Current Gain",
+      "category": "ট্রানজিস্টর",
+      "syntax": "β = Ic/Ib · α = Ic/Ie · β = α/(1 − α)",
+      "description": "BJT-এর DC current gain। β সাধারণত 50–300; α সবসময় 1-এর কম।",
+      "example": "Ic = 2 mA, Ib = 20 µA → β = 100",
+      "tags": ["bjt", "beta", "current gain"]
+    },
+    {
+      "id": "transistor-gm",
+      "title": "Transconductance",
+      "category": "ট্রানজিস্টর",
+      "syntax": "gm = Ic/VT · gm = 2√(K Id) (MOSFET)",
+      "description": "Base-emitter voltage বা gate-source voltage পরিবর্তনে collector/drain current কতটা বদলায়।",
+      "example": "Ic = 1 mA, VT = 26 mV → gm = 38.5 mS",
+      "tags": ["gm", "transconductance", "bjt", "mosfet"]
+    },
+    {
+      "id": "common-emitter-gain",
+      "title": "Common-Emitter Voltage Gain",
+      "category": "ট্রানজিস্টর",
+      "syntax": "Av = −gm × (Rc ∥ RL)",
+      "description": "CE amplifier-এর voltage gain (phase inverted)। Emitter degeneration থাকলে gain কমে।",
+      "example": "gm = 40 mS, Rc = 4.7 kΩ, RL = 10 kΩ → Av = −128",
+      "tags": ["ce amplifier", "gain", "transistor"]
+    },
+    {
+      "id": "opamp-inverting",
+      "title": "Inverting Op-Amp Gain",
+      "category": "অপ-অ্যাম্প",
+      "syntax": "Av = −Rf/Rin",
+      "description": "Inverting amplifier-এর closed-loop gain। Input impedance ≈ Rin।",
+      "example": "Rf = 100 kΩ, Rin = 10 kΩ → Av = −10",
+      "tags": ["opamp", "inverting", "gain"]
+    },
+    {
+      "id": "opamp-noninverting",
+      "title": "Non-Inverting Op-Amp Gain",
+      "category": "অপ-অ্যাম্প",
+      "syntax": "Av = 1 + Rf/R1",
+      "description": "Non-inverting amplifier-এর gain সবসময় ১-এর বেশি বা সমান। Input impedance খুব বেশি।",
+      "example": "Rf = 90 kΩ, R1 = 10 kΩ → Av = 10",
+      "tags": ["opamp", "non-inverting", "gain"]
+    },
+    {
+      "id": "opamp-cmrr",
+      "title": "CMRR",
+      "category": "অপ-অ্যাম্প",
+      "syntax": "CMRR = Ad/Ac · CMRR(dB) = 20 log(Ad/Ac)",
+      "description": "Common-mode rejection ratio। Differential gain ও common-mode gain-এর অনুপাত; বেশি হলে ভালো।",
+      "example": "Ad = 1000, Ac = 1 → CMRR = 60 dB",
+      "tags": ["cmrr", "opamp", "differential"]
+    },
+    {
+      "id": "slew-rate",
+      "title": "Slew Rate",
+      "category": "অপ-অ্যাম্প",
+      "syntax": "SR = ΔVout/Δt  (V/µs)",
+      "description": "Op-amp output কত দ্রুত বদলাতে পারে তার সর্বোচ্চ হার। High-frequency large-signal limit নির্ধারণ করে।",
+      "example": "Output 10 V হয় 5 µs-এ → SR = 2 V/µs",
+      "tags": ["slew rate", "opamp", "high frequency"]
+    },
+    {
+      "id": "decibel-gain",
+      "title": "Decibel Gain (Voltage)",
+      "category": "সিগন্যাল",
+      "syntax": "dB = 20 log10(Vout/Vin)",
+      "description": "Voltage gain-কে decibel-এ প্রকাশ। 20 dB = 10×, 40 dB = 100×, −20 dB = 0.1×।",
+      "example": "Vout/Vin = 50 → 34 dB",
+      "tags": ["decibel", "gain", "db"]
+    },
+    {
+      "id": "decibel-power",
+      "title": "Decibel (Power)",
+      "category": "সিগন্যাল",
+      "syntax": "dB = 10 log10(Pout/Pin)",
+      "description": "Power ratio-র decibel মান। 3 dB ≈ 2× power, 10 dB = 10× power।",
+      "example": "Pout/Pin = 100 → 20 dB",
+      "tags": ["decibel", "power", "db"]
+    },
+    {
+      "id": "nyquist-rate",
+      "title": "Nyquist Sampling Rate",
+      "category": "সিগন্যাল",
+      "syntax": "fs ≥ 2 fmax",
+      "description": "Aliasing ছাড়া signal sample করতে sampling frequency সর্বোচ্চ frequency-এর অন্তত দ্বিগুণ হতে হয়।",
+      "example": "Audio 20 kHz → fs ≥ 40 kHz (CD 44.1 kHz)",
+      "tags": ["nyquist", "sampling", "aliasing"]
+    },
+    {
+      "id": "shannon-capacity",
+      "title": "Shannon Channel Capacity",
+      "category": "সিগন্যাল",
+      "syntax": "C = B log2(1 + S/N)",
+      "description": "Noisy channel-এর তাত্ত্বিক সর্বোচ্চ data rate। B = bandwidth (Hz), S/N = linear power ratio।",
+      "example": "B = 1 MHz, SNR = 1000 → C = 9.97 Mbps",
+      "tags": ["shannon", "capacity", "snr"]
+    },
+    {
+      "id": "adc-resolution",
+      "title": "ADC Resolution (LSB)",
+      "category": "ডিজিটাল",
+      "syntax": "LSB = Vref/2^n · Quantization error = ±½ LSB",
+      "description": "n-bit ADC-এর smallest detectable voltage step। Resolution বাড়লে step ছোট হয়।",
+      "example": "Vref = 5 V, n = 10 → LSB = 4.88 mV",
+      "tags": ["adc", "resolution", "lsb"]
+    },
+    {
+      "id": "binary-to-decimal",
+      "title": "Binary ↔ Decimal",
+      "category": "ডিজিটাল",
+      "syntax": "Decimal = Σ bᵢ × 2ⁱ · Binary = successive division by 2",
+      "description": "Binary number-এর positional value যোগ করে decimal পাওয়া যায়; decimal-কে বারবার ২ দিয়ে ভাগ করে binary পাওয়া যায়।",
+      "example": "1011₂ = 8+0+2+1 = 11₁₀",
+      "tags": ["binary", "decimal", "number system"]
+    },
+    {
+      "id": "hex-conversion",
+      "title": "Hex ↔ Binary",
+      "category": "ডিজিটাল",
+      "syntax": "Each hex digit = 4 binary bits",
+      "description": "Hexadecimal-এর প্রতিটি digit চারটি binary bit-এর সমান। Memory address ও color code-এ ব্যবহৃত।",
+      "example": "0x2F = 0010 1111₂ = 47₁₀",
+      "tags": ["hex", "binary", "conversion"]
+    },
+    {
+      "id": "demorgan",
+      "title": "De Morgan's Theorems",
+      "category": "ডিজিটাল",
+      "syntax": "(A·B)' = A' + B' · (A+B)' = A'·B'",
+      "description": "Boolean algebra-এর মৌলিক উপপাদ্য। NAND ও NOR gate দিয়ে যেকোনো logic বানানো যায়।",
+      "example": "(A·B)' = A' + B' — NAND = inverted-input OR",
+      "tags": ["demorgan", "boolean", "logic"]
+    },
+    {
+      "id": "duty-cycle",
+      "title": "PWM Duty Cycle",
+      "category": "ডিজিটাল",
+      "syntax": "D = Ton/(Ton + Toff) × 100%",
+      "description": "Pulse-width modulation-এ high time-এর অনুপাত। Average output voltage D × Vin।",
+      "example": "Ton = 3 ms, period = 10 ms → D = 30%; 12 V → 3.6 V average",
+      "tags": ["pwm", "duty cycle", "digital"]
+    },
+    {
+      "id": "buck-converter",
+      "title": "Buck Converter Output",
+      "category": "পাওয়ার ইলেকট্রনিক্স",
+      "syntax": "Vout = D × Vin",
+      "description": "Step-down DC-DC converter-এর ideal output। Duty cycle বাড়ালে output বাড়ে।",
+      "example": "Vin = 24 V, D = 0.25 → Vout = 6 V",
+      "tags": ["buck", "dc dc", "converter"]
+    },
+    {
+      "id": "boost-converter",
+      "title": "Boost Converter Output",
+      "category": "পাওয়ার ইলেকট্রনিক্স",
+      "syntax": "Vout = Vin/(1 − D)",
+      "description": "Step-up DC-DC converter-এর ideal output। D ১-এর কাছাকাছি গেলে output অনেক বাড়ে।",
+      "example": "Vin = 5 V, D = 0.5 → Vout = 10 V",
+      "tags": ["boost", "dc dc", "converter"]
+    },
+    {
+      "id": "am-modulation",
+      "title": "AM Modulation Index",
+      "category": "কমিউনিকেশন",
+      "syntax": "m = Am/Ac · Bandwidth = 2 fm",
+      "description": "Amplitude modulation-এর modulation depth ও bandwidth। m > 1 হলে overmodulation distortion হয়।",
+      "example": "Am = 4 V, Ac = 5 V → m = 0.8; fm = 5 kHz → BW = 10 kHz",
+      "tags": ["am", "modulation", "bandwidth"]
+    },
+    {
+      "id": "fm-carson",
+      "title": "FM Bandwidth (Carson's Rule)",
+      "category": "কমিউনিকেশন",
+      "syntax": "BW ≈ 2(Δf + fm)",
+      "description": "Frequency modulation-এর approximate bandwidth। Δf = peak deviation, fm = modulating frequency।",
+      "example": "Δf = 75 kHz, fm = 15 kHz → BW = 180 kHz",
+      "tags": ["fm", "carson", "bandwidth"]
+    },
+    {
+      "id": "wavelength",
+      "title": "Wavelength",
+      "category": "কমিউনিকেশন",
+      "syntax": "λ = c/f · λ = v/f (medium)",
+      "description": "Electromagnetic wave-এর wavelength। c ≈ 3×10⁸ m/s। Antenna length প্রায় λ/2 বা λ/4 হয়।",
+      "example": "f = 100 MHz → λ = 3 m; half-wave dipole ≈ 1.5 m",
+      "tags": ["wavelength", "frequency", "antenna"]
+    },
+    {
+      "id": "friis-equation",
+      "title": "Friis Transmission Equation",
+      "category": "অ্যান্টেনা",
+      "syntax": "Pr = Pt Gt Gr (λ/(4πd))²",
+      "description": "Free-space link-এ received power। d = distance, G = antenna gain (linear)। Path loss দূরত্বের বর্গের সমানুপাতিক।",
+      "example": "Pt = 1 W, Gt = Gr = 2, λ = 0.3 m, d = 100 m → Pr ≈ 9.1 µW",
+      "tags": ["friis", "link budget", "antenna"]
+    },
+    {
+      "id": "fspl",
+      "title": "Free-Space Path Loss",
+      "category": "অ্যান্টেনা",
+      "syntax": "FSPL(dB) = 20 log10(d) + 20 log10(f) + 32.44  (d km, f MHz)",
+      "description": "Free-space-এ signal attenuation। Distance বা frequency দ্বিগুণ হলে প্রায় 6 dB loss বাড়ে।",
+      "example": "d = 1 km, f = 2400 MHz → FSPL = 100.05 dB",
+      "tags": ["path loss", "fspl", "rf"]
+    },
+    {
+      "id": "antenna-gain",
+      "title": "Antenna Gain ও Aperture",
+      "category": "অ্যান্টেনা",
+      "syntax": "G = 4π Ae/λ² · Ae = G λ²/(4π)",
+      "description": "Antenna-এর directive gain ও effective aperture-এর সম্পর্ক। পারস্পরিক সম্পর্ক reciprocity-র ভিত্তিতে।",
+      "example": "Ae = 0.1 m², λ = 0.3 m → G = 13.96 (11.5 dBi)",
+      "tags": ["antenna gain", "aperture", "directivity"]
+    },
+    {
+      "id": "noise-figure",
+      "title": "Noise Figure",
+      "category": "কমিউনিকেশন",
+      "syntax": "NF = 10 log10(F) · F = SNRin/SNRout",
+      "description": "Receiver-এ noise degradation। Ideal amplifier-এ NF = 0 dB। Cascade-এ Friis formula ব্যবহৃত।",
+      "example": "SNRin = 100, SNRout = 50 → F = 2 → NF = 3 dB",
+      "tags": ["noise figure", "snr", "receiver"]
+    },
+    {
+      "id": "snr",
+      "title": "Signal-to-Noise Ratio",
+      "category": "কমিউনিকেশন",
+      "syntax": "SNR = Ps/Pn · SNR(dB) = 10 log10(Ps/Pn)",
+      "description": "Signal power ও noise power-এর অনুপাত। বেশি SNR মানে পরিষ্কার signal।",
+      "example": "Ps = 1 mW, Pn = 1 µW → SNR = 30 dB",
+      "tags": ["snr", "signal", "noise"]
+    },
+    {
+      "id": "battery-life-electronics",
+      "title": "Battery Life",
+      "category": "পাওয়ার ইলেকট্রনিক্স",
+      "syntax": "t(h) = Capacity(Ah) / Load current(A)",
+      "description": "Battery দিয়ে কতক্ষণ চলবে তার approximate হিসাব। 실제 life temperature, age ও discharge rate-এ কমে।",
+      "example": "2000 mAh, 200 mA → 10 h",
+      "tags": ["battery life", "capacity", "current"]
+    },
+    {
+      "id": "voltage-regulator",
+      "title": "Linear Regulator Power Loss",
+      "category": "পাওয়ার ইলেকট্রনিক্স",
+      "syntax": "Ploss = (Vin − Vout) × Iload",
+      "description": "Linear regulator-এ voltage drop-এর কারণে heat loss। Efficiency = Vout/Vin।",
+      "example": "Vin = 12 V, Vout = 5 V, I = 0.5 A → Ploss = 3.5 W",
+      "tags": ["regulator", "loss", "efficiency"]
+    }
+  ]
+}

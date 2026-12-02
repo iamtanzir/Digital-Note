@@ -1,0 +1,267 @@
+{
+  "name": "মাইনিং ইঞ্জিনিয়ারিং",
+  "icon": "⛏️",
+  "entries": [
+    {
+      "id": "reserve-tonnage",
+      "title": "Ore Reserve Tonnage",
+      "category": "রিজার্ভ এস্টিমেশন",
+      "syntax": "T = A × t × ρ",
+      "description": "Ore body-এর tonnage। A = area, t = thickness, ρ = bulk density।",
+      "example": "A = 50,000 m², t = 4 m, ρ = 2.7 t/m³ → 540,000 t",
+      "tags": ["reserve", "tonnage", "ore"]
+    },
+    {
+      "id": "grade",
+      "title": "Ore Grade",
+      "category": "রিজার্ভ এস্টিমেশন",
+      "syntax": "Grade = (mass of metal/mass of ore) × 100%",
+      "description": "Ore-এ valuable mineral-এর অনুপাত। % বা g/t (ppm) হিসেবে প্রকাশ করা হয়।",
+      "example": "5 g gold in 1,000 kg ore → 5 ppm = 5 g/t",
+      "tags": ["grade", "metal", "ore"]
+    },
+    {
+      "id": "cutoff-grade",
+      "title": "Cut-off Grade",
+      "category": "রিজার্ভ এস্টিমেশন",
+      "syntax": "Cutoff = Mining cost/(Price × Recovery)  (simplified)",
+      "description": "যে grade-এর নিচে ore extract করা economic নয়। Price ও cost বদলালে cutoff বদলায়।",
+      "example": "Mining+processing cost 40 $/t, price 4,000 $/t, recovery 90% → ۱۱.১ g/t",
+      "tags": ["cutoff", "grade", "economics"]
+    },
+    {
+      "id": "stripping-ratio",
+      "title": "Stripping Ratio",
+      "category": "ওপেন পিট",
+      "syntax": "SR = Waste volume/Ore volume",
+      "description": "কত m³ waste সরিয়ে ১ m³ ore পাওয়া যায়। বেশি SR মানে বেশি খরচ।",
+      "example": "Waste 300,000 m³, ore 100,000 m³ → SR = 3:1",
+      "tags": ["stripping ratio", "waste", "open pit"]
+    },
+    {
+      "id": "bench-height",
+      "title": "Bench Height",
+      "category": "ওপেন পিট",
+      "syntax": "H = (0.7–1.2) × bucket reach/drill depth",
+      "description": "Open pit-এ bench-এর উচ্চতা equipment reach ও safety অনুযায়ী নির্ধারিত হয়।",
+      "example": "Excavator reach 10 m → bench 7–12 m",
+      "tags": ["bench", "open pit", "height"]
+    },
+    {
+      "id": "pit-slope-angle",
+      "title": "Pit Slope Angle",
+      "category": "ওপেন পিট",
+      "syntax": "tan β = H/V · β = tan⁻¹(H/V)",
+      "description": "Pit wall-এর slope angle। Rock strength ও safety factor-এর উপর নির্ভর করে।",
+      "example": "H = 100 m, horizontal offset 50 m → β = 63.4°",
+      "tags": ["slope angle", "pit", "geotechnical"]
+    },
+    {
+      "id": "powder-factor",
+      "title": "Powder Factor",
+      "category": "ব্লাস্টিং",
+      "syntax": "PF = Explosive mass (kg)/Rock volume (m³)",
+      "description": "প্রতি m³ rock ভাঙতে কত explosive লাগে। Rock type ও fragmentation requirement অনুযায়ী বদলায়।",
+      "example": "100 kg explosive, 400 m³ rock → PF = 0.25 kg/m³",
+      "tags": ["powder factor", "blasting", "explosive"]
+    },
+    {
+      "id": "blast-burden",
+      "title": "Blast Burden",
+      "category": "ব্লাস্টিং",
+      "syntax": "B = K × d  (d = hole diameter)",
+      "description": "Blasthole ও free face-এর মধ্যে দূরত্ব। K rock type অনুযায়ী 20–40।",
+      "example": "d = 100 mm, K = 30 → B = 3 m",
+      "tags": ["burden", "blast", "drilling"]
+    },
+    {
+      "id": "blast-spacing",
+      "title": "Blast Hole Spacing",
+      "category": "ব্লাস্টিং",
+      "syntax": "S = 1.0–1.5 × B",
+      "description": "পাশাপাশি blasthole-এর দূরত্ব। Burden-এর 1–1.5 গুণ হলে ভালো fragmentation।",
+      "example": "B = 3 m → S = 3–4.5 m",
+      "tags": ["spacing", "blast", "pattern"]
+    },
+    {
+      "id": "charge-per-hole",
+      "title": "Explosive Charge per Hole",
+      "category": "ব্লাস্টিং",
+      "syntax": "W = ρe × π (d/2)² × L",
+      "description": "একটি hole-এ explosive-এর mass। ρe = explosive density, L = charged length।",
+      "example": "ρe = 0.8 g/cm³, d = 100 mm, L = 6 m → 37.7 kg",
+      "tags": ["charge", "explosive", "hole"]
+    },
+    {
+      "id": "drilling-rate",
+      "title": "Drilling Rate",
+      "category": "ড্রিলিং",
+      "syntax": "R = (Penetration per revolution × RPM × 60)/1000  (m/h)",
+      "description": "Drill machine-এর advance rate। Rock hardness ও bit condition-এ কমে।",
+      "example": "0.5 mm/rev, 80 rpm → 2.4 m/h",
+      "tags": ["drilling rate", "penetration", "bit"]
+    },
+    {
+      "id": "bit-life",
+      "title": "Bit Life",
+      "category": "ড্রিলিং",
+      "syntax": "Bit life = Total drilled length/Number of bits used",
+      "description": "একটি drill bit কত meter drill করতে পারে। Abrasive rock-এ কমে।",
+      "example": "10,000 m drilled, 20 bits → 500 m/bit",
+      "tags": ["bit life", "drilling", "wear"]
+    },
+    {
+      "id": "airflow-requirement",
+      "title": "Mine Ventilation Airflow",
+      "category": "ভেন্টিলেশন",
+      "syntax": "Q = n × q",
+      "description": "Mine-এ প্রয়োজনীয় airflow। n = worker সংখ্যা, q = per person air (≈ 0.1 m³/s)। Diesel equipment থাকলে বেশি লাগে।",
+      "example": "50 worker × 0.1 → 5 m³/s (minimum)",
+      "tags": ["ventilation", "airflow", "mine air"]
+    },
+    {
+      "id": "fan-power-mine",
+      "title": "Mine Fan Power",
+      "category": "ভেন্টিলেশন",
+      "syntax": "P = Q × p/η",
+      "description": "Ventilation fan-এর shaft power। Q = airflow (m³/s), p = pressure (Pa), η = fan efficiency।",
+      "example": "Q = 20 m³/s, p = 1,000 Pa, η = 0.7 → 28.6 kW",
+      "tags": ["fan power", "ventilation", "pressure"]
+    },
+    {
+      "id": "airway-resistance",
+      "title": "Airway Resistance (Darcy-Weisbach)",
+      "category": "ভেন্টিলেশন",
+      "syntax": "p = R Q² · R = f L P/(A³)",
+      "description": "Mine airway-এর resistance। R = resistance, Q = airflow। Resistance বাড়লে same air-এ power বাড়ে।",
+      "example": "R = 0.05 N·s²/m⁸, Q = 20 m³/s → p = 20 Pa",
+      "tags": ["airway resistance", "ventilation", "darcy"]
+    },
+    {
+      "id": "methane-dilution",
+      "title": "Methane Dilution",
+      "category": "ভেন্টিলেশন",
+      "syntax": "Q = Qgas × (100 − C)/C",
+      "description": "Methane concentration নিরাপদ সীমায় রাখতে required air। C = allowable % (সাধারণত 1%)।",
+      "example": "Gas release 0.1 m³/s, C = 1% → Q = 9.9 m³/s",
+      "tags": ["methane", "dilution", "ventilation"]
+    },
+    {
+      "id": "hoist-power",
+      "title": "Mine Hoist Power",
+      "category": "হইস্টিং ও ট্রান্সপোর্ট",
+      "syntax": "P = F × v/η",
+      "description": "Skip বা cage তোলার required power। F = load force, v = hoisting speed, η = efficiency।",
+      "example": "F = 50 kN, v = 5 m/s, η = 0.85 → 294 kW",
+      "tags": ["hoist", "power", "shaft"]
+    },
+    {
+      "id": "conveyor-capacity",
+      "title": "Conveyor Capacity",
+      "category": "হইস্টিং ও ট্রান্সপোর্ট",
+      "syntax": "Q = A × v × ρ",
+      "description": "Belt conveyor-এর material transport rate। A = material cross-section, v = belt speed, ρ = bulk density।",
+      "example": "A = 0.1 m², v = 2 m/s, ρ = 1.5 t/m³ → 0.3 t/s = 1,080 t/h",
+      "tags": ["conveyor", "capacity", "belt"]
+    },
+    {
+      "id": "truck-cycle-time",
+      "title": "Truck Cycle Time",
+      "category": "হইস্টিং ও ট্রান্সপোর্ট",
+      "syntax": "CT = Loading + Hauling + Dumping + Returning + Waiting",
+      "description": "Haul truck-এর এক cycle-এর মোট সময়। Cycle time কমালে productivity বাড়ে।",
+      "example": "5+12+2+10+1 = 30 min",
+      "tags": ["truck", "cycle time", "haulage"]
+    },
+    {
+      "id": "equipment-productivity",
+      "title": "Equipment Productivity",
+      "category": "হইস্টিং ও ট্রান্সপোর্ট",
+      "syntax": "P = (Bucket capacity × Fill factor × Efficiency)/Cycle time",
+      "description": "Excavator বা loader-এর hourly production। Fill factor material type-এর উপর নির্ভর করে।",
+      "example": "5 m³ × 0.9 × 0.83 / 0.5 min → 7.5 m³/min = 450 m³/h",
+      "tags": ["productivity", "excavator", "loader"]
+    },
+    {
+      "id": "bond-work-index",
+      "title": "Bond Work Index",
+      "category": "কমিনিউশন",
+      "syntax": "W = 10 Wi (1/√P80 − 1/√F80)",
+      "description": "Crushing/grinding energy। Wi = work index (kWh/t), P80/F80 = 80% passing size (µm)।",
+      "example": "Wi = 13, F80 = 10,000 µm, P80 = 100 µm → W = 11.7 kWh/t",
+      "tags": ["bond", "grinding", "comminution"]
+    },
+    {
+      "id": "reduction-ratio",
+      "title": "Crusher Reduction Ratio",
+      "category": "কমিনিউশন",
+      "syntax": "RR = Feed size/Product size",
+      "description": "Crusher কতটা size কমায়। Jaw crusher ≈ 4–6, cone crusher ≈ 3–8।",
+      "example": "Feed 600 mm → product 100 mm → RR = 6",
+      "tags": ["reduction ratio", "crusher", "size"]
+    },
+    {
+      "id": "mill-throughput",
+      "title": "Mill Throughput",
+      "category": "কমিনিউশন",
+      "syntax": "T = Power/Power per tonne",
+      "description": "Grinding mill-এর capacity। Specific energy consumption (kWh/t) দিয়ে হিসাব করা হয়।",
+      "example": "Mill power 2,000 kW, specific energy 15 kWh/t → 133 t/h",
+      "tags": ["mill", "throughput", "grinding"]
+    },
+    {
+      "id": "recovery",
+      "title": "Metallurgical Recovery",
+      "category": "প্রসেসিং",
+      "syntax": "Recovery = (C × c)/(F × f) × 100%",
+      "description": "Concentrate-এ metal-এর কত অংশ recovered হল। C = concentrate mass, c = concentrate grade, F = feed mass, f = feed grade।",
+      "example": "C = 100 t, c = 25%, F = 1,000 t, f = 3% → 83.3%",
+      "tags": ["recovery", "concentrate", "processing"]
+    },
+    {
+      "id": "concentration-ratio",
+      "title": "Concentration Ratio",
+      "category": "প্রসেসিং",
+      "syntax": "CR = Feed mass/Concentrate mass",
+      "description": "কত unit feed থেকে ১ unit concentrate পাওয়া যায়। Beneficiation efficiency-র measure।",
+      "example": "1,000 t feed → 100 t concentrate → CR = 10",
+      "tags": ["concentration ratio", "beneficiation", "concentrate"]
+    },
+    {
+      "id": "dilution",
+      "title": "Ore Dilution",
+      "category": "প্রসেসিং",
+      "syntax": "Dilution = (Waste mixed/Total ore mined) × 100%",
+      "description": "Mining-এ waste ore-এর সঙ্গে মিশে grade কমায়। Dilution কম হলে processing cost কমে।",
+      "example": "10 t waste + 90 t ore → 10% dilution",
+      "tags": ["dilution", "grade", "mining"]
+    },
+    {
+      "id": "pillar-stress",
+      "title": "Pillar Stress",
+      "category": "ভূগর্ভস্থ মাইনিং",
+      "syntax": "σ = P/A",
+      "description": "Support pillar-এর উপর load। Pillar area বাড়ালে stress কমে।",
+      "example": "Load 10 MN, pillar area 20 m² → 0.5 MPa",
+      "tags": ["pillar", "stress", "underground"]
+    },
+    {
+      "id": "subsidence",
+      "title": "Subsidence Prediction",
+      "category": "ভূগর্ভস্থ মাইনিং",
+      "syntax": "Smax = m × extraction ratio × convergence factor",
+      "description": "Underground extraction-এর ফলে surface lowering। Seam thickness ও extraction method-এর উপর নির্ভর করে।",
+      "example": "m = 2 m, extraction 0.7, factor 0.9 → 1.26 m",
+      "tags": ["subsidence", "surface", "underground"]
+    },
+    {
+      "id": "mine-life",
+      "title": "Mine Life",
+      "category": "রিজার্ভ এস্টিমেশন",
+      "syntax": "Life = Reserves/Annual production",
+      "description": "বর্তমান production rate-এ mine কত বছর চলবে। Reserve ও rate বদলালে life বদলায়।",
+      "example": "50 Mt reserve, 2 Mt/year → 25 years",
+      "tags": ["mine life", "reserve", "production"]
+    }
+  ]
+}

@@ -106,12 +106,27 @@ struct SkillPack {
 /// Knowledge packs are embedded into the binary at compile time,
 /// so search works instantly and completely offline on every platform.
 fn load_packs() -> Vec<SkillPack> {
-    const RAW: [&str; 5] = [
+    const RAW: [&str; 20] = [
         include_str!("../data/excel_formulas.json"),
         include_str!("../data/math.json"),
         include_str!("../data/chemistry.json"),
         include_str!("../data/physics.json"),
+        include_str!("../data/electrical.json"),
         include_str!("../data/textile.json"),
+        include_str!("../data/civil.json"),
+        include_str!("../data/mechanical.json"),
+        include_str!("../data/electronics.json"),
+        include_str!("../data/chemical.json"),
+        include_str!("../data/industrial.json"),
+        include_str!("../data/aerospace.json"),
+        include_str!("../data/environmental.json"),
+        include_str!("../data/mining.json"),
+        include_str!("../data/petroleum.json"),
+        include_str!("../data/agricultural.json"),
+        include_str!("../data/marine.json"),
+        include_str!("../data/nuclear.json"),
+        include_str!("../data/biomedical.json"),
+        include_str!("../data/computer.json"),
     ];
     RAW.iter()
         .filter_map(|json| serde_json::from_str::<SkillPack>(json).ok())
@@ -638,7 +653,7 @@ fn civil_from_days(days: i64) -> (i64, u32, u32) {
 
 #[cfg(test)]
 mod tests {
-    use super::civil_from_days;
+    use super::{civil_from_days, load_packs};
 
     #[test]
     fn known_dates() {
@@ -646,6 +661,28 @@ mod tests {
         assert_eq!(civil_from_days(11_016), (2000, 2, 29));
         assert_eq!(civil_from_days(20_777), (2026, 11, 20));
         assert_eq!(civil_from_days(19_723), (2024, 1, 1));
+    }
+
+    #[test]
+    fn every_embedded_pack_parses() {
+        let packs = load_packs();
+        // Keep this in sync when adding a new data/*.json pack. A mismatch
+        // means one embedded file failed to deserialize and was silently
+        // dropped from the desktop app.
+        assert_eq!(packs.len(), 20, "an embedded skill pack failed to parse");
+        for pack in &packs {
+            assert!(!pack.name.is_empty(), "pack has no name");
+            assert!(!pack.entries.is_empty(), "pack {} is empty", pack.name);
+            let mut ids: Vec<&str> = pack.entries.iter().map(|e| e.id.as_str()).collect();
+            ids.sort_unstable();
+            ids.dedup();
+            assert_eq!(
+                ids.len(),
+                pack.entries.len(),
+                "duplicate entry id in pack {}",
+                pack.name
+            );
+        }
     }
 }
 

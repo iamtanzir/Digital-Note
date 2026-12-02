@@ -52,7 +52,22 @@
     { file: "math.json", icon: "🧮" },
     { file: "chemistry.json", icon: "🧪" },
     { file: "physics.json", icon: "⚛️" },
+    { file: "electrical.json", icon: "⚡" },
     { file: "textile.json", icon: "🧵" },
+    { file: "civil.json", icon: "🏗️" },
+    { file: "mechanical.json", icon: "⚙️" },
+    { file: "electronics.json", icon: "📡" },
+    { file: "chemical.json", icon: "⚗️" },
+    { file: "industrial.json", icon: "🏭" },
+    { file: "aerospace.json", icon: "✈️" },
+    { file: "environmental.json", icon: "🌱" },
+    { file: "mining.json", icon: "⛏️" },
+    { file: "petroleum.json", icon: "🛢️" },
+    { file: "agricultural.json", icon: "🌾" },
+    { file: "marine.json", icon: "🚢" },
+    { file: "nuclear.json", icon: "☢️" },
+    { file: "biomedical.json", icon: "🩺" },
+    { file: "computer.json", icon: "💻" },
   ];
 
   const $ = (id) => document.getElementById(id);

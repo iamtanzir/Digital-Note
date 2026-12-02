@@ -1,0 +1,213 @@
+{
+  "name": "মেরিন ও নেভাল আর্কিটেকচার",
+  "icon": "🚢",
+  "entries": [
+    {
+      "id": "archimedes-principle",
+      "title": "Buoyancy (Archimedes)",
+      "category": "হাইড্রোস্ট্যাটিক্স",
+      "syntax": "FB = ρ × g × Vdisplaced",
+      "description": "Vessel-এর উপর buoyant force = displaced water-এর weight। Floating condition-এ FB = vessel weight।",
+      "example": "V = 1,000 m³, ρ = 1,025 kg/m³ → FB = 10.05 MN",
+      "tags": ["buoyancy", "archimedes", "displacement"]
+    },
+    {
+      "id": "displacement",
+      "title": "Displacement",
+      "category": "হাইড্রোস্ট্যাটিক্স",
+      "syntax": "Δ = L × B × T × Cb × ρ",
+      "description": "Vessel-এর displaced water-এর mass। Cb = block coefficient, L = length, B = beam, T = draft।",
+      "example": "L = 100 m, B = 15 m, T = 5 m, Cb = 0.7, ρ = 1.025 → 5,381 t",
+      "tags": ["displacement", "block coefficient", "draft"]
+    },
+    {
+      "id": "block-coefficient",
+      "title": "Block Coefficient",
+      "category": "হাইড্রোস্ট্যাটিক্স",
+      "syntax": "Cb = ∇/(L × B × T)",
+      "description": "Underwater hull volume ও bounding box-এর অনুপাত। Full-form ship-এ Cb বেশি।",
+      "example": "∇ = 5,000 m³, LBT = 7,500 m³ → Cb = 0.667",
+      "tags": ["block coefficient", "hull", "form"]
+    },
+    {
+      "id": "waterplane-coefficient",
+      "title": "Waterplane Coefficient",
+      "category": "হাইড্রোস্ট্যাটিক্স",
+      "syntax": "Cw = Aw/(L × B)",
+      "description": "Waterline area ও rectangle area-এর অনুপাত। Stability ও resistance-এ প্রভাব ফেলে।",
+      "example": "Aw = 1,200 m², L×B = 1,500 m² → Cw = 0.8",
+      "tags": ["waterplane", "coefficient", "area"]
+    },
+    {
+      "id": "tpc",
+      "title": "Tonnes per Centimetre (TPC)",
+      "category": "হাইড্রোস্ট্যাটিক্স",
+      "syntax": "TPC = Aw × ρ/100",
+      "description": "Draft ১ cm বদলাতে কত tonne weight লাগে। Cargo loading calculation-এ ব্যবহৃত।",
+      "example": "Aw = 1,200 m², ρ = 1.025 → TPC = 12.3 t/cm",
+      "tags": ["tpc", "draft", "loading"]
+    },
+    {
+      "id": "metacentric-height",
+      "title": "Metacentric Height (GM)",
+      "category": "স্ট্যাবিলিটি",
+      "syntax": "GM = KM − KG",
+      "description": "Transverse stability-এর প্রধান measure। GM > 0 হলে stable; খুব বেশি GM হলে rolling harsh হয়।",
+      "example": "KM = 8.5 m, KG = 7.5 m → GM = 1.0 m",
+      "tags": ["gm", "metacentric", "stability"]
+    },
+    {
+      "id": "righting-moment",
+      "title": "Righting Moment",
+      "category": "স্ট্যাবিলিটি",
+      "syntax": "RM = Δ × GM × sin θ",
+      "description": "Heel angle θ-তে restoring moment। GM ও displacement বাড়লে stability বাড়ে।",
+      "example": "Δ = 5,000 t, GM = 1 m, θ = 10° → RM = 868 t·m",
+      "tags": ["righting moment", "heel", "stability"]
+    },
+    {
+      "id": "free-surface-effect",
+      "title": "Free Surface Effect",
+      "category": "স্ট্যাবিলিটি",
+      "syntax": "FSC = (i × ρ)/Δ · GMeffective = GM − FSC",
+      "description": "Tank-এ free liquid surface stability কমায়। i = free surface moment of inertia।",
+      "example": "FSC = 0.2 m হলে GM 1.0 → effective 0.8 m",
+      "tags": ["free surface", "fsc", "stability"]
+    },
+    {
+      "id": "heel-angle",
+      "title": "Heel Angle (Weight Shift)",
+      "category": "স্ট্যাবিলিটি",
+      "syntax": "tan θ = (w × d)/(Δ × GM)",
+      "description": "Weight সরালে vessel কতটা heel করে। w = shifted weight, d = transverse distance।",
+      "example": "w = 50 t, d = 10 m, Δ = 5,000 t, GM = 1 m → θ = 5.7°",
+      "tags": ["heel", "weight shift", "stability"]
+    },
+    {
+      "id": "froude-number",
+      "title": "Froude Number",
+      "category": "রেজিস্ট্যান্স ও প্রপালশন",
+      "syntax": "Fr = V/√(g L)",
+      "description": "Wave-making resistance-এর regime নির্ধারণ করে। Fr < 0.4 displacement, > 0.4 planing।",
+      "example": "V = 10 m/s, L = 100 m → Fr = 0.32",
+      "tags": ["froude", "wave resistance", "speed"]
+    },
+    {
+      "id": "resistance-total",
+      "title": "Total Ship Resistance",
+      "category": "রেজিস্ট্যান্স ও প্রপালশন",
+      "syntax": "RT = RF + RW + Rform + Rair",
+      "description": "Friction, wave, form ও air resistance-এর যোগফল। Effective power PE = RT × V।",
+      "example": "RT = 200 kN, V = 10 m/s → PE = 2,000 kW",
+      "tags": ["resistance", "effective power", "drag"]
+    },
+    {
+      "id": "effective-power",
+      "title": "Effective Power",
+      "category": "রেজিস্ট্যান্স ও প্রপালশন",
+      "syntax": "PE = RT × V",
+      "description": "Ship-কে টানতে required power (without propulsive losses)।",
+      "example": "RT = 150 kN, V = 8 m/s → PE = 1,200 kW",
+      "tags": ["effective power", "resistance", "tow"]
+    },
+    {
+      "id": "propulsive-coefficient",
+      "title": "Propulsive Coefficient",
+      "category": "রেজিস্ট্যান্স ও প্রপালশন",
+      "syntax": "ηD = PE/PD",
+      "description": "Effective power ও delivered power-এর অনুপাত। Hull-propeller interaction নির্দেশ করে।",
+      "example": "PE = 1,200 kW, PD = 1,600 kW → ηD = 0.75",
+      "tags": ["propulsive coefficient", "power", "propeller"]
+    },
+    {
+      "id": "propeller-thrust",
+      "title": "Propeller Thrust",
+      "category": "রেজিস্ট্যান্স ও প্রপালশন",
+      "syntax": "T = ρ n² D⁴ KT",
+      "description": "Propeller-এর thrust। n = rev/s, D = diameter, KT = thrust coefficient।",
+      "example": "ρ = 1,025, n = 2, D = 4 m, KT = 0.25 → 65.6 kN",
+      "tags": ["thrust", "propeller", "kt"]
+    },
+    {
+      "id": "slip-ratio",
+      "title": "Propeller Slip",
+      "category": "রেজিস্ট্যান্স ও প্রপালশন",
+      "syntax": "Slip = (Theoretical advance − Actual advance)/Theoretical advance × 100%",
+      "description": "Propeller-এর slip। Real advance = V(1 − w), w = wake fraction।",
+      "example": "Theoretical 10 kn, actual 8 kn → 20% slip",
+      "tags": ["slip", "propeller", "advance"]
+    },
+    {
+      "id": "load-line",
+      "title": "Load Line (Freeboard)",
+      "category": "লোড লাইন",
+      "syntax": "Freeboard = Depth − Draft",
+      "description": "Waterline থেকে deck-এর দূরত্ব। Load line convention minimum freeboard নির্ধারণ করে।",
+      "example": "Depth 12 m, draft 8 m → freeboard 4 m",
+      "tags": ["freeboard", "load line", "draft"]
+    },
+    {
+      "id": "deadweight",
+      "title": "Deadweight (DWT)",
+      "category": "লোড লাইন",
+      "syntax": "DWT = Displacement − Lightweight",
+      "description": "Cargo, fuel, water, stores ও crew-এর মোট weight। Commercial capacity-র measure।",
+      "example": "Δ = 50,000 t, lightweight 10,000 t → DWT = 40,000 t",
+      "tags": ["deadweight", "displacement", "cargo"]
+    },
+    {
+      "id": "trim",
+      "title": "Trim",
+      "category": "লোড লাইন",
+      "syntax": "Trim = Draft aft − Draft forward",
+      "description": "Vessel-এর longitudinal attitude। Positive trim = stern down।",
+      "example": "Aft 6.2 m, forward 5.8 m → trim 0.4 m by stern",
+      "tags": ["trim", "draft", "longitudinal"]
+    },
+    {
+      "id": "mctc",
+      "title": "Moment to Change Trim 1 cm (MCTC)",
+      "category": "লোড লাইন",
+      "syntax": "MCTC = Δ × GML/(100 L)",
+      "description": "Trim ১ cm বদলাতে required moment। Cargo distribution planning-এ ব্যবহৃত।",
+      "example": "Δ = 10,000 t, GML = 100 m, L = 120 m → 83.3 t·m/cm",
+      "tags": ["mctc", "trim", "moment"]
+    },
+    {
+      "id": "hull-speed",
+      "title": "Hull Speed",
+      "category": "ডিজাইন",
+      "syntax": "Vhull ≈ 1.34 √LWL  (knots, LWL in ft)",
+      "description": "Displacement hull-এর practical maximum speed। Length বাড়ালে hull speed বাড়ে।",
+      "example": "LWL = 100 ft → 13.4 knots",
+      "tags": ["hull speed", "length", "displacement"]
+    },
+    {
+      "id": "prismatic-coefficient",
+      "title": "Prismatic Coefficient",
+      "category": "ডিজাইন",
+      "syntax": "Cp = ∇/(Am × L)",
+      "description": "Hull volume ও midship area × length-এর অনুপাত। Fineness নির্দেশ করে।",
+      "example": "∇ = 5,000 m³, Am = 50 m², L = 100 m → Cp = 1.0",
+      "tags": ["prismatic", "fineness", "hull"]
+    },
+    {
+      "id": "wash-bulkhead",
+      "title": "Damage Stability (Floodable Length)",
+      "category": "ডিজাইন",
+      "syntax": "Permissible length = f(permeability, bulkhead spacing)",
+      "description": "এক compartment flood হলেও vessel যেন না ডোবে তার জন্য bulkhead spacing নির্ধারণ।",
+      "example": "Higher permeability → shorter permissible floodable length",
+      "tags": ["damage stability", "bulkhead", "flooding"]
+    },
+    {
+      "id": "fuel-consumption-ship",
+      "title": "Ship Fuel Consumption",
+      "category": "অপারেশন",
+      "syntax": "F = SFOC × P × t/10⁶  (tonnes)",
+      "description": "Engine-এর specific fuel oil consumption থেকে daily fuel use। P = power (kW)।",
+      "example": "SFOC = 180 g/kWh, P = 5,000 kW, 24 h → 21.6 t/day",
+      "tags": ["fuel", "sfoc", "consumption"]
+    }
+  ]
+}

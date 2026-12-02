@@ -1,0 +1,321 @@
+{
+  "name": "কেমিক্যাল ইঞ্জিনিয়ারিং",
+  "icon": "⚗️",
+  "entries": [
+    {
+      "id": "mass-balance",
+      "title": "Material Balance",
+      "category": "ম্যাস ব্যালান্স",
+      "syntax": "Input = Output + Accumulation",
+      "description": "যেকোনো process unit-এ mass conservation। Steady state-এ accumulation = 0, তাই input = output।",
+      "example": "Feed 100 kg/h, product 90 kg/h → loss/waste = 10 kg/h",
+      "tags": ["mass balance", "steady state", "material"]
+    },
+    {
+      "id": "conversion",
+      "title": "Reactor Conversion",
+      "category": "ম্যাস ব্যালান্স",
+      "syntax": "X = (N0 − N)/N0 × 100%",
+      "description": "Limiting reactant-এর কত অংশ reacted হয়েছে। N0 = initial moles, N = unreacted moles।",
+      "example": "Feed 100 mol, unreacted 20 mol → X = 80%",
+      "tags": ["conversion", "reactor", "limiting"]
+    },
+    {
+      "id": "yield-selectivity",
+      "title": "Yield ও Selectivity",
+      "category": "ম্যাস ব্যালান্স",
+      "syntax": "Yield = actual product/theoretical × 100% · Selectivity = desired/(desired + undesired)",
+      "description": "Product formation-এর efficiency। Yield overall conversion-কে, selectivity desired product-এর ভাগকে বোঝায়।",
+      "example": "Theoretical 50 kg, actual 40 kg → yield 80%",
+      "tags": ["yield", "selectivity", "product"]
+    },
+    {
+      "id": "mole-fraction",
+      "title": "Mole Fraction ও Partial Pressure",
+      "category": "ম্যাস ব্যালান্স",
+      "syntax": "yi = ni/Σn · pi = yi P",
+      "description": "Gas mixture-এ কোনো component-এর mole fraction ও partial pressure (Dalton's law)।",
+      "example": "2 mol O2 + 8 mol N2 → yO2 = 0.2; P = 1 atm → pO2 = 0.2 atm",
+      "tags": ["mole fraction", "partial pressure", "dalton"]
+    },
+    {
+      "id": "limiting-reagent",
+      "title": "Limiting Reagent",
+      "category": "ম্যাস ব্যালান্স",
+      "syntax": "Compare ni/νi for each reactant (ν = stoichiometric coefficient)",
+      "description": "যে reactant-এর mole/coefficient অনুপাত সবচেয়ে কম, সেটিই limiting। Excess reactant অন্যরা।",
+      "example": "2 mol H2 + 1 mol O2: 2/2 = 1, 1/1 = 1 → দুটোই stoichiometric",
+      "tags": ["limiting reagent", "stoichiometry"]
+    },
+    {
+      "id": "arrhenius",
+      "title": "Arrhenius Equation",
+      "category": "রিঅ্যাকশন",
+      "syntax": "k = A e^(−Ea/(RT)) · ln(k2/k1) = −Ea/R (1/T2 − 1/T1)",
+      "description": "Temperature-এর সঙ্গে reaction rate constant-এর সম্পর্ক। Ea = activation energy, A = pre-exponential factor।",
+      "example": "Ea = 50 kJ/mol, T 300→310 K → k প্রায় 1.9 গুণ",
+      "tags": ["arrhenius", "rate", "activation energy"]
+    },
+    {
+      "id": "rate-law",
+      "title": "Power Law Rate",
+      "category": "রিঅ্যাকশন",
+      "syntax": "−rA = k CA^n",
+      "description": "Reactant concentration-এর উপর reaction rate-এর নির্ভরতা। n = reaction order (0, 1, 2…)।",
+      "example": "k = 0.5, CA = 2 mol/L, n = 2 → −rA = 2 mol/(L·h)",
+      "tags": ["rate law", "order", "kinetics"]
+    },
+    {
+      "id": "first-order-half-life",
+      "title": "First-Order Half-Life",
+      "category": "রিঅ্যাকশন",
+      "syntax": "t½ = ln 2/k = 0.693/k",
+      "description": "First-order reaction-এ concentration অর্ধেক হতে লাগা সময়। Half-life concentration-এর উপর নির্ভর করে না।",
+      "example": "k = 0.05 min⁻¹ → t½ = 13.9 min",
+      "tags": ["half life", "first order", "kinetics"]
+    },
+    {
+      "id": "equilibrium-constant",
+      "title": "Equilibrium Constant",
+      "category": "রিঅ্যাকশন",
+      "syntax": "Kc = [products]^ν / [reactants]^ν · Kp = Kc (RT)^Δn",
+      "description": "Reversible reaction-এর equilibrium অবস্থা। K বড় হলে product বেশি, ছোট হলে reactant বেশি।",
+      "example": "A ⇌ B, [A] = 0.1 M, [B] = 0.9 M → Kc = 9",
+      "tags": ["equilibrium", "kc", "kp"]
+    },
+    {
+      "id": "gibbs-free-energy",
+      "title": "Gibbs Free Energy",
+      "category": "থার্মোডাইনামিক্স",
+      "syntax": "ΔG = ΔH − T ΔS · ΔG° = −RT ln K",
+      "description": "Reaction spontaneity নির্ধারণ করে। ΔG < 0 হলে spontaneous, > 0 হলে non-spontaneous।",
+      "example": "ΔH = −100 kJ, T = 298 K, ΔS = −0.1 kJ/K → ΔG = −70.2 kJ",
+      "tags": ["gibbs", "spontaneous", "thermodynamics"]
+    },
+    {
+      "id": "van-t-hoff",
+      "title": "van't Hoff Equation",
+      "category": "থার্মোডাইনামিক্স",
+      "syntax": "ln(K2/K1) = −ΔH°/R × (1/T2 − 1/T1)",
+      "description": "Temperature-এর সঙ্গে equilibrium constant কীভাবে বদলায়। Exothermic reaction-এ T বাড়লে K কমে।",
+      "example": "ΔH = −50 kJ/mol, T 300→320 K → K2/K1 ≈ 0.28",
+      "tags": ["van't hoff", "equilibrium", "temperature"]
+    },
+    {
+      "id": "raoults-law",
+      "title": "Raoult's Law",
+      "category": "ভেপার লিকুইড",
+      "syntax": "pi = xi Pi* · Ptotal = Σ xi Pi*",
+      "description": "Ideal solution-এ component-এর partial vapour pressure। xi = liquid mole fraction, Pi* = pure vapour pressure।",
+      "example": "x = 0.3, P* = 100 mmHg → p = 30 mmHg",
+      "tags": ["raoult", "vapour pressure", "ideal solution"]
+    },
+    {
+      "id": "henrys-law",
+      "title": "Henry's Law",
+      "category": "ভেপার লিকুইড",
+      "syntax": "p = H x · x = p/H",
+      "description": "Dilute gas-এর liquid-এ solubility। H = Henry's constant, T-এর সঙ্গে বদলায়।",
+      "example": "H = 1000 atm, p = 10 atm → x = 0.01",
+      "tags": ["henry", "solubility", "gas liquid"]
+    },
+    {
+      "id": "relative-volatility",
+      "title": "Relative Volatility",
+      "category": "ডিস্টিলেশন",
+      "syntax": "α = Ki/Kj = (yi/xi)/(yj/xj)",
+      "description": "Distillation-এ দুই component আলাদা করা কত সহজ তা নির্ধারণ করে। α > 1 হলে separation সম্ভব।",
+      "example": "α = 2.5 → distillate-এ light component সমৃদ্ধ হবে",
+      "tags": ["relative volatility", "distillation", "separation"]
+    },
+    {
+      "id": "fenske-equation",
+      "title": "Fenske Minimum Stages",
+      "category": "ডিস্টিলেশন",
+      "syntax": "Nmin = log[(xD/(1−xD)) × ((1−xB)/xB)] / log(α)",
+      "description": "Total reflux-এ minimum theoretical stages। xD = distillate composition, xB = bottoms composition।",
+      "example": "xD = 0.95, xB = 0.05, α = 2.5 → Nmin ≈ 7.2 stages",
+      "tags": ["fenske", "distillation", "stages"]
+    },
+    {
+      "id": "reflux-ratio",
+      "title": "Reflux Ratio",
+      "category": "ডিস্টিলেশন",
+      "syntax": "R = L/D",
+      "description": "Condenser থেকে ফেরত পাঠানো liquid ও distillate-এর অনুপাত। R বাড়লে purity বাড়ে কিন্তু energy খরচ বাড়ে।",
+      "example": "Reflux 300 kmol/h, distillate 100 kmol/h → R = 3",
+      "tags": ["reflux", "distillation", "ratio"]
+    },
+    {
+      "id": "sensible-heat",
+      "title": "Sensible Heat",
+      "category": "হিট ট্রান্সফার",
+      "syntax": "Q = m Cp ΔT",
+      "description": "Temperature পরিবর্তনে প্রয়োজনীয় heat। Cp = specific heat at constant pressure।",
+      "example": "m = 10 kg, Cp = 4.18 kJ/kgK, ΔT = 20 K → Q = 836 kJ",
+      "tags": ["sensible heat", "cp", "temperature"]
+    },
+    {
+      "id": "latent-heat",
+      "title": "Latent Heat",
+      "category": "হিট ট্রান্সফার",
+      "syntax": "Q = m λ",
+      "description": "Phase change-এ (যেমন evaporation) প্রয়োজনীয় heat, temperature স্থির থাকে। λ = latent heat।",
+      "example": "m = 2 kg, λ = 2260 kJ/kg → Q = 4520 kJ",
+      "tags": ["latent heat", "phase change", "evaporation"]
+    },
+    {
+      "id": "heat-exchanger-duty",
+      "title": "Heat Exchanger Duty",
+      "category": "হিট ট্রান্সফার",
+      "syntax": "Q = U A LMTD · Q = mh Cph (Th,in − Th,out)",
+      "description": "Heat exchanger-এর heat transfer rate। U = overall heat transfer coefficient, A = area।",
+      "example": "U = 500 W/m²K, A = 10 m², LMTD = 40 K → Q = 200 kW",
+      "tags": ["heat exchanger", "duty", "lmtd"]
+    },
+    {
+      "id": "overall-u",
+      "title": "Overall Heat Transfer Coefficient",
+      "category": "হিট ট্রান্সফার",
+      "syntax": "1/U = 1/hi + t/k + 1/ho (+ fouling)",
+      "description": "Wall-এর দুই পাশের convection ও conduction resistance যোগ করে overall U পাওয়া যায়।",
+      "example": "hi = 1000, ho = 500, wall negligible → U = 333 W/m²K",
+      "tags": ["overall u", "resistance", "heat transfer"]
+    },
+    {
+      "id": "effectiveness-ntu",
+      "title": "Effectiveness-NTU",
+      "category": "হিট ট্রান্সফার",
+      "syntax": "ε = Q/Qmax · NTU = U A/Cmin",
+      "description": "Heat exchanger performance। ε = 1 মানে ideal exchanger। Counter-flow-এ সবচেয়ে ভালো।",
+      "example": "Q = 80 kW, Qmax = 100 kW → ε = 0.8",
+      "tags": ["effectiveness", "ntu", "heat exchanger"]
+    },
+    {
+      "id": "reynolds-chemical",
+      "title": "Reynolds Number (Pipe)",
+      "category": "ফ্লুইড ফ্লো",
+      "syntax": "Re = ρ V D/μ",
+      "description": "Pipe flow regime নির্ধারণ। Re < 2100 laminar, > 4000 turbulent।",
+      "example": "ρ = 1000, V = 1.5, D = 0.05, μ = 0.001 → Re = 75,000",
+      "tags": ["reynolds", "pipe", "flow regime"]
+    },
+    {
+      "id": "pressure-drop",
+      "title": "Pipe Pressure Drop",
+      "category": "ফ্লুইড ফ্লো",
+      "syntax": "ΔP = f (L/D) (ρ V²/2)",
+      "description": "Friction-এর কারণে pressure drop। f = Darcy friction factor। Fittings-এর জন্য minor loss যোগ করতে হয়।",
+      "example": "f = 0.02, L = 50 m, D = 0.1 m, ρV²/2 = 1000 Pa → ΔP = 10 kPa",
+      "tags": ["pressure drop", "friction", "pipe"]
+    },
+    {
+      "id": "pump-power-chemical",
+      "title": "Pump ও Compressor Power",
+      "category": "ফ্লুইড ফ্লো",
+      "syntax": "Pump: P = ρ g Q H/η · Compressor: P = ṁ Δh/η",
+      "description": "Fluid move করতে প্রয়োজনীয় shaft power। Pump-এ head, compressor-এ enthalpy rise ব্যবহার হয়।",
+      "example": "Q = 0.01 m³/s, H = 20 m, η = 0.7 → P = 2.8 kW",
+      "tags": ["pump", "compressor", "power"]
+    },
+    {
+      "id": "cstr-volume",
+      "title": "CSTR Volume",
+      "category": "রিঅ্যাক্টর ডিজাইন",
+      "syntax": "V = FA0 X / (−rA)",
+      "description": "Continuous stirred tank reactor-এর volume। FA0 = feed molar flow, X = conversion, −rA = rate।",
+      "example": "FA0 = 10 mol/s, X = 0.8, −rA = 2 mol/m³s → V = 4 m³",
+      "tags": ["cstr", "reactor", "volume"]
+    },
+    {
+      "id": "pfr-volume",
+      "title": "PFR Volume",
+      "category": "রিঅ্যাক্টর ডিজাইন",
+      "syntax": "V = FA0 ∫0^X dX/(−rA)",
+      "description": "Plug flow reactor-এর volume। প্রথম-order হলে V = (FA0/k CA0) ln(1/(1−X))।",
+      "example": "First order, FA0/CA0 = Q = 0.1 m³/s, k = 0.5 s⁻¹, X = 0.9 → V = 0.46 m³",
+      "tags": ["pfr", "reactor", "volume"]
+    },
+    {
+      "id": "space-time",
+      "title": "Space Time ও Space Velocity",
+      "category": "রিঅ্যাক্টর ডিজাইন",
+      "syntax": "τ = V/v0 · SV = 1/τ = v0/V",
+      "description": "Reactor volume ও volumetric feed flow-এর অনুপাত। τ = reactor-এ fluid থাকার গড় সময়।",
+      "example": "V = 2 m³, v0 = 0.5 m³/min → τ = 4 min; SV = 0.25 min⁻¹",
+      "tags": ["space time", "space velocity", "reactor"]
+    },
+    {
+      "id": "molarity",
+      "title": "Molarity ও Dilution",
+      "category": "সলিউশন",
+      "syntax": "M = mol solute/L solution · C1V1 = C2V2",
+      "description": "Solution-এর concentration ও dilution সূত্র। Dilute করলে mole সংখ্যা একই থাকে।",
+      "example": "2 M × 50 mL = 0.5 M × V2 → V2 = 200 mL",
+      "tags": ["molarity", "dilution", "concentration"]
+    },
+    {
+      "id": "ph",
+      "title": "pH ও pOH",
+      "category": "সলিউশন",
+      "syntax": "pH = −log[H+] · pH + pOH = 14 (25 °C)",
+      "description": "Solution-এর acidity/alkalinity। pH < 7 acidic, = 7 neutral, > 7 basic।",
+      "example": "[H+] = 1×10⁻³ M → pH = 3",
+      "tags": ["ph", "poh", "acid base"]
+    },
+    {
+      "id": "normality",
+      "title": "Normality ও Equivalent Weight",
+      "category": "সলিউশন",
+      "syntax": "N = gram equivalent/L · Equivalent weight = Molar mass/valence",
+      "description": "Titration-এ ব্যবহৃত concentration। Acid-এর valence = H+ সংখ্যা, base-এর = OH− সংখ্যা।",
+      "example": "H2SO4 (98 g/mol) → equivalent weight = 49 g/eq",
+      "tags": ["normality", "equivalent", "titration"]
+    },
+    {
+      "id": "humidity",
+      "title": "Relative Humidity",
+      "category": "ম্যাস ট্রান্সফার",
+      "syntax": "RH = (partial pressure of water vapour / saturation pressure) × 100%",
+      "description": "Air-এ water vapour-এর পরিমাণ। Temperature কমলে saturation pressure কমে, তাই RH বাড়ে।",
+      "example": "pH2O = 17.5 mmHg, Psat = 25 mmHg → RH = 70%",
+      "tags": ["humidity", "drying", "vapour"]
+    },
+    {
+      "id": "drying-rate",
+      "title": "Drying Rate",
+      "category": "ম্যাস ট্রান্সফার",
+      "syntax": "R = −(mS/A) dX/dt",
+      "description": "Constant-rate drying period-এ moisture removal rate। A = drying area, X = moisture content (dry basis)।",
+      "example": "mS = 2 kg, A = 1 m², dX/dt = 0.01 /h → R = 0.02 kg/m²h",
+      "tags": ["drying", "moisture", "rate"]
+    },
+    {
+      "id": "filtration-darcy",
+      "title": "Filtration (Darcy)",
+      "category": "ম্যাস ট্রান্সফার",
+      "syntax": "dV/dt = A² ΔP/(μ (α c V + Rm))",
+      "description": "Cake filtration-এর rate equation। α = specific cake resistance, c = slurry concentration, Rm = medium resistance।",
+      "example": "Cake resistance বাড়লে filtration rate কমে",
+      "tags": ["filtration", "darcy", "cake"]
+    },
+    {
+      "id": "combustion-air",
+      "title": "Theoretical Air",
+      "category": "কম্বাশন",
+      "syntax": "Theoretical O2 = Σ (moles O2 required per mole fuel) · Air = O2/0.21",
+      "description": "Complete combustion-এর জন্য প্রয়োজনীয় air। Excess air = (actual − theoretical)/theoretical × 100%।",
+      "example": "CH4 + 2O2 → CO2 + 2H2O; 2 mol O2 → 9.52 mol air",
+      "tags": ["combustion", "air", "stoichiometry"]
+    },
+    {
+      "id": "heating-value",
+      "title": "Calorific Value",
+      "category": "কম্বাশন",
+      "syntax": "HHV = LHV + mH2O × latent heat",
+      "description": "Fuel-এর heating value। HHV-তে water vapour condense ধরা হয়, LHV-তে না।",
+      "example": "LHV = 45 MJ/kg, water formed 0.1 kg/kg → HHV ≈ 47.4 MJ/kg",
+      "tags": ["calorific", "hhv", "lhv", "fuel"]
+    }
+  ]
+}
