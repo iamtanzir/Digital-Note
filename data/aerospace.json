@@ -89,7 +89,7 @@
       "category": "প্রপালশন",
       "syntax": "TSFC = ṁf/T",
       "description": "প্রতি unit thrust-এ fuel consumption। কম TSFC মানে efficient engine।",
-      "example": "Fuel flow 0.5 kg/s, thrust 20 kN → TSFC = 9×10⁻⁵ kg/(N·s)",
+      "example": "Fuel flow 0.5 kg/s, thrust 20 kN → TSFC = 2.5×10⁻⁵ kg/(N·s)",
       "tags": ["tsfc", "fuel", "engine"]
     },
     {
@@ -152,7 +152,7 @@
       "category": "অরবিট মেকানিক্স",
       "syntax": "v² = μ (2/r − 1/a)",
       "description": "যেকোনো orbit-এ যেকোনো point-এ speed। a = semi-major axis; r = current distance।",
-      "example": "r = 7,000 km, a = 8,000 km → v = 7.45 km/s",
+      "example": "r = 7,000 km, a = 8,000 km → v ≈ 8.0 km/s",
       "tags": ["vis viva", "orbit", "speed"]
     },
     {
@@ -197,7 +197,7 @@
       "category": "ফ্লাইট মেকানিক্স",
       "syntax": "R = V²/(g √(n² − 1))",
       "description": "Level turn-এর radius। Speed কম বা load factor বেশি হলে turn tight হয়।",
-      "example": "V = 100 m/s, n = 2 → R = 1,019 m",
+      "example": "V = 100 m/s, n = 2 → R ≈ 589 m",
       "tags": ["turn radius", "bank", "maneuver"]
     },
     {
@@ -224,7 +224,7 @@
       "category": "ফ্লাইট মেকানিক্স",
       "syntax": "R = (V/c)(L/D) ln(W0/W1)",
       "description": "Jet aircraft-এর maximum range। c = TSFC, L/D = lift-to-drag ratio।",
-      "example": "V = 250 m/s, c = 1×10⁻⁴, L/D = 18, mass ratio 1.5 → R ≈ 7,300 km",
+      "example": "V = 250 m/s, c = 2.5×10⁻⁴, L/D = 18, mass ratio 1.5 → R ≈ 7,300 km",
       "tags": ["breguet", "range", "endurance"]
     },
     {
@@ -233,7 +233,7 @@
       "category": "ফ্লাইট মেকানিক্স",
       "syntax": "E = (1/c)(L/D) ln(W0/W1)",
       "description": "Jet aircraft কতক্ষণ উড়তে পারবে। Range-এর মতোই mass ratio ও L/D-এর উপর নির্ভর করে।",
-      "example": "c = 1×10⁻⁴, L/D = 18, ratio 1.5 → E ≈ 7.3 h",
+      "example": "c = 2.5×10⁻⁴, L/D = 18, ratio 1.5 → E ≈ 8.1 h",
       "tags": ["endurance", "breguet", "flight time"]
     },
     {

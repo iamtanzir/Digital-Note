@@ -80,7 +80,7 @@
       "category": "বিম ও স্ট্রাকচার",
       "syntax": "δmax = 5 w L⁴ / (384 E I)",
       "description": "Uniformly distributed load-এ mid-span deflection। Deflection limit সাধারণত span/250 বা span/360।",
-      "example": "w = 10 kN/m, L = 6 m, E = 200 GPa, I = 8×10⁷ mm⁴ → δ ≈ 20 mm",
+      "example": "w = 10 kN/m, L = 6 m, E = 200 GPa, I = 8×10⁷ mm⁴ → δ ≈ 10.5 mm",
       "tags": ["deflection", "udl", "beam"]
     },
     {
@@ -107,7 +107,7 @@
       "category": "সয়েল মেকানিক্স",
       "syntax": "qu = cNc + γDfNq + 0.5γBNγ",
       "description": "Shallow foundation-এর ultimate bearing capacity। Nc, Nq, Nγ = bearing capacity factors (φ-এর ফাংশন)।",
-      "example": "c = 20 kPa, φ = 30°, γ = 18 kN/m³, Df = 1.5 m, B = 2 m → qu ≈ 650 kPa",
+      "example": "c = 20 kPa, φ = 30°, γ = 18 kN/m³, Df = 1.5 m, B = 2 m → qu ≈ 1,700 kPa",
       "tags": ["bearing", "foundation", "terzaghi"]
     },
     {
@@ -116,7 +116,7 @@
       "category": "সয়েল মেকানিক্স",
       "syntax": "S = Cc H /(1 + e0) × log10((σ0 + Δσ)/σ0)",
       "description": "Clay layer-এর primary consolidation settlement। Cc = compression index, e0 = initial void ratio, H = layer thickness।",
-      "example": "Cc = 0.3, e0 = 0.9, H = 4 m, σ0 = 100 kPa, Δσ = 50 kPa → S ≈ 236 mm",
+      "example": "Cc = 0.3, e0 = 0.9, H = 4 m, σ0 = 100 kPa, Δσ = 50 kPa → S ≈ 111 mm",
       "tags": ["settlement", "consolidation", "clay"]
     },
     {
@@ -188,7 +188,7 @@
       "category": "হাইড্রলিক্স",
       "syntax": "V = (1/n) R^(2/3) S^(1/2) · Q = A V",
       "description": "Open channel flow-এর velocity। n = roughness coefficient, R = hydraulic radius (A/P), S = bed slope।",
-      "example": "n = 0.013, R = 0.8 m, S = 0.001 → V = 1.63 m/s",
+      "example": "n = 0.013, R = 0.8 m, S = 0.001 → V = 2.10 m/s",
       "tags": ["manning", "channel", "open flow"]
     },
     {

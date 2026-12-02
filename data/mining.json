@@ -26,7 +26,7 @@
       "category": "রিজার্ভ এস্টিমেশন",
       "syntax": "Cutoff = Mining cost/(Price × Recovery)  (simplified)",
       "description": "যে grade-এর নিচে ore extract করা economic নয়। Price ও cost বদলালে cutoff বদলায়।",
-      "example": "Mining+processing cost 40 $/t, price 4,000 $/t, recovery 90% → ۱۱.১ g/t",
+      "example": "Cost 40 $/t, copper price 9,000 $/t, recovery 90% → cutoff ≈ 0.49% Cu",
       "tags": ["cutoff", "grade", "economics"]
     },
     {

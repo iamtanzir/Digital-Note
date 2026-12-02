@@ -134,7 +134,7 @@
       "category": "ডিস্টিলেশন",
       "syntax": "Nmin = log[(xD/(1−xD)) × ((1−xB)/xB)] / log(α)",
       "description": "Total reflux-এ minimum theoretical stages। xD = distillate composition, xB = bottoms composition।",
-      "example": "xD = 0.95, xB = 0.05, α = 2.5 → Nmin ≈ 7.2 stages",
+      "example": "xD = 0.95, xB = 0.05, α = 2.5 → Nmin ≈ 6.4 stages",
       "tags": ["fenske", "distillation", "stages"]
     },
     {
@@ -312,9 +312,9 @@
       "id": "heating-value",
       "title": "Calorific Value",
       "category": "কম্বাশন",
-      "syntax": "HHV = LHV + mH2O × latent heat",
+      "syntax": "HHV = LHV + mH2O × 2.44 MJ/kg  (latent heat at 25 °C)",
       "description": "Fuel-এর heating value। HHV-তে water vapour condense ধরা হয়, LHV-তে না।",
-      "example": "LHV = 45 MJ/kg, water formed 0.1 kg/kg → HHV ≈ 47.4 MJ/kg",
+      "example": "LHV = 45 MJ/kg, water formed 1.1 kg/kg → HHV ≈ 45 + 1.1×2.44 ≈ 47.7 MJ/kg",
       "tags": ["calorific", "hhv", "lhv", "fuel"]
     }
   ]

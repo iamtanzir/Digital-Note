@@ -33,9 +33,9 @@
       "id": "do-saturation",
       "title": "Dissolved Oxygen Saturation",
       "category": "পানি ও বর্জ্য পানি",
-      "syntax": "DOsat ≈ 14.6 − 0.41 T + 0.008 T²  (mg/L, T °C)",
+      "syntax": "DOsat ≈ 14.652 − 0.41022 T + 0.007991 T² − 0.000077774 T³  (mg/L, T °C)",
       "description": "Temperature বাড়লে water-এ oxygen solubility কমে। Cold water বেশি DO ধরে রাখতে পারে।",
-      "example": "T = 20 °C → DOsat ≈ 9.1 mg/L",
+      "example": "T = 20 °C → DOsat ≈ 9.0 mg/L",
       "tags": ["dissolved oxygen", "saturation", "temperature"]
     },
     {
@@ -206,7 +206,7 @@
       "category": "হাইড্রোলজি",
       "syntax": "Tc = 0.0195 L^0.77 S^(−0.385)  (Kirpich, min)",
       "description": "Catchment-এর সবচেয়ে দূরের point থেকে water outlet-এ পৌঁছাতে সময়। Design storm duration = Tc।",
-      "example": "L = 1,000 m, S = 0.01 → Tc ≈ 29 min",
+      "example": "L = 1,000 m, S = 0.01 → Tc ≈ 23.4 min",
       "tags": ["time of concentration", "kirpich", "catchment"]
     },
     {
@@ -215,7 +215,7 @@
       "category": "হাইড্রোলজি",
       "syntax": "i = a/(t + b)^n",
       "description": "Duration ও return period-এর সঙ্গে rainfall intensity। IDF curve থেকে coefficient নেওয়া হয়।",
-      "example": "t = 30 min, a = 1,000, b = 10, n = 0.7 → i ≈ 33 mm/h",
+      "example": "t = 30 min, a = 1,000, b = 10, n = 0.7 → i ≈ 76 mm/h",
       "tags": ["rainfall", "idf", "intensity"]
     },
     {

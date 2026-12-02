@@ -8,7 +8,7 @@
       "category": "বায়োমেকানিক্স",
       "syntax": "Q = π ΔP r⁴/(8 μ L)",
       "description": "Vessel-এ laminar blood flow। Radius চতুর্থ ঘাতে থাকায় সামান্য সংকোচনে flow অনেক কমে।",
-      "example": "r = 2 mm, ΔP = 100 Pa, L = 0.1 m, μ = 0.004 → Q = 125.7 mL/s",
+      "example": "r = 2 mm, ΔP = 100 Pa, L = 0.1 m, μ = 0.004 → Q ≈ 1.57 mL/s",
       "tags": ["blood flow", "poiseuille", "vessel"]
     },
     {

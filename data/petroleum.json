@@ -44,7 +44,7 @@
       "category": "রিজার্ভয়ার",
       "syntax": "Q = k A ΔP/(μ L)",
       "description": "Porous media-তে fluid flow। k = permeability (Darcy), μ = viscosity (cP)।",
-      "example": "k = 100 mD, A = 1 m², ΔP = 10 atm, μ = 1 cP, L = 100 m → Q ≈ 1.18×10⁻⁴ m³/s",
+      "example": "k = 100 mD, A = 1 m², ΔP = 10 atm, μ = 1 cP, L = 100 m → Q ≈ 1.0×10⁻⁶ m³/s",
       "tags": ["darcy", "permeability", "flow"]
     },
     {
@@ -206,7 +206,7 @@
       "category": "প্রোডাকশন",
       "syntax": "q = qi/(1 + b D t)^(1/b)",
       "description": "বাস্তব reservoir-এ বেশি ব্যবহৃত decline model। b = decline exponent (0–1)।",
-      "example": "qi = 1,000, b = 0.5, D = 0.1/year, t = 5 → 756 bbl/day",
+      "example": "qi = 1,000, b = 0.5, D = 0.1/year, t = 5 → 640 bbl/day",
       "tags": ["arps", "hyperbolic", "decline"]
     },
     {

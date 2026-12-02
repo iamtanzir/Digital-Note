@@ -224,7 +224,7 @@
       "category": "হিট ট্রান্সফার",
       "syntax": "Q = ε σ A (T1⁴ − T2⁴)",
       "description": "Stefan-Boltzmann law। σ = 5.67×10⁻⁸ W/m²K⁴, ε = emissivity, T = absolute temperature।",
-      "example": "ε = 0.9, A = 1 m², 500 K → 300 K → Q = 1.96 kW",
+      "example": "ε = 0.9, A = 1 m², 500 K → 300 K → Q ≈ 2.78 kW",
       "tags": ["radiation", "stefan", "emissivity"]
     },
     {

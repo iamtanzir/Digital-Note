@@ -176,9 +176,9 @@
       "id": "rkm-tenacity",
       "title": "Tenacity / RKM",
       "category": "স্পিনিং",
-      "syntax": "Tenacity (cN/tex) = Breaking load (cN) / Tex ; RKM = Tenacity × 10.2",
-      "description": "সুতার শক্তি. RKM = কত km লম্বা সুতা নিজের ওজনে ছিঁড়বে না.",
-      "example": "Breaking load 500 cN, Tex=20 → Tenacity=25 cN/tex, RKM≈255 km",
+      "syntax": "Tenacity (cN/tex) = Breaking load (cN) / Tex ; RKM (km) = Tenacity × 1.02",
+      "description": "সুতার শক্তি. RKM = কত km লম্বা সুতা নিজের ওজনে ছিঁড়বে না. 1 cN/tex ≈ 1.02 km.",
+      "example": "Breaking load 500 cN, Tex=20 → Tenacity=25 cN/tex, RKM≈25.5 km",
       "tags": [
         "rkm",
         "tenacity",
@@ -189,9 +189,9 @@
       "id": "yarn-diameter",
       "title": "Yarn Diameter",
       "category": "স্পিনিং",
-      "syntax": "d (inch) = √(Tex / (π × ρ × 1000))  [ρ≈1.52 g/cm³ cotton]",
-      "description": "সুতার ব্যাস. ρ = fiber density (g/cm³). Cotton ≈1.52, Polyester ≈1.38.",
-      "example": "Tex=20, ρ=1.52 → d = √(20/(π×1.52×1000)) = 0.0646 inch",
+      "syntax": "d (mm) = √(4 × Tex / (π × ρ × 1000))  [ρ ≈ 1.52 g/cm³ cotton]",
+      "description": "সুতার ব্যাস (solid-fiber ধরে). ρ = fiber density (g/cm³). Cotton ≈1.52, Polyester ≈1.38. Twist/air থাকলে বাস্তব ব্যাস কিছুটা বেশি হয়.",
+      "example": "Tex=20, ρ=1.52 → d = √(4×20/(π×1.52×1000)) ≈ 0.129 mm ≈ 0.0051 inch",
       "tags": [
         "diameter",
         "tex"
@@ -350,9 +350,9 @@
       "id": "knit-gsm",
       "title": "Fabric GSM (Knit)",
       "category": "নিটিং",
-      "syntax": "GSM = (stitch length (mm) × CPI × WPI × Tex) / 10000  [approx]",
-      "description": "Knit fabric-এর ওজন. CPI/WPI = courses/wales per inch, Tex = yarn tex. Approximate formula.",
-      "example": "SL=2.5 mm, CPI=20, WPI=16, Tex=20 → GSM = 2.5×20×16×20/10000 = 16 g/m² (scale up)",
+      "syntax": "GSM ≈ (SL(mm) × CPI × WPI × Tex) / 645  [CPI, WPI per inch]",
+      "description": "Knit fabric-এর ওজন. CPI/WPI = courses/wales per inch, Tex = yarn tex. Divisor 645 = 1/(1550 in²/m² × 10⁻⁶ unit conversion).",
+      "example": "SL=2.5 mm, CPI=20, WPI=16, Tex=20 → GSM = 2.5×20×16×20/645 ≈ 24.8 g/m²",
       "tags": [
         "gsm",
         "knit"

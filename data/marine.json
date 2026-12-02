@@ -125,7 +125,7 @@
       "category": "রেজিস্ট্যান্স ও প্রপালশন",
       "syntax": "T = ρ n² D⁴ KT",
       "description": "Propeller-এর thrust। n = rev/s, D = diameter, KT = thrust coefficient।",
-      "example": "ρ = 1,025, n = 2, D = 4 m, KT = 0.25 → 65.6 kN",
+      "example": "ρ = 1,025, n = 2, D = 4 m, KT = 0.25 → 262 kN",
       "tags": ["thrust", "propeller", "kt"]
     },
     {

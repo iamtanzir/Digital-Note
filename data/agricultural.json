@@ -114,9 +114,9 @@
       "id": "seed-rate",
       "title": "Seed Rate",
       "category": "কৃষি যন্ত্রপাতি",
-      "syntax": "Seed rate = (Target plant population × 1000 grain weight)/(Germination × Purity) (kg/ha)",
+      "syntax": "Seed rate = (Target plants/ha × 1000-grain weight)/(1000 × Germination × Purity)  (kg/ha)",
       "description": "প্রতি hectare-এ required seed। Germination ও purity শতাংশে।",
-      "example": "Target 200,000 plants, 1000-grain weight 40 g, germ 90%, purity 98% → 90.7 kg/ha",
+      "example": "Target 200,000 plants, 1000-grain weight 40 g, germ 90%, purity 98% → 9.1 kg/ha",
       "tags": ["seed rate", "plant population", "sowing"]
     },
     {
@@ -206,7 +206,7 @@
       "category": "ফসল",
       "syntax": "Yield = Plants/ha × Grains/plant × Grain weight",
       "description": "Field-এ crop yield estimate। Sample area থেকে extrapolate করা হয়।",
-      "example": "200,000 plant × 50 grain × 0.025 g → 250 g/m² = 2.5 t/ha",
+      "example": "2,000,000 plant × 50 grain × 0.025 g → 250 g/m² = 2.5 t/ha",
       "tags": ["yield", "crop", "estimate"]
     }
   ]

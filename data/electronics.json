@@ -53,7 +53,7 @@
       "category": "সেমিকন্ডাক্টর",
       "syntax": "Vr(rms) ≈ Vdc/(4√3 f C RL) · ripple factor ≈ 1/(4√3 f C RL)",
       "description": "Capacitor filter-সহ full-wave rectifier-এর ripple voltage। C বা RL বাড়লে ripple কমে।",
-      "example": "Vdc = 12 V, f = 50 Hz, C = 1000 µF, RL = 1 kΩ → Vr ≈ 0.017 V",
+      "example": "Vdc = 12 V, f = 50 Hz, C = 1000 µF, RL = 1 kΩ → Vr ≈ 0.035 V",
       "tags": ["rectifier", "ripple", "filter"]
     },
     {
@@ -251,7 +251,7 @@
       "category": "অ্যান্টেনা",
       "syntax": "Pr = Pt Gt Gr (λ/(4πd))²",
       "description": "Free-space link-এ received power। d = distance, G = antenna gain (linear)। Path loss দূরত্বের বর্গের সমানুপাতিক।",
-      "example": "Pt = 1 W, Gt = Gr = 2, λ = 0.3 m, d = 100 m → Pr ≈ 9.1 µW",
+      "example": "Pt = 1 W, Gt = Gr = 2, λ = 0.3 m, d = 100 m → Pr ≈ 0.23 µW",
       "tags": ["friis", "link budget", "antenna"]
     },
     {
