@@ -124,24 +124,23 @@ h1, h2, h3, h4 {
   z-index: 1;
 }
 
-/* Sticky context bar: the title, tab bar and current-mode status stay visible
-   while scrolling, so the user always knows which list/page they are on.
-   IMPORTANT: the header must keep the exact same box size in every scroll
-   position. Collapsing it on scroll used to change its height (~70px), which
-   shifted the page under the finger and made the header/footer visibly shake
-   on phones (the URL bar toggling also crosses the class threshold repeatedly).
-   Only paints that cannot affect layout are allowed to change. */
+/* The title banner is ordinary page content: it scrolls away so it does not
+   eat screen space while reading. Only .context-bar (tabs + current-mode
+   status) is pinned. The pinned bar keeps the exact same height in every
+   scroll position, so there is no reflow, no scroll listener and nothing for
+   the mobile URL bar to retrigger. The old flicker came from collapsing a
+   sticky header's height and from blur/fixed backgrounds inside it. */
 .site-header {
+  display: block;
+}
+
+.context-bar {
   position: sticky;
   top: 0;
   z-index: 60;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  /* No negative top margin: with `position: sticky; top: 0` a negative margin
-     pushes the header's own top edge above the viewport, which looks like the
-     title/banner is being cut off as soon as it sticks. */
-  margin: 0;
   padding: 8px 0 10px;
   background: rgba(10, 10, 26, 0.98);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -992,6 +991,10 @@ button { font: inherit; cursor: pointer; }
   color: var(--err);
   font-size: 0.92rem;
   text-align: left;
+  /* Bangla error sentences must wrap at word boundaries; break-all (used for
+     long numeric results) would split যুক্তাক্ষর words mid-word. */
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 .calc-result {
   min-height: 1.4em;
@@ -1004,6 +1007,9 @@ button { font: inherit; cursor: pointer; }
   color: var(--err);
   font-size: 0.88rem;
   text-align: left;
+  /* Same as .calc-expr.is-error: keep Bangla words intact. */
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 .calc-flags {
   font-family: var(--font-mono);
@@ -1148,7 +1154,7 @@ button { font: inherit; cursor: pointer; }
 @media (max-width: 640px) {
   .skills-grid { grid-template-columns: 1fr; }
   .skill-list { max-height: none; height: auto; overflow: visible; }
-  .site-header { gap: 7px; padding: 6px 0 8px; }
+  .context-bar { gap: 7px; padding: 6px 0 8px; }
   .banner { padding: 8px 12px; }
   .banner h1 { font-size: 1.16rem; }
   .banner .sub { font-size: 0.76rem; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

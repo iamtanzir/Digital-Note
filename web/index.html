@@ -19,7 +19,12 @@
         <p class="sub">Cross-platform offline notes + skills · অফলাইন নোট ও স্কিলস</p>
         <span class="platform" id="platform"></span>
       </div>
+    </header>
 
+    <!-- The title banner scrolls away with the page. Only this context bar
+         (tabs + current-mode status) is pinned, so nothing changes height
+         while scrolling and the mobile URL bar cannot trigger a flicker. -->
+    <div class="context-bar">
       <nav class="tabs" role="tablist" aria-label="বিভাগ">
         <button class="tab is-active" role="tab" aria-selected="true" data-tab="notes" id="tab-notes">📝 নোট</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="skills" id="tab-skills">📚 স্কিলস</button>
@@ -30,7 +35,7 @@
       </nav>
 
       <p class="status" id="status" role="status">অফলাইন-রেডি · সব ডেটা এই ডিভাইসে সংরক্ষিত</p>
-    </header>
+    </div>
 
     <!-- ---------------------------------------------------------------- -->
     <section id="panel-notes" class="panel" role="tabpanel" aria-labelledby="tab-notes">
