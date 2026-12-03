@@ -1,0 +1,17 @@
+{
+  // Cloudflare Workers static-assets deployment for the PWA.
+  // `npx wrangler deploy` runs the web build first, then uploads web/dist.
+  // This is what https://note.tanzir-ahmed.workers.dev serves.
+  "name": "note",
+  "compatibility_date": "2026-11-29",
+  "workers_dev": true,
+  "build": {
+    // The Cloudflare build image has python3; the fallback covers images that
+    // only expose `python`. tools/build_web.py uses the standard library only.
+    "command": "python3 tools/build_web.py || python tools/build_web.py"
+  },
+  "assets": {
+    "directory": "./web/dist",
+    "not_found_handling": "single-page-application"
+  }
+}

@@ -42,3 +42,7 @@ Thumbs.db
 # Python
 __pycache__/
 *.pyc
+
+# Cloudflare Workers / Wrangler (local dev state)
+.wrangler/
+node_modules/

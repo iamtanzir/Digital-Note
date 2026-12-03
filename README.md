@@ -115,6 +115,11 @@ python tools/build_web.py    # web/dist তৈরি + PWA (icons/manifest/SW)
 python -m http.server -d web/dist 8765
 ```
 
+### Cloudflare Workers (বিকল্প হোস্টিং)
+`wrangler.jsonc`-এ static-assets কনফিগ আছে — `npx wrangler deploy` নিজেই
+`tools/build_web.py` চালিয়ে `web/dist` আপলোড করে, তাই আলাদা বিল্ড কমান্ড লাগে না।
+লাইভ: **[note.tanzir-ahmed.workers.dev](https://note.tanzir-ahmed.workers.dev/)**
+
 ### সব প্ল্যাটফর্ম একসাথে
 `main`-এ push করলেই GitHub Actions:
 1. Windows / Linux / macOS বাইনারি বানায়,
