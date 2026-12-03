@@ -12,11 +12,11 @@
 
 | তোমার ডিভাইস | ফাইল | চালানোর নিয়ম |
 |---|---|---|
-| 🪟 Windows 10/11 (64-bit) | [`DigitalNote-Windows-x64.exe`](https://github.com/iamtanzir/Digital-Note/releases/latest/download/DigitalNote-Windows-x64.exe) | ডাবল-ক্লিক। SmartScreen সতর্কতা দেখালে: More info → Run anyway |
-| 🐧 Linux (64-bit) | [`DigitalNote-Linux-x64`](https://github.com/iamtanzir/Digital-Note/releases/latest/download/DigitalNote-Linux-x64) | `chmod +x DigitalNote-Linux-x64 && ./DigitalNote-Linux-x64` |
-| 🍎 macOS (Intel + Apple Silicon) | [`DigitalNote-macOS-universal`](https://github.com/iamtanzir/Digital-Note/releases/latest/download/DigitalNote-macOS-universal) | `chmod +x` করে চালাও; প্রথমবার right-click → Open |
-| 🤖 Android | [`DigitalNote-Android.apk`](https://github.com/iamtanzir/Digital-Note/releases/latest/download/DigitalNote-Android.apk) | "Install unknown apps" অনুমতি দিয়ে ইনস্টল করো |
-| 📱 iPhone / iPad | **[iamtanzir.github.io/Digital-Note](https://iamtanzir.github.io/Digital-Note/)** | Safari-তে খোলো → Share → **Add to Home Screen** → অফলাইনে অ্যাপের মতো চলে |
+| <img src="assets/logos/windows.svg" width="18" height="18" alt="" /> Windows 10/11 (64-bit) | [`DigitalNote-Windows-x64.exe`](https://github.com/iamtanzir/Digital-Note/releases/latest/download/DigitalNote-Windows-x64.exe) | ডাবল-ক্লিক। SmartScreen সতর্কতা দেখালে: More info → Run anyway |
+| <img src="assets/logos/linux.svg" width="18" height="18" alt="" /> Linux (64-bit) | [`DigitalNote-Linux-x64`](https://github.com/iamtanzir/Digital-Note/releases/latest/download/DigitalNote-Linux-x64) | `chmod +x DigitalNote-Linux-x64 && ./DigitalNote-Linux-x64` |
+| <img src="assets/logos/apple.svg" width="18" height="18" alt="" /> macOS (Intel + Apple Silicon) | [`DigitalNote-macOS-universal`](https://github.com/iamtanzir/Digital-Note/releases/latest/download/DigitalNote-macOS-universal) | `chmod +x` করে চালাও; প্রথমবার right-click → Open |
+| <img src="assets/logos/android.svg" width="18" height="18" alt="" /> Android | [`DigitalNote-Android.apk`](https://github.com/iamtanzir/Digital-Note/releases/latest/download/DigitalNote-Android.apk) | "Install unknown apps" অনুমতি দিয়ে ইনস্টল করো |
+| <img src="assets/logos/apple.svg" width="18" height="18" alt="" /> iPhone / iPad (iOS) | **[iamtanzir.github.io/Digital-Note](https://iamtanzir.github.io/Digital-Note/)** | Safari-তে খোলো → Share → **Add to Home Screen** → অফলাইনে অ্যাপের মতো চলে |
 | 📱 iOS (developer) | [`DigitalNote-iOS-unsigned.ipa`](https://github.com/iamtanzir/Digital-Note/releases/latest/download/DigitalNote-iOS-unsigned.ipa) | নিজের Apple signing identity দিয়ে sideload করতে হবে |
 
 সব ফাইলের চেকসাম: [`SHA256SUMS.txt`](https://github.com/iamtanzir/Digital-Note/releases/latest/download/SHA256SUMS.txt)

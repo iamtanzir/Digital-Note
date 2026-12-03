@@ -112,6 +112,13 @@ jobs:
       - name: Build static PWA
         run: python3 tools/build_web.py
 
+      - name: Check bundled assets
+        run: |
+          for f in calc.js LICENSE \
+                   logos/windows.svg logos/linux.svg logos/apple.svg logos/android.svg; do
+            test -f "web/dist/$f" || { echo "missing web/dist/$f"; exit 1; }
+          done
+
       - name: Upload web bundle
         uses: actions/upload-artifact@v4
         with:

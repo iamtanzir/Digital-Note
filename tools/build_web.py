@@ -92,6 +92,10 @@ def main() -> int:
     for name in DIRS:
         shutil.copytree(os.path.join(SRC, name), os.path.join(DIST, name))
 
+    # Platform brand marks (Windows/Linux/Apple/Android) live in assets/logos so
+    # the README and the in-app download list use the same files.
+    shutil.copytree(os.path.join(ROOT, "assets", "logos"), os.path.join(DIST, "logos"))
+
     # The web bundle is a distributed build, so carry the licence with it.
     shutil.copy2(os.path.join(ROOT, "LICENSE"), os.path.join(DIST, "LICENSE"))
 

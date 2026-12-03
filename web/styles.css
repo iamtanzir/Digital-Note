@@ -732,6 +732,22 @@ button { font: inherit; cursor: pointer; }
   box-shadow: 0 0 0 3px rgba(0, 229, 176, 0.12);
 }
 
+.dl-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.dl-logo {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.dl-text { min-width: 0; }
+
 .dl-info strong { display: block; font-size: 0.95rem; }
 .dl-info small { color: var(--muted); font-size: 0.75rem; font-family: var(--font-mono); }
 
@@ -1183,6 +1199,10 @@ button { font: inherit; cursor: pointer; }
   /* Six Bengali tab labels are wider than a 320–375px screen. The row wraps
      (see .tabs) so the layout viewport never grows wider than the device. */
   .tab { flex: 1 1 auto; padding: 7px 8px; font-size: 0.8rem; }
+  /* On the narrowest phones the logo + long file name + button do not fit on
+     one line; give the button its own row instead of squeezing the text. */
+  .dl-item { flex-wrap: wrap; }
+  .dl-item .ghost { flex: 1 0 100%; text-align: center; }
   .composer { flex-direction: column; }
   .composer .primary { width: 100%; text-align: center; }
   .dl-hero .primary { width: 100%; text-align: center; }

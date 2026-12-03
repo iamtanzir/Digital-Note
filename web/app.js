@@ -14,6 +14,7 @@
     {
       key: "windows",
       label: "Windows 10/11 (64-bit)",
+      logo: "logos/windows.svg",
       file: "DigitalNote-Windows-x64.exe",
       size: "3.8 MB",
       hint: "ডাবল-ক্লিক করো। SmartScreen সতর্কতা দেখালে More info → Run anyway।",
@@ -21,6 +22,7 @@
     {
       key: "macos",
       label: "macOS (Intel + Apple Silicon)",
+      logo: "logos/apple.svg",
       file: "DigitalNote-macOS-universal",
       size: "8.8 MB",
       hint: "প্রথমবার right-click → Open, অথবা টার্মিনালে chmod +x করে চালাও।",
@@ -28,6 +30,7 @@
     {
       key: "linux",
       label: "Linux (64-bit)",
+      logo: "logos/linux.svg",
       file: "DigitalNote-Linux-x64",
       size: "9.7 MB",
       hint: "chmod +x DigitalNote-Linux-x64 && ./DigitalNote-Linux-x64",
@@ -35,13 +38,15 @@
     {
       key: "android",
       label: "Android (APK)",
+      logo: "logos/android.svg",
       file: "DigitalNote-Android.apk",
       size: "3.9 MB",
       hint: "অজানা সোর্স থেকে ইনস্টলের অনুমতি দিয়ে ইনস্টল করো।",
     },
     {
       key: "ios",
-      label: "iPhone / iPad",
+      label: "iPhone / iPad (iOS)",
+      logo: "logos/apple.svg",
       file: "DigitalNote-iOS-unsigned.ipa",
       size: "1.4 MB",
       hint: "সাইন করা দরকার (Sideloadly/AltStore)। অথবা সাফারিতে এই সাইটটাই Add to Home Screen করো — সবচেয়ে সহজ।",
@@ -140,10 +145,18 @@
       const li = el("li", "dl-item" + (platform.key === key ? " is-match" : ""));
 
       const info = el("div", "dl-info");
-      info.append(
+      const logo = el("img", "dl-logo");
+      logo.src = platform.logo;
+      logo.alt = "";
+      logo.width = 24;
+      logo.height = 24;
+      logo.decoding = "async";
+      const text = el("div", "dl-text");
+      text.append(
         el("strong", "", platform.label),
         el("small", "", `${platform.file} · ${platform.size}`)
       );
+      info.append(logo, text);
 
       const link = el("a", "ghost", "ডাউনলোড");
       link.href = RELEASES + platform.file;
