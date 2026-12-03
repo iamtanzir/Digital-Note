@@ -115,7 +115,7 @@ def asset_list() -> list[str]:
         for name in names:
             full = os.path.join(root, name)
             rel = os.path.relpath(full, DIST).replace(os.sep, "/")
-            if rel in ("sw.js", "manifest.webmanifest") or rel.startswith("."):
+            if rel in ("sw.js", "manifest.webmanifest", "_headers") or rel.startswith("."):
                 continue
             files.append("./" + rel)
     return sorted(files)
@@ -125,11 +125,6 @@ def main() -> int:
     if not os.path.isfile(os.path.join(DIST, "index.html")):
         print(f"error: {DIST}/index.html not found — run tools/build_web.py first", file=sys.stderr)
         return 1
-
-    for junk in (".trunk-lock",):
-        path = os.path.join(DIST, junk)
-        if os.path.exists(path):
-            os.remove(path)
 
     print("Generating PWA icons…")
     for size in (192, 512):

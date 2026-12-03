@@ -98,6 +98,18 @@ def main() -> int:
     # The knowledge packs are shared with the Rust build, so they stay in ./data.
     shutil.copytree(os.path.join(ROOT, "data"), os.path.join(DIST, "data"))
 
+    # Cloudflare Workers static assets read `_headers` from the asset root and
+    # strip it from what it serves; GitHub Pages simply ignores it. LICENSE has
+    # no file extension, so without this rule Workers sends it with no
+    # Content-Type at all and browsers download it instead of displaying it.
+    with open(os.path.join(DIST, "_headers"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(
+            "# Cloudflare Workers static-asset headers (ignored by GitHub Pages).\n"
+            "/LICENSE\n"
+            "  Content-Type: text/plain; charset=utf-8\n"
+            "  Content-Disposition: inline\n"
+        )
+
     print(f"Copied web app into {DIST}")
 
     result = subprocess.run(
