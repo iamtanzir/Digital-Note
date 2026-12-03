@@ -256,7 +256,7 @@ self.addEventListener("fetch", (event) => {{
     # worker is network-first, so these URLs are never answered from an old
     # cached copy while the device is online.
     version = f"{digest:08x}"
-    for asset in ("./styles.css", "./app.js", "./tools-extra.js", "./qr.js", "./sync.js"):
+    for asset in ("./styles.css", "./app.js", "./calc.js", "./tools-extra.js", "./qr.js", "./sync.js"):
         html = html.replace(f'"{asset}"', f'"{asset}?v={version}"')
 
     with open(index_path, "w", encoding="utf-8", newline="\n") as fh:

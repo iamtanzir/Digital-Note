@@ -4,6 +4,8 @@ use eframe::egui;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 
+mod calc;
+
 const STORAGE_KEY: &str = "offline_notes_v1";
 
 // ---------------------------------------------------------------------------
@@ -166,6 +168,7 @@ fn platform_name() -> &'static str {
 enum Tab {
     Notes,
     Skills,
+    Calculator,
     Download,
 }
 
@@ -185,6 +188,15 @@ struct NotesApp {
     category: Option<String>,
     selected: Option<String>,
     needs_save: bool,
+
+    calc_expr: String,
+    calc_result: Option<String>,
+    calc_error: Option<String>,
+    calc_mode: calc::AngleMode,
+    calc_memory: f64,
+    calc_last: Option<f64>,
+    calc_history: Vec<(String, String)>,
+    calc_just_evaluated: bool,
 }
 
 impl NotesApp {
@@ -213,6 +225,15 @@ impl NotesApp {
             category: None,
             selected: None,
             needs_save: false,
+
+            calc_expr: String::new(),
+            calc_result: None,
+            calc_error: None,
+            calc_mode: calc::AngleMode::Deg,
+            calc_memory: 0.0,
+            calc_last: None,
+            calc_history: Vec::new(),
+            calc_just_evaluated: false,
         }
     }
 
@@ -460,6 +481,278 @@ impl NotesApp {
         }
     }
 
+    // -----------------------------------------------------------------------
+    // Calculator UI
+    // -----------------------------------------------------------------------
+
+    fn calculator_ui(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal(|ui| {
+            ui.heading("বৈজ্ঞানিক ক্যালকুলেটর");
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui
+                    .selectable_label(self.calc_mode == calc::AngleMode::Rad, "RAD")
+                    .clicked()
+                {
+                    self.calc_mode = calc::AngleMode::Rad;
+                    self.calc_result = None;
+                    self.calc_error = None;
+                }
+                if ui
+                    .selectable_label(self.calc_mode == calc::AngleMode::Deg, "DEG")
+                    .clicked()
+                {
+                    self.calc_mode = calc::AngleMode::Deg;
+                    self.calc_result = None;
+                    self.calc_error = None;
+                }
+            });
+        });
+        ui.small("শারীরিক ক্যালকুলেটরের মতো — সম্পূর্ণ অফলাইন, কোনো ডেটা বাইরে যায় না।");
+        ui.add_space(6.0);
+
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            let response = ui.add(
+                egui::TextEdit::singleline(&mut self.calc_expr)
+                    .font(egui::TextStyle::Monospace)
+                    .desired_width(f32::INFINITY)
+                    .hint_text("0"),
+            );
+            if response.changed() {
+                self.calc_result = None;
+                self.calc_error = None;
+                self.calc_just_evaluated = false;
+            }
+
+            let preview = if self.calc_expr.trim().is_empty() {
+                None
+            } else {
+                calc::calculate(&self.calc_expr, self.calc_mode).ok()
+            };
+
+            if let Some(error) = &self.calc_error {
+                ui.colored_label(egui::Color32::from_rgb(255, 80, 100), error.as_str());
+            } else if let Some(result) = &self.calc_result {
+                ui.colored_label(
+                    egui::Color32::from_rgb(0, 220, 170),
+                    format!("= {result}"),
+                );
+            } else if let Some(value) = preview {
+                ui.weak(format!("= {value}"));
+            }
+
+            ui.horizontal_wrapped(|ui| {
+                ui.small(self.calc_mode.label());
+                ui.small(format!("M = {}", calc::format_number(self.calc_memory)));
+                if let Some(last) = self.calc_last {
+                    ui.small(format!("Ans = {}", calc::format_number(last)));
+                }
+            });
+        });
+
+        ui.add_space(6.0);
+
+        let width = ((ui.available_width() - 24.0) / 5.0).max(44.0);
+        let mut pressed: Option<&'static str> = None;
+        egui::Grid::new("calc_pad")
+            .spacing([6.0, 6.0])
+            .show(ui, |ui| {
+                for row in CALC_KEYS {
+                    for key in *row {
+                        let button_width = if *key == "=" { width * 2.0 + 6.0 } else { width };
+                        let button = egui::Button::new(egui::RichText::new(*key).size(16.0));
+                        if ui.add_sized([button_width, 36.0], button).clicked() {
+                            pressed = Some(*key);
+                        }
+                    }
+                    ui.end_row();
+                }
+            });
+        if let Some(key) = pressed {
+            self.calc_press(key);
+        }
+
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            ui.small("ইতিহাস");
+            if ui.small_button("মুছো").clicked() {
+                self.calc_history.clear();
+            }
+        });
+
+        let history = self.calc_history.clone();
+        egui::ScrollArea::vertical()
+            .max_height(150.0)
+            .show(ui, |ui| {
+                if history.is_empty() {
+                    ui.small("হিসাব করলে এখানে ইতিহাস দেখা যাবে।");
+                }
+                for (expression, result) in history {
+                    let label = format!("{expression} = {result}");
+                    if ui
+                        .add(egui::Button::new(
+                            egui::RichText::new(label).monospace().size(13.0),
+                        ).frame(false))
+                        .clicked()
+                    {
+                        self.calc_expr = expression;
+                        self.calc_result = None;
+                        self.calc_error = None;
+                        self.calc_just_evaluated = false;
+                    }
+                }
+            });
+    }
+
+    fn calc_current(&self) -> f64 {
+        if self.calc_expr.trim().is_empty() {
+            0.0
+        } else {
+            calc::evaluate(&self.calc_expr, self.calc_mode).unwrap_or(0.0)
+        }
+    }
+
+    fn calc_evaluate(&mut self) {
+        let expression = self.calc_expr.trim().to_owned();
+        match calc::evaluate(&expression, self.calc_mode) {
+            Ok(value) => {
+                let text = calc::format_number(value);
+                self.calc_result = Some(text.clone());
+                self.calc_error = None;
+                self.calc_last = Some(value);
+                self.calc_just_evaluated = true;
+                let duplicate = self
+                    .calc_history
+                    .first()
+                    .map(|(expr, result)| expr == &expression && result == &text)
+                    .unwrap_or(false);
+                if !expression.is_empty() && !duplicate {
+                    self.calc_history.insert(0, (expression, text));
+                    self.calc_history.truncate(20);
+                }
+            }
+            Err(error) => {
+                self.calc_error = Some(error);
+                self.calc_result = None;
+            }
+        }
+    }
+
+    fn calc_press(&mut self, key: &str) {
+        match key {
+            "C" => {
+                self.calc_expr.clear();
+                self.calc_result = None;
+                self.calc_error = None;
+                self.calc_just_evaluated = false;
+                return;
+            }
+            "=" => {
+                self.calc_evaluate();
+                return;
+            }
+            "⌫" => {
+                self.calc_just_evaluated = false;
+                self.calc_result = None;
+                self.calc_error = None;
+                let mut removed = false;
+                for name in [
+                    "asin", "acos", "atan", "sinh", "cosh", "tanh", "sqrt", "sin", "cos",
+                    "tan", "log", "ln", "exp", "abs",
+                ] {
+                    let pattern = format!("{name}(");
+                    if self.calc_expr.ends_with(&pattern) {
+                        let length = self.calc_expr.len() - pattern.len();
+                        self.calc_expr.truncate(length);
+                        removed = true;
+                        break;
+                    }
+                }
+                if !removed {
+                    self.calc_expr.pop();
+                }
+                return;
+            }
+            _ => {}
+        }
+
+        if self.calc_just_evaluated {
+            let starts_fresh = key
+                .chars()
+                .next()
+                .map(|c| c.is_ascii_digit() || c == '.' || c == '(' || c == 'π' || c == '√')
+                .unwrap_or(false)
+                || matches!(
+                    key,
+                    "sin" | "cos" | "tan" | "asin" | "acos" | "atan" | "ln" | "log"
+                );
+            if starts_fresh {
+                self.calc_expr.clear();
+            } else if let Some(last) = self.calc_last {
+                self.calc_expr = calc::format_number(last);
+            }
+            self.calc_result = None;
+            self.calc_error = None;
+            self.calc_just_evaluated = false;
+        }
+
+        self.calc_result = None;
+        self.calc_error = None;
+
+        match key {
+            "±" => {
+                let text = self.calc_expr.clone();
+                if text.is_empty() {
+                    self.calc_expr = "-".to_owned();
+                    return;
+                }
+                let mut split = text.len();
+                for (index, ch) in text.char_indices().rev() {
+                    if ch.is_ascii_digit() || ch == '.' {
+                        split = index;
+                    } else {
+                        break;
+                    }
+                }
+                let before = &text[..split];
+                let value = &text[split..];
+                if value.is_empty() {
+                    self.calc_expr = format!("-({text})");
+                } else if before.ends_with("(-") {
+                    self.calc_expr = format!("{}{}", &before[..before.len() - 2], value);
+                } else {
+                    self.calc_expr = format!("{before}(-{value})");
+                }
+            }
+            "1/x" => {
+                let value = self.calc_current();
+                if value == 0.0 {
+                    self.calc_error = Some("শূন্যের রেসিপ্রোকাল নেই".to_owned());
+                } else {
+                    self.calc_expr = format!("1/({})", calc::format_number(value));
+                }
+            }
+            "x²" => self.calc_expr.push_str("^2"),
+            "xʸ" => self.calc_expr.push('^'),
+            "√" => self.calc_expr.push_str("√("),
+            "n!" => self.calc_expr.push('!'),
+            "EXP" => self.calc_expr.push_str("×10^"),
+            "Ans" => self
+                .calc_expr
+                .push_str(&calc::format_number(self.calc_last.unwrap_or(0.0))),
+            "MC" => self.calc_memory = 0.0,
+            "MR" => self
+                .calc_expr
+                .push_str(&calc::format_number(self.calc_memory)),
+            "MS" => self.calc_memory = self.calc_current(),
+            "M+" => self.calc_memory += self.calc_current(),
+            "M−" => self.calc_memory -= self.calc_current(),
+            "sin" | "cos" | "tan" | "asin" | "acos" | "atan" | "ln" | "log" => {
+                self.calc_expr.push_str(&format!("{key}("));
+            }
+            other => self.calc_expr.push_str(other),
+        }
+    }
+
     fn detail_ui(&self, ui: &mut egui::Ui, entries: &[SkillEntry]) {
         let Some(id) = self.selected.as_deref() else {
             ui.label("বামে থেকে একটি এন্ট্রি বাছো।");
@@ -499,6 +792,18 @@ impl NotesApp {
 // ---------------------------------------------------------------------------
 
 const RELEASES: &str = "https://github.com/iamtanzir/Digital-Note/releases/latest/download/";
+
+const CALC_KEYS: &[&[&str]] = &[
+    &["MC", "MR", "M+", "M−", "MS"],
+    &["sin", "cos", "tan", "ln", "log"],
+    &["asin", "acos", "atan", "√", "x²"],
+    &["(", ")", "π", "e", "xʸ"],
+    &["7", "8", "9", "÷", "C"],
+    &["4", "5", "6", "×", "⌫"],
+    &["1", "2", "3", "−", "%"],
+    &["0", ".", "EXP", "+", "±"],
+    &["1/x", "n!", "Ans", "="],
+];
 
 fn download_ui(ui: &mut egui::Ui) {
     ui.heading("তোমার ডিভাইসের জন্য");
@@ -585,7 +890,13 @@ impl eframe::App for NotesApp {
                     .selectable_value(&mut self.tab, Tab::Skills, "📚 স্কিলস")
                     .clicked()
                 {
-                    self.status = "স্কিলস মোড · Excel / গণিত / রসায়ন".to_owned();
+                    self.status = "স্কিলস মোড · ২০টি প্যাক · ৬০৪ ফরমুলা".to_owned();
+                }
+                if ui
+                    .selectable_value(&mut self.tab, Tab::Calculator, "🧮 ক্যালকুলেটর")
+                    .clicked()
+                {
+                    self.status = "ক্যালকুলেটর · DEG/RAD · ১০০% অফলাইন".to_owned();
                 }
                 if ui
                     .selectable_value(&mut self.tab, Tab::Download, "⬇️ ডাউনলোড")
@@ -602,6 +913,7 @@ impl eframe::App for NotesApp {
             match self.tab {
                 Tab::Notes => self.notes_ui(ui),
                 Tab::Skills => self.skills_ui(ui),
+                Tab::Calculator => self.calculator_ui(ui),
                 Tab::Download => download_ui(ui),
             }
 
@@ -612,6 +924,11 @@ impl eframe::App for NotesApp {
                 ui.hyperlink_to("iamtanzir.github.io", "https://iamtanzir.github.io/");
                 ui.small("·");
                 ui.hyperlink_to("Support Developer", "https://www.supportkori.com/tanzirahmed");
+                ui.small("·");
+                ui.hyperlink_to(
+                    "AGPL-3.0",
+                    "https://github.com/iamtanzir/Digital-Note/blob/main/LICENSE",
+                );
             });
         });
 

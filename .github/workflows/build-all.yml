@@ -98,6 +98,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check JavaScript syntax
+        run: |
+          node --check web/app.js
+          node --check web/calc.js
+          node --check web/tools-extra.js
+          node --check web/qr.js
+          node --check web/sync.js
+
+      - name: Calculator regression tests
+        run: node tools/test_calc.mjs
+
       - name: Build static PWA
         run: python3 tools/build_web.py
 
@@ -169,6 +180,8 @@ jobs:
           APK="$(ls app/build/outputs/apk/release/*.apk | head -n1)"
           unzip -l "$APK" | grep -q "assets/web/index.html"
           unzip -l "$APK" | grep -q "assets/web/app.js"
+          unzip -l "$APK" | grep -q "assets/web/calc.js"
+          unzip -l "$APK" | grep -q "assets/web/LICENSE"
           unzip -l "$APK" | grep -q "assets/web/data/chemistry.json"
           unzip -l "$APK" | grep -q "assets/web/fonts/noto-sans-bengali-400.woff2"
           unzip -l "$APK" | grep "assets/web/" | head -n 5
@@ -235,6 +248,8 @@ jobs:
           ls -lh "$APP/dist"
           test -f "$APP/dist/index.html"
           test -f "$APP/dist/app.js"
+          test -f "$APP/dist/calc.js"
+          test -f "$APP/dist/LICENSE"
           test -f "$APP/dist/data/math.json"
           test -f "$APP/dist/fonts/noto-sans-bengali-400.woff2"
         working-directory: ios
@@ -306,9 +321,10 @@ jobs:
           cp artifacts/digital-note-macos-latest/DigitalNote             release/DigitalNote-macOS-universal
           cp artifacts/digital-note-android/*.apk                      release/DigitalNote-Android.apk
           cp artifacts/digital-note-ios/DigitalNote-unsigned.ipa       release/DigitalNote-iOS-unsigned.ipa
+          cp LICENSE                                                  release/LICENSE
           (cd artifacts/digital-note-web && zip -qr ../../release/DigitalNote-Web.zip .)
           chmod +x release/DigitalNote-Linux-x64 release/DigitalNote-macOS-universal
-          (cd release && sha256sum DigitalNote-* > SHA256SUMS.txt)
+          (cd release && sha256sum DigitalNote-* LICENSE > SHA256SUMS.txt)
           ls -lh release
 
       - name: Publish GitHub Release
@@ -321,7 +337,7 @@ jobs:
           if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
             echo "Release exists, updating assets..."
           else
-            gh release create "$TAG" --repo "${{ github.repository }}" --title "Digital Note v1.1.0" --notes "Release v1.1.0 — footer/scroll fixes, GPG verification, CI integrity checks"
+            gh release create "$TAG" --repo "${{ github.repository }}" --title "Digital Note v1.1.0" --notes "Release v1.1.0 — offline scientific calculator, accurate age calculator, stable sticky header/footer, AGPL-3.0 licence, 20 skill packs, GPG verification, CI integrity checks"
           fi
           # Upload all release files (overwrite if exists) with retry
           for f in release/*; do

@@ -1375,22 +1375,124 @@
     return toolCard(el("h3", "", "Percentage Calculator"), a, b, btn, out);
   }
 
+  /* Age calculator — exact calendar arithmetic.
+   *
+   * The old version added the days of the month before *today* whenever the
+   * day-of-month went negative, which is wrong at month ends (31 Jan → 1 Mar
+   * came out as 0 months 2 days instead of 1 month 1 day) and ignored leap
+   * years. This walks real month anniversaries instead, using local noon to
+   * keep DST from shifting a day. */
+  const BN_MONTHS = [
+    "জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",
+    "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর",
+  ];
+  const BN_WEEKDAYS = ["রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"];
+
+  function parseIsoDate(value) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
+    if (!match) return null;
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    const date = new Date(year, month - 1, day, 12, 0, 0, 0);
+    // Reject 2024-02-31, which `new Date` would silently roll into March.
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+      return null;
+    }
+    return date;
+  }
+
+  const isoDate = (date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+  const longDate = (date) =>
+    `${date.getDate()} ${BN_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+
+  function addMonthsClamped(date, count) {
+    const first = new Date(date.getFullYear(), date.getMonth() + count, 1, 12, 0, 0, 0);
+    const lastDay = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    return new Date(first.getFullYear(), first.getMonth(), Math.min(date.getDate(), lastDay), 12, 0, 0, 0);
+  }
+
+  function daysBetween(from, to) {
+    const a = Date.UTC(from.getFullYear(), from.getMonth(), from.getDate());
+    const b = Date.UTC(to.getFullYear(), to.getMonth(), to.getDate());
+    return Math.round((b - a) / 86400000);
+  }
+
   function renderAgeTool() {
-    const input = makeInput("input", { type: "date", class: "tool-input" });
+    const birth = makeInput("input", { type: "date", class: "tool-input" });
+    const asof = makeInput("input", { type: "date", class: "tool-input" });
+    asof.value = isoDate(new Date());
+    const birthWrap = el("label", "tool-field");
+    birthWrap.append(el("span", "tool-label", "জন্ম তারিখ"), birth);
+    const asofWrap = el("label", "tool-field");
+    asofWrap.append(el("span", "tool-label", "কোন তারিখ পর্যন্ত (আজ ডিফল্ট)"), asof);
     const out = el("pre", "tool-output", "");
     const btn = el("button", "primary", "বয়স বের করো");
+
     btn.addEventListener("click", () => {
-      const birth = new Date(input.value);
-      if (isNaN(birth.getTime())) { out.textContent = "❌ তারিখ দাও"; out.classList.add("is-error"); return; }
-      const now = new Date();
-      let y = now.getFullYear() - birth.getFullYear();
-      let m = now.getMonth() - birth.getMonth();
-      let d = now.getDate() - birth.getDate();
-      if (d < 0) { m--; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
-      if (m < 0) { y--; m += 12; }
-      calcResult(out, y + " বছর, " + m + " মাস, " + d + " দিন");
+      const from = parseIsoDate(birth.value);
+      const to = parseIsoDate(asof.value) || new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate(), 12);
+      if (!from) {
+        out.textContent = "❌ সঠিক জন্ম তারিখ দাও";
+        out.classList.add("is-error");
+        return;
+      }
+      if (from.getTime() > to.getTime()) {
+        out.textContent = "❌ জন্ম তারিখ ভবিষ্যতের হতে পারে না";
+        out.classList.add("is-error");
+        return;
+      }
+
+      // Whole months between the two dates, counting a month only once the
+      // corresponding anniversary (clamped to the month's last day) has passed.
+      let totalMonths =
+        (to.getFullYear() - from.getFullYear()) * 12 + (to.getMonth() - from.getMonth());
+      let anchor = addMonthsClamped(from, totalMonths);
+      if (anchor.getTime() > to.getTime()) {
+        totalMonths -= 1;
+        anchor = addMonthsClamped(from, totalMonths);
+      }
+      const years = Math.floor(totalMonths / 12);
+      const months = totalMonths % 12;
+      const days = daysBetween(anchor, to);
+
+      const totalDays = daysBetween(from, to);
+      const weeks = Math.floor(totalDays / 7);
+      const weekDays = totalDays % 7;
+
+      // Next birthday: the next time the month/day comes around.
+      let next = new Date(to.getFullYear(), from.getMonth(), from.getDate(), 12, 0, 0, 0);
+      const sameMonthDay = to.getMonth() === from.getMonth() && to.getDate() === from.getDate();
+      if (!sameMonthDay && next.getTime() <= to.getTime()) {
+        next = new Date(to.getFullYear() + 1, from.getMonth(), from.getDate(), 12, 0, 0, 0);
+      }
+      const untilBirthday = sameMonthDay ? 0 : daysBetween(to, next);
+      const turning = sameMonthDay ? years : next.getFullYear() - from.getFullYear();
+
+      const birthdays =
+        sameMonthDay
+          ? "🎂 আজই জন্মদিন! আজ " + years + " বছর পূর্ণ হলো"
+          : `${untilBirthday} দিন পরে — ${longDate(next)} (${turning} বছর পূর্ণ হবে)`;
+
+      calcResult(
+        out,
+        `বয়স: ${years} বছর ${months} মাস ${days} দিন\n` +
+          `মোট: ${totalDays.toLocaleString("en-US")} দিন · ${weeks.toLocaleString("en-US")} সপ্তাহ ${weekDays} দিন · ${totalMonths.toLocaleString("en-US")} মাস\n` +
+          `জন্মদিন: ${BN_WEEKDAYS[from.getDay()]}\n` +
+          `পরের জন্মদিন: ${birthdays}\n` +
+          `হিসাবের তারিখ: ${longDate(to)}`
+      );
     });
-    return toolCard(el("h3", "", "Age Calculator"), input, btn, out);
+
+    return toolCard(
+      el("h3", "", "Age Calculator · সঠিক বয়স"),
+      birthWrap,
+      asofWrap,
+      btn,
+      out
+    );
   }
 
   function renderBmiTool() {
@@ -2895,17 +2997,20 @@
 
     $("panel-notes").hidden = name !== "notes";
     $("panel-skills").hidden = name !== "skills";
+    $("panel-calc").hidden = name !== "calc";
     $("panel-tools").hidden = name !== "tools";
     $("panel-download").hidden = name !== "download";
     $("panel-sync").hidden = name !== "sync";
 
     if (name === "notes") setStatus("নোট মোড · সব ডেটা অফলাইনে সংরক্ষিত");
-    else if (name === "skills") setStatus("স্কিলস মোড · Excel / গণিত / রসায়ন");
+    else if (name === "skills") setStatus("স্কিলস মোড · ২০টি প্যাক · ৬০৪ ফরমুলা");
+    else if (name === "calc") setStatus("ক্যালকুলেটর · DEG/RAD · ১০০% অফলাইন");
     else if (name === "tools") setStatus("টুলস মোড · অফলাইন ডেভেলপার টুলস");
     else if (name === "sync") setStatus("সিঙ্ক মোড · ক্লাউড ব্যাকআপ");
     else setStatus("ডাউনলোড · তোমার ডিভাইস অনুযায়ী ফাইল");
 
     if (name === "skills" && skills.packs.length) renderSkills();
+    if (name === "calc" && window.DNCalc) window.DNCalc.init();
     if (name === "tools") renderTools();
     if (name === "download") renderDownloads();
     if (name === "sync") renderSync();
@@ -2914,17 +3019,15 @@
     // lands in the middle of the new panel (or past its content). Reset to the
     // top so the sticky header and the first row are always in view.
     window.scrollTo(0, 0);
-    document.body.classList.remove("is-scrolled");
   }
 
   function init() {
     $("platform").textContent = platformLabel();
 
-    // Condense the sticky header once the page scrolls, while keeping the
-    // title, active tab and mode status visible for orientation.
-    const syncHeader = () => document.body.classList.toggle("is-scrolled", window.scrollY > 12);
-    window.addEventListener("scroll", syncHeader, { passive: true });
-    syncHeader();
+    // The header keeps one fixed box in every scroll position. Earlier builds
+    // toggled a condensed class on scroll; that changed its height under the
+    // finger and made the header (and the footer it shifted) visibly flash on
+    // phones. Purely visual transforms are avoided during scrolling too.
 
     enforceFooterLayout();
     renderNotes();

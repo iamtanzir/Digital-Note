@@ -30,6 +30,16 @@ Windows-এ Start Menu / Desktop-এ শর্টকাট বানাতে: `
 - প্রতিটি পরিবর্তন সাথে সাথে লোকাল storage-এ সেভ হয় (ব্রাউজারে `localStorage`, ডেস্কটপে eframe storage)
 - টিক দেওয়া/তোলা, ডিলিট — রিলোডের পরেও থাকে
 
+### 🧮 বৈজ্ঞানিক ক্যালকুলেটর (আলাদা ট্যাব)
+- শারীরিক ক্যালকুলেটরের মতো বাটন — DEG/RAD, sin/cos/tan, asin/acos/atan, ln/log,
+  √, x², xʸ, n!, 1/x, π, e, EXP, %, ±, Ans, M+ / M− / MR / MC / MS
+- আসল expression parser (tokenizer → parser → evaluator), `eval()` নয় — তাই
+  precedence, unary minus, factorial, শতাংশ ও domain error সব ঠিকভাবে কাজ করে
+- কীবোর্ড সাপোর্ট (সংখ্যা, `+ − * / ^ ( ) ! %`, Enter, Backspace, Esc)
+- ইতিহাস ও মেমোরি লোকালি সেভ হয়; ইন্টারনেট ছাড়াই ১০০% চলে
+- **Age Calculator** (টুলস ট্যাবে): লিপ ইয়ার ও মাস-শেষসহ সঠিক বছর/মাস/দিন,
+  মোট দিন-সপ্তাহ-মাস, জন্মদিনের বার ও পরের জন্মদিনের কাউন্টডাউন
+
 ### 📚 স্কিলস (অফলাইন নলেজ বেস)
 ইনস্ট্যান্ট সার্চ, ক্যাটাগরি ফিল্টার, সিনট্যাক্স + কীভাবে কাজ করে + উদাহরণ:
 
@@ -81,7 +91,7 @@ Digital-Note/
 ├─ data/                    # অফলাইন নলেজ JSON (২০ প্যাক, ৬০৪ এন্ট্রি)
 ├─ assets/fonts/            # Noto Sans Bengali + Noto Emoji subset (OFL 1.1)
 ├─ docs/                    # ফর্মুলা সোর্স, ভেরিফিকেশন, রিলিজ গাইড
-├─ web/                     # PWA source: index.html, styles.css, app.js, fonts
+├─ web/                     # PWA source: index.html, styles.css, app.js, calc.js, fonts
 ├─ tools/build_web.py       # web/ + data/ → web/dist → PWA (icons/manifest/SW)
 ├─ tools/make_pwa.py        # icons, manifest, offline service worker
 ├─ android/                 # Kotlin WebView shell (WebViewAssetLoader)
@@ -100,6 +110,7 @@ Binary: `target/release/digital_note(.exe)`
 
 ### Web / PWA
 ```bash
+node tools/test_calc.mjs     # ক্যালকুলেটর ইঞ্জিনের ৫৮টি রিগ্রেশন টেস্ট
 python tools/build_web.py    # web/dist তৈরি + PWA (icons/manifest/SW)
 python -m http.server -d web/dist 8765
 ```
@@ -131,5 +142,20 @@ Pull করলে লোকাল ও রিমোট নোট merge হয় 
 একই `offline_notes_v1` key থেকে নোট পড়া যায়।
 
 ## লাইসেন্স
-কোড: MIT। ফন্ট: Noto Sans Bengali ও Noto Emoji — SIL Open Font License 1.1
-(`assets/fonts/OFL.txt`)।
+
+কোড: **[GNU Affero General Public License v3.0](LICENSE)** (AGPL-3.0-only)।
+পুরো সোর্স [`iamtanzir/Digital-Note`](https://github.com/iamtanzir/Digital-Note)-এ
+পাওয়া যায়।
+
+AGPL-3.0 মানে তুমি কোড ব্যবহার, পড়া ও পরিবর্তন করতে পারো, কিন্তু:
+
+- পরিবর্তিত সংস্করণ চালালে বা **নেটওয়ার্কে সার্ভিস হিসেবে দিলে** একই AGPL-3.0
+  লাইসেন্সে সম্পূর্ণ সোর্স প্রকাশ করতে হবে;
+- কপিরাইট ও লাইসেন্স নোটিশ মুছতে বা লুকাতে পারবে না;
+- কোনো বন্ধ/প্রোপ্রাইটারি প্রোডাক্টে নিয়ে সোর্স না দিয়ে পুনঃপ্রকাশ করা যাবে না।
+
+এটি ওএসআই-অনুমোদিত কপিলেফট লাইসেন্স — কেউ কোড কপি করে নিজের নামে মডিফাই করে
+গিটহাবে আপলোড করলে তাকেও একই শর্ত মানতে হবে এবং মূল কাজের স্বীকৃতি দিতে হবে।
+
+ফন্ট: Noto Sans Bengali ও Noto Emoji — SIL Open Font License 1.1
+(`assets/fonts/OFL.txt`)। নলেজ প্যাকের সূত্র: [`docs/FORMULA-SOURCES.md`](docs/FORMULA-SOURCES.md)।

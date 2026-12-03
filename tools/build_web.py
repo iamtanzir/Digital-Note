@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "web")
 DIST = os.path.join(SRC, "dist")
 
-FILES = ("index.html", "styles.css", "app.js", "tools-extra.js", "qr.js", "sync.js")
+FILES = ("index.html", "styles.css", "app.js", "calc.js", "tools-extra.js", "qr.js", "sync.js")
 DIRS = ("fonts",)
 
 REQUIRED_ENTRY_FIELDS = ("id", "title", "category", "syntax", "description", "example")
@@ -91,6 +91,9 @@ def main() -> int:
 
     for name in DIRS:
         shutil.copytree(os.path.join(SRC, name), os.path.join(DIST, name))
+
+    # The web bundle is a distributed build, so carry the licence with it.
+    shutil.copy2(os.path.join(ROOT, "LICENSE"), os.path.join(DIST, "LICENSE"))
 
     # The knowledge packs are shared with the Rust build, so they stay in ./data.
     shutil.copytree(os.path.join(ROOT, "data"), os.path.join(DIST, "data"))

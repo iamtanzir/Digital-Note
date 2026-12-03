@@ -23,6 +23,7 @@
       <nav class="tabs" role="tablist" aria-label="বিভাগ">
         <button class="tab is-active" role="tab" aria-selected="true" data-tab="notes" id="tab-notes">📝 নোট</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="skills" id="tab-skills">📚 স্কিলস</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="calc" id="tab-calc">🧮 ক্যালকুলেটর</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="tools" id="tab-tools">🛠️ টুলস</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="download" id="tab-download">⬇️ ডাউনলোড</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="sync" id="tab-sync">🔄 সিঙ্ক</button>
@@ -65,6 +66,41 @@
       <div class="skills-grid">
         <ul class="skill-list" id="skill-list"></ul>
         <article class="detail" id="skill-detail"></article>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <section id="panel-calc" class="panel calc" role="tabpanel" aria-labelledby="tab-calc" hidden>
+      <div class="calc-head">
+        <div>
+          <h2>বৈজ্ঞানিক ক্যালকুলেটর</h2>
+          <p class="muted">শারীরিক ক্যালকুলেটরের মতো — সব অফলাইনে, কোনো ডেটা বাইরে যায় না।</p>
+        </div>
+        <div class="calc-modes" role="group" aria-label="কোণ পরিমাপ">
+          <button type="button" class="calc-mode is-active" id="calc-deg" aria-pressed="true">DEG</button>
+          <button type="button" class="calc-mode" id="calc-rad" aria-pressed="false">RAD</button>
+        </div>
+      </div>
+
+      <div class="calc-shell">
+        <div class="calc-display" aria-live="polite">
+          <div class="calc-expr" id="calc-expr" data-empty="true">0</div>
+          <div class="calc-result" id="calc-result"></div>
+          <div class="calc-flags" id="calc-flags"></div>
+        </div>
+
+        <div class="calc-pad" id="calc-pad" role="group" aria-label="ক্যালকুলেটর কী"></div>
+
+        <div class="calc-foot">
+          <span class="calc-memory" id="calc-memory">M = 0</span>
+          <button type="button" class="ghost calc-copy" id="calc-copy">📋 ফলাফল কপি</button>
+        </div>
+
+        <div class="calc-history-head">
+          <h3>ইতিহাস</h3>
+          <button type="button" class="ghost" id="calc-history-clear">মুছো</button>
+        </div>
+        <div class="calc-history" id="calc-history"></div>
       </div>
     </section>
 
@@ -141,11 +177,14 @@
       </p>
       <p class="foot-links">
         <a class="support" href="https://www.supportkori.com/tanzirahmed" target="_blank" rel="noopener">Support Developer</a>
+        <a href="https://github.com/iamtanzir/Digital-Note" target="_blank" rel="noopener">Source</a>
+        <a href="./LICENSE" target="_blank" rel="noopener">AGPL-3.0</a>
       </p>
     </footer>
   </div>
 
   <script src="./tools-extra.js"></script>
+  <script src="./calc.js"></script>
   <script src="./qr.js"></script>
   <script src="./sync.js"></script>
   <script src="./app.js"></script>
