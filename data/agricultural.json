@@ -1,0 +1,213 @@
+{
+  "name": "কৃষি ইঞ্জিনিয়ারিং",
+  "icon": "🌾",
+  "entries": [
+    {
+      "id": "irrigation-water-requirement",
+      "title": "Irrigation Water Requirement",
+      "category": "সেচ",
+      "syntax": "WR = ETc − Pe + losses",
+      "description": "Crop-এর জন্য প্রয়োজনীয় সেচ water। ETc = crop evapotranspiration, Pe = effective rainfall।",
+      "example": "ETc = 6 mm/day, rain 2 mm → WR = 4 mm/day",
+      "tags": ["irrigation", "water requirement", "etc"]
+    },
+    {
+      "id": "reference-et",
+      "title": "Reference Evapotranspiration (Penman-Monteith)",
+      "category": "সেচ",
+      "syntax": "ET0 = [0.408 Δ(Rn−G) + γ (900/(T+273)) u2 (es−ea)]/[Δ + γ(1+0.34u2)]",
+      "description": "FAO-56 Penman-Monteith সমীকরণ। ET0 থেকে crop coefficient দিয়ে ETc = Kc × ET0।",
+      "example": "ET0 = 5 mm/day, Kc = 0.8 → ETc = 4 mm/day",
+      "tags": ["et0", "penman", "evapotranspiration"]
+    },
+    {
+      "id": "crop-coefficient",
+      "title": "Crop Evapotranspiration",
+      "category": "সেচ",
+      "syntax": "ETc = Kc × ET0",
+      "description": "Crop-এর actual water use। Kc crop type ও growth stage অনুযায়ী বদলায়।",
+      "example": "Kc = 1.15, ET0 = 6 mm/day → ETc = 6.9 mm/day",
+      "tags": ["kc", "etc", "crop"]
+    },
+    {
+      "id": "irrigation-efficiency",
+      "title": "Irrigation Efficiency",
+      "category": "সেচ",
+      "syntax": "Ei = Water stored in root zone/Water delivered × 100%",
+      "description": "সেচের কত অংশ crop কাজে লাগায়। Drip > sprinkler > surface।",
+      "example": "Delivered 100 mm, stored 70 mm → 70%",
+      "tags": ["efficiency", "irrigation", "water"]
+    },
+    {
+      "id": "drip-emitter-flow",
+      "title": "Drip Emitter Flow",
+      "category": "সেচ",
+      "syntax": "q = k × H^x",
+      "description": "Drip emitter-এর discharge ও pressure-এর সম্পর্ক। x = emitter exponent (0.5–1.0)।",
+      "example": "k = 1.2, H = 10 m, x = 0.5 → q = 3.8 L/h",
+      "tags": ["drip", "emitter", "flow"]
+    },
+    {
+      "id": "pump-flow-irrigation",
+      "title": "Irrigation Pump Power",
+      "category": "সেচ",
+      "syntax": "P = ρ g Q H/η",
+      "description": "সেচ pump-এর required power। Q = flow, H = total head, η = pump efficiency।",
+      "example": "Q = 0.02 m³/s, H = 25 m, η = 0.7 → 7 kW",
+      "tags": ["pump", "irrigation", "power"]
+    },
+    {
+      "id": "soil-moisture",
+      "title": "Soil Moisture Content",
+      "category": "মৃত্তিকা ও পানি",
+      "syntax": "θm = (Wwet − Wdry)/Wdry × 100% · θv = θm × ρb/ρw",
+      "description": "Soil-এ water-এর gravimetric ও volumetric content। Irrigation scheduling-এ ব্যবহৃত।",
+      "example": "Wet 120 g, dry 100 g → θm = 20%",
+      "tags": ["soil moisture", "gravimetric", "volumetric"]
+    },
+    {
+      "id": "field-capacity",
+      "title": "Available Water Capacity",
+      "category": "মৃত্তিকা ও পানি",
+      "syntax": "AWC = (FC − PWP) × root depth",
+      "description": "Plant-এর ব্যবহারযোগ্য soil water। FC = field capacity, PWP = permanent wilting point।",
+      "example": "FC 30%, PWP 12%, root 600 mm → AWC = 108 mm",
+      "tags": ["field capacity", "awc", "soil water"]
+    },
+    {
+      "id": "infiltration",
+      "title": "Infiltration (Horton)",
+      "category": "মৃত্তিকা ও পানি",
+      "syntax": "f(t) = fc + (f0 − fc) e^(−k t)",
+      "description": "Time-এর সঙ্গে soil-এ water ঢোকার হার কমে। f0 = initial, fc = final rate।",
+      "example": "f0 = 50 mm/h, fc = 10 mm/h, k = 0.5/h, t = 2 h → 24.7 mm/h",
+      "tags": ["infiltration", "horton", "soil"]
+    },
+    {
+      "id": "tractor-power",
+      "title": "Tractor Drawbar Power",
+      "category": "কৃষি যন্ত্রপাতি",
+      "syntax": "P = F × v/1000  (kW, F N, v m/s)",
+      "description": "Tractor-এর drawbar pull থেকে power। Soil condition ও implement load-এ বদলায়।",
+      "example": "F = 15 kN, v = 2 m/s → 30 kW",
+      "tags": ["tractor", "drawbar", "power"]
+    },
+    {
+      "id": "wheel-slip",
+      "title": "Wheel Slip",
+      "category": "কৃষি যন্ত্রপাতি",
+      "syntax": "Slip = (Theoretical speed − Actual speed)/Theoretical speed × 100%",
+      "description": "Tractor wheel-এর slip। 10–20% slip optimal; বেশি হলে efficiency কমে।",
+      "example": "Theoretical 10 km/h, actual 8.5 km/h → 15% slip",
+      "tags": ["slip", "tractor", "wheel"]
+    },
+    {
+      "id": "tillage-depth",
+      "title": "Tillage Draft",
+      "category": "কৃষি যন্ত্রপাতি",
+      "syntax": "D = Specific draft × Width × Depth",
+      "description": "Plough বা cultivator-এর draft force। Soil type ও speed-এর উপর নির্ভর করে।",
+      "example": "Specific draft 50 kN/m², width 2 m, depth 0.2 m → 20 kN",
+      "tags": ["draft", "tillage", "plough"]
+    },
+    {
+      "id": "seed-rate",
+      "title": "Seed Rate",
+      "category": "কৃষি যন্ত্রপাতি",
+      "syntax": "Seed rate = (Target plants/ha × 1000-grain weight)/(1000 × Germination × Purity)  (kg/ha)",
+      "description": "প্রতি hectare-এ required seed। Germination ও purity শতাংশে।",
+      "example": "Target 200,000 plants, 1000-grain weight 40 g, germ 90%, purity 98% → 9.1 kg/ha",
+      "tags": ["seed rate", "plant population", "sowing"]
+    },
+    {
+      "id": "sprayer-calibration",
+      "title": "Sprayer Calibration",
+      "category": "কৃষি যন্ত্রপাতি",
+      "syntax": "Application rate = (Nozzle flow × Number of nozzles × 600)/(Speed × Width)",
+      "description": "প্রতি hectare-এ spray volume (L/ha)। Speed km/h, width m, flow L/min।",
+      "example": "1.2 L/min × 10 nozzle × 600/(6 km/h × 12 m) = 100 L/ha",
+      "tags": ["sprayer", "calibration", "pesticide"]
+    },
+    {
+      "id": "combine-capacity",
+      "title": "Combine Harvester Capacity",
+      "category": "কৃষি যন্ত্রপাতি",
+      "syntax": "C = (Width × Speed × Efficiency)/10  (ha/h, width m, speed km/h)",
+      "description": "Combine harvester-এর field capacity। Efficiency 0.7–0.85।",
+      "example": "Width 5 m, speed 5 km/h, efficiency 0.8 → 2 ha/h",
+      "tags": ["combine", "capacity", "harvest"]
+    },
+    {
+      "id": "grain-drying",
+      "title": "Grain Drying",
+      "category": "প্রসেসিং",
+      "syntax": "Q = m Cp ΔT + m λ (moisture removal)",
+      "description": "Grain dry করতে প্রয়োজনীয় heat। Safe moisture: rice ≈ 14%, wheat ≈ 13%।",
+      "example": "1 t grain, 5% moisture remove, λ 2,260 kJ/kg → 113 MJ",
+      "tags": ["drying", "grain", "moisture"]
+    },
+    {
+      "id": "moisture-content-db",
+      "title": "Moisture Content (Dry Basis)",
+      "category": "প্রসেসিং",
+      "syntax": "MCdb = (Wwet − Wdry)/Wdry × 100% · MCwb = (Wwet − Wdry)/Wwet × 100%",
+      "description": "Grain-এর moisture wet ও dry basis-এ। Drying calculation-এ dry basis সুবিধাজনক।",
+      "example": "Wet 120 g, dry 100 g → 20% db = 16.7% wb",
+      "tags": ["moisture", "dry basis", "wet basis"]
+    },
+    {
+      "id": "storage-ventilation",
+      "title": "Storage Ventilation Airflow",
+      "category": "প্রসেসিং",
+      "syntax": "Q = specific airflow × grain mass",
+      "description": "Grain storage-এ mold ঠেকাতে airflow। সাধারণত 0.1–0.3 m³/min per tonne।",
+      "example": "50 t grain × 0.2 → 10 m³/min",
+      "tags": ["storage", "ventilation", "grain"]
+    },
+    {
+      "id": "soil-erosion-usle",
+      "title": "Soil Loss (USLE)",
+      "category": "মৃত্তিকা সংরক্ষণ",
+      "syntax": "A = R K LS C P",
+      "description": "Universal Soil Loss Equation। R = rainfall erosivity, K = erodibility, LS = slope, C = cover, P = practice।",
+      "example": "R = 100, K = 0.3, LS = 2, C = 0.2, P = 0.5 → 6 t/ha/year",
+      "tags": ["erosion", "usle", "soil loss"]
+    },
+    {
+      "id": "terrace-spacing",
+      "title": "Terrace Spacing",
+      "category": "মৃত্তিকা সংরক্ষণ",
+      "syntax": "VI = (S/10) + 2  (vertical interval, m; S = slope %)",
+      "description": "Terrace-এর vertical interval। Slope বাড়লে spacing কমে।",
+      "example": "Slope 10% → VI = 3 m",
+      "tags": ["terrace", "slope", "conservation"]
+    },
+    {
+      "id": "greenhouse-ventilation",
+      "title": "Greenhouse Ventilation",
+      "category": "গ্রিনহাউস",
+      "syntax": "Q = ACH × Volume/60",
+      "description": "Greenhouse-এ air exchange। ACH = air changes per hour, Volume = m³।",
+      "example": "Volume 500 m³, ACH 20 → 167 m³/min",
+      "tags": ["greenhouse", "ventilation", "ach"]
+    },
+    {
+      "id": "solar-radiation-crop",
+      "title": "Solar Radiation on Crop",
+      "category": "গ্রিনহাউস",
+      "syntax": "Rs = (0.25 + 0.5 n/N) Ra",
+      "description": "Angstrom formula-তে solar radiation estimate। n = sunshine hours, N = day length, Ra = extraterrestrial radiation।",
+      "example": "n/N = 0.6, Ra = 30 MJ/m²day → Rs = 16.5 MJ/m²day",
+      "tags": ["solar", "radiation", "angstrom"]
+    },
+    {
+      "id": "crop-yield",
+      "title": "Crop Yield Estimate",
+      "category": "ফসল",
+      "syntax": "Yield = Plants/ha × Grains/plant × Grain weight",
+      "description": "Field-এ crop yield estimate। Sample area থেকে extrapolate করা হয়।",
+      "example": "2,000,000 plant × 50 grain × 0.025 g → 250 g/m² = 2.5 t/ha",
+      "tags": ["yield", "crop", "estimate"]
+    }
+  ]
+}

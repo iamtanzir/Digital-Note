@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#08080a" />
+  <meta name="description" content="Digital Note — অফলাইন নোট ও স্কিলস। Excel ফরমুলা, গণিত, রসায়ন, পদার্থবিজ্ঞানের রেফারেন্স, ডেভেলপার টুলস, Windows / macOS / Linux / Android / iOS সব ডিভাইসে।" />
+  <title>Digital Note — অফলাইন নোট ও স্কিলস</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="./styles.css?v=82a92b32" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon-180.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <meta name="application-name" content="Digital Note" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Digital Note" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <script>
+    if ("serviceWorker" in navigator) {
+      // When a new version takes over (skipWaiting + clients.claim), reload once
+      // so the user never keeps running the previous build from the old cache.
+      var hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (hadController) location.reload();
+      });
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(function () {});
+      });
+    }
+  </script>
+</head>
+<body>
+  <div class="app">
+    <header class="site-header">
+      <div class="banner">
+        <h1>Digital Note</h1>
+        <p class="sub">Cross-platform offline notes + skills · অফলাইন নোট ও স্কিলস</p>
+        <span class="platform" id="platform"></span>
+      </div>
+    </header>
+
+    <!-- The title banner scrolls away with the page. Only this context bar
+         (tabs + current-mode status) is pinned, so nothing changes height
+         while scrolling and the mobile URL bar cannot trigger a flicker. -->
+    <div class="context-bar">
+      <nav class="tabs" role="tablist" aria-label="বিভাগ">
+        <button class="tab is-active" role="tab" aria-selected="true" data-tab="notes" id="tab-notes">📝 নোট</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="skills" id="tab-skills">📚 স্কিলস</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="calc" id="tab-calc">🧮 ক্যালকুলেটর</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="tools" id="tab-tools">🛠️ টুলস</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="download" id="tab-download">⬇️ ডাউনলোড</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="sync" id="tab-sync">🔄 সিঙ্ক</button>
+      </nav>
+
+      <p class="status" id="status" role="status">অফলাইন-রেডি · সব ডেটা এই ডিভাইসে সংরক্ষিত</p>
+    </div>
+
+    <!-- ---------------------------------------------------------------- -->
+    <section id="panel-notes" class="panel" role="tabpanel" aria-labelledby="tab-notes">
+      <form class="composer" id="note-form" autocomplete="off">
+        <textarea id="note-input" rows="1" placeholder="নতুন নোট লেখো… (Enter = নতুন লাইন, Ctrl+Enter = যোগ করো)" aria-label="নতুন নোট"></textarea>
+        <button class="primary" type="submit">যোগ করো</button>
+      </form>
+
+      <div class="list-head">
+        <h2>আমার নোট <span class="badge" id="count">0</span></h2>
+        <div class="head-actions">
+          <button class="ghost" type="button" id="sync">সিঙ্ক</button>
+          <button class="ghost" type="button" id="clear-done">সম্পন্ন মুছো</button>
+        </div>
+      </div>
+
+      <ul class="notes" id="note-list"></ul>
+      <p class="empty" id="empty">এখনো কিছু নেই — উপরে লিখে প্রথম নোট বানাও</p>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <section id="panel-skills" class="panel" role="tabpanel" aria-labelledby="tab-skills" hidden>
+      <div class="packs" id="packs" role="tablist" aria-label="নলেজ প্যাক"></div>
+
+      <div class="search">
+        <span aria-hidden="true">🔍</span>
+        <input id="search" type="search" placeholder="ফরমুলা / ধারণা / কীওয়ার্ড খুঁজো…" aria-label="খুঁজো" />
+      </div>
+
+      <div class="cats" id="cats"></div>
+      <p class="muted" id="result-count"></p>
+
+      <div class="skills-grid">
+        <ul class="skill-list" id="skill-list"></ul>
+        <article class="detail" id="skill-detail"></article>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <section id="panel-calc" class="panel calc" role="tabpanel" aria-labelledby="tab-calc" hidden>
+      <div class="calc-head">
+        <div>
+          <h2>বৈজ্ঞানিক ক্যালকুলেটর</h2>
+          <p class="muted">শারীরিক ক্যালকুলেটরের মতো — সব অফলাইনে, কোনো ডেটা বাইরে যায় না।</p>
+        </div>
+        <div class="calc-modes" role="group" aria-label="কোণ পরিমাপ">
+          <button type="button" class="calc-mode is-active" id="calc-deg" aria-pressed="true">DEG</button>
+          <button type="button" class="calc-mode" id="calc-rad" aria-pressed="false">RAD</button>
+        </div>
+      </div>
+
+      <div class="calc-shell">
+        <div class="calc-display" aria-live="polite">
+          <div class="calc-expr" id="calc-expr" data-empty="true">0</div>
+          <div class="calc-result" id="calc-result"></div>
+          <div class="calc-flags" id="calc-flags"></div>
+        </div>
+
+        <div class="calc-pad" id="calc-pad" role="group" aria-label="ক্যালকুলেটর কী"></div>
+
+        <div class="calc-foot">
+          <span class="calc-memory" id="calc-memory">M = 0</span>
+          <button type="button" class="ghost calc-copy" id="calc-copy">📋 ফলাফল কপি</button>
+        </div>
+
+        <div class="calc-history-head">
+          <h3>ইতিহাস</h3>
+          <button type="button" class="ghost" id="calc-history-clear">মুছো</button>
+        </div>
+        <div class="calc-history" id="calc-history"></div>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <section id="panel-tools" class="panel" role="tabpanel" aria-labelledby="tab-tools" hidden>
+      <div class="tool-head">
+        <h2>ডেভেলপার টুলস <span class="badge" id="tool-count">0</span></h2>
+        <p class="muted">সব অফলাইনে চলে — কোনো ডেটা বাইরে যায় না।</p>
+      </div>
+      <div class="tool-picker">
+        <label for="tool-search">টুল খুঁজো</label>
+        <input id="tool-search" type="search" placeholder="যেমন: base64, QR, JSON, PDF…" autocomplete="off" />
+        <label for="tool-select">টুল বাছো</label>
+        <select id="tool-select"></select>
+      </div>
+      <div id="tool-area" class="tool-area"></div>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <section id="panel-download" class="panel" role="tabpanel" aria-labelledby="tab-download" hidden>
+      <div class="dl-hero">
+        <div class="dl-hero-text">
+          <h2 id="dl-title">তোমার ডিভাইসের জন্য</h2>
+          <p class="muted" id="dl-sub">নিচের ফাইলটা নামিয়ে সোজা চালাও — কোনো ইনস্টলার বা অ্যাকাউন্ট লাগবে না।</p>
+        </div>
+        <a class="primary" id="dl-primary" href="https://github.com/iamtanzir/Digital-Note/releases/latest" rel="noopener">ডাউনলোড</a>
+      </div>
+
+      <button class="install-btn" id="install" type="button" hidden>📲 অ্যাপ হিসেবে ইনস্টল করো</button>
+
+      <ul class="dl-list" id="dl-list"></ul>
+
+      <div class="update-card" id="update-card" hidden>
+        <h3>অফলাইন অ্যাপ আপডেট</h3>
+        <p class="muted">
+          Android অ্যাপটা ইনস্টল করা থাকলে, নতুন ভার্সন এলে এখান থেকেই ডাউনলোড ও ইনস্টল করতে পারো।
+          Android আগে একবার অনুমতি চাইবে (Settings → Install unknown apps)।
+        </p>
+        <button class="primary" type="button" id="update-btn">আপডেট চেক করো</button>
+        <p class="muted update-status" id="update-status" role="status"></p>
+      </div>
+
+      <div class="dl-note">
+        <h3>কোনটা নামাবো?</h3>
+        <p class="muted">
+          পিসিতে <strong>.exe</strong> / <strong>Linux</strong> / <strong>macOS</strong> ফাইল, ফোনে
+          <strong>APK</strong> (Android) বা সাফারিতে খুলে <strong>Add to Home Screen</strong> (iPhone)।
+          iOS-এর জন্য আলাদা সাইন করা ফাইল দরকার হলে unsigned IPA দেওয়া আছে — সেটা নিজের Apple
+          অ্যাকাউন্ট দিয়ে সাইন করতে হয়।
+        </p>
+        <p class="muted">
+          সব ফাইলের চেকসাম: <a href="https://github.com/iamtanzir/Digital-Note/releases/latest/download/SHA256SUMS.txt" rel="noopener">SHA256SUMS.txt</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <section id="panel-sync" class="panel" role="tabpanel" aria-labelledby="tab-sync" hidden>
+      <div class="sync-hero">
+        <h2>🔄 ক্লাউড সিঙ্ক</h2>
+        <p class="muted">নিজের GitHub / Google / Microsoft অ্যাকাউন্টে নোট ও ডেটা ব্যাকআপ রাখো — যেকোনো ডিভাইস থেকে অ্যাক্সেস করো। কোনো সার্ভার নেই, ডেটা তোমারই অ্যাকাউন্টে থাকে।</p>
+      </div>
+
+      <div class="sync-providers" id="sync-providers"></div>
+
+      <div class="sync-status" id="sync-status"></div>
+
+      <div class="sync-actions">
+        <button class="primary" id="sync-push">⬆️ এখনই ব্যাকআপ নাও</button>
+        <button class="ghost" id="sync-pull">⬇️ রিস্টোর করো</button>
+        <button class="ghost" id="sync-disconnect">🔌 ডিসকানেক্ট</button>
+      </div>
+
+      <div class="sync-config" id="sync-config"></div>
+
+      <p class="muted sync-note">
+        🔒 OAuth টোকেন শুধু এই ডিভাইসের localStorage-এ থাকে। কোনো তৃতীয় পক্ষের সার্ভারে ডেটা যায় না।
+      </p>
+    </section>
+
+    <footer class="foot">
+      <p class="credit">
+        Developer: <a href="https://iamtanzir.github.io/" target="_blank" rel="noopener"><strong>Tanzir Ahmed</strong></a>
+      </p>
+      <p class="foot-links">
+        <a class="support" href="https://www.supportkori.com/tanzirahmed" target="_blank" rel="noopener">Support Developer</a>
+        <a href="https://github.com/iamtanzir/Digital-Note" target="_blank" rel="noopener">Source</a>
+        <a href="./LICENSE" target="_blank" rel="noopener">AGPL-3.0</a>
+      </p>
+    </footer>
+  </div>
+
+  <script src="./tools-extra.js?v=82a92b32"></script>
+  <script src="./calc.js?v=82a92b32"></script>
+  <script src="./qr.js?v=82a92b32"></script>
+  <script src="./sync.js?v=82a92b32"></script>
+  <script src="./app.js?v=82a92b32"></script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+{
+  "name": "এনভায়রনমেন্টাল ইঞ্জিনিয়ারিং",
+  "icon": "🌱",
+  "entries": [
+    {
+      "id": "bod",
+      "title": "Biochemical Oxygen Demand (BOD)",
+      "category": "পানি ও বর্জ্য পানি",
+      "syntax": "BOD = (D1 − D2)/P  (P = dilution factor)",
+      "description": "Microorganism-এর দ্বারা organic matter ভাঙতে ব্যবহৃত oxygen। 5-day BOD (BOD5) সবচেয়ে প্রচলিত।",
+      "example": "D1 = 8 mg/L, D2 = 3 mg/L, P = 0.2 → BOD = 25 mg/L",
+      "tags": ["bod", "oxygen", "wastewater"]
+    },
+    {
+      "id": "bod-rate",
+      "title": "BOD Reaction Rate",
+      "category": "পানি ও বর্জ্য পানি",
+      "syntax": "Lt = L0 (1 − e^(−k t)) · BODt = L0 − Lt",
+      "description": "Time-এর সঙ্গে BOD exertion। L0 = ultimate BOD, k = deoxygenation constant (base e)।",
+      "example": "L0 = 100 mg/L, k = 0.23/day, t = 5 day → BOD5 ≈ 68 mg/L",
+      "tags": ["bod rate", "deoxygenation", "ultimate bod"]
+    },
+    {
+      "id": "cod",
+      "title": "Chemical Oxygen Demand (COD)",
+      "category": "পানি ও বর্জ্য পানি",
+      "syntax": "COD = (Vblank − Vsample) × N × 8000 / Vsample",
+      "description": "Chemical oxidant দিয়ে oxidizable matter-এর oxygen demand। BOD/COD ratio biodegradability নির্দেশ করে।",
+      "example": "Titration difference 5 mL, N = 0.25, sample 20 mL → COD = 500 mg/L",
+      "tags": ["cod", "oxidation", "wastewater"]
+    },
+    {
+      "id": "do-saturation",
+      "title": "Dissolved Oxygen Saturation",
+      "category": "পানি ও বর্জ্য পানি",
+      "syntax": "DOsat ≈ 14.652 − 0.41022 T + 0.007991 T² − 0.000077774 T³  (mg/L, T °C)",
+      "description": "Temperature বাড়লে water-এ oxygen solubility কমে। Cold water বেশি DO ধরে রাখতে পারে।",
+      "example": "T = 20 °C → DOsat ≈ 9.0 mg/L",
+      "tags": ["dissolved oxygen", "saturation", "temperature"]
+    },
+    {
+      "id": "detention-time",
+      "title": "Hydraulic Detention Time",
+      "category": "পানি ও বর্জ্য পানি",
+      "syntax": "t = V/Q",
+      "description": "Treatment unit-এ water কতক্ষণ থাকে। V = tank volume, Q = flow rate।",
+      "example": "V = 500 m³, Q = 100 m³/h → t = 5 h",
+      "tags": ["detention time", "tank", "flow"]
+    },
+    {
+      "id": "overflow-rate",
+      "title": "Surface Overflow Rate",
+      "category": "পানি ও বর্জ্য পানি",
+      "syntax": "SOR = Q/A",
+      "description": "Settling tank-এর hydraulic loading। Particle settling velocity SOR-এর চেয়ে বেশি হলে settle হবে।",
+      "example": "Q = 1,000 m³/day, A = 250 m² → SOR = 4 m³/m²day",
+      "tags": ["overflow rate", "settling", "clarifier"]
+    },
+    {
+      "id": "stokes-law",
+      "title": "Stokes' Law (Particle Settling)",
+      "category": "পানি ও বর্জ্য পানি",
+      "syntax": "v = g (ρp − ρw) d²/(18 μ)",
+      "description": "Small spherical particle-এর terminal settling velocity। Laminar regime-এ প্রযোজ্য।",
+      "example": "d = 0.1 mm, ρp = 2650, ρw = 1000, μ = 0.001 → v = 9 mm/s",
+      "tags": ["stokes", "settling", "particle"]
+    },
+    {
+      "id": "chlorine-demand",
+      "title": "Chlorine Demand",
+      "category": "পানি ও বর্জ্য পানি",
+      "syntax": "Demand = Dose − Residual",
+      "description": "Water-এ oxidizable matter ও pathogen মেরে ফেলতে যে chlorine লাগে। Residual থাকলে disinfection নিশ্চিত।",
+      "example": "Dose 4 mg/L, residual 0.5 mg/L → demand 3.5 mg/L",
+      "tags": ["chlorine", "disinfection", "residual"]
+    },
+    {
+      "id": "ct-value",
+      "title": "CT Value (Disinfection)",
+      "category": "পানি ও বর্জ্য পানি",
+      "syntax": "CT = Concentration (mg/L) × contact time (min)",
+      "description": "Disinfection effectiveness-এর measure। Pathogen inactivation-এর জন্য নির্দিষ্ট CT প্রয়োজন।",
+      "example": "1 mg/L × 30 min = 30 mg·min/L",
+      "tags": ["ct", "disinfection", "contact time"]
+    },
+    {
+      "id": "hardness",
+      "title": "Water Hardness (as CaCO3)",
+      "category": "পানি ও বর্জ্য পানি",
+      "syntax": "Hardness (mg/L as CaCO3) = Ca²⁺(mg/L) × 2.5 + Mg²⁺ × 4.12",
+      "description": "Ca ও Mg ion-এর মোট concentration CaCO3 equivalent হিসেবে। Soft < 60, hard > 180 mg/L।",
+      "example": "Ca = 40, Mg = 12 → 100 + 49.4 = 149.4 mg/L",
+      "tags": ["hardness", "calcium", "magnesium"]
+    },
+    {
+      "id": "water-demand-env",
+      "title": "Water Demand Forecast",
+      "category": "পানি ও বর্জ্য পানি",
+      "syntax": "Pn = P0 (1 + r)^n",
+      "description": "Geometric population growth দিয়ে future water demand। r = growth rate, n = বছর।",
+      "example": "P0 = 100,000, r = 2.5%, n = 10 → 128,000",
+      "tags": ["water demand", "population", "forecast"]
+    },
+    {
+      "id": "sludge-age",
+      "title": "Sludge Retention Time (SRT)",
+      "category": "পানি ও বর্জ্য পানি",
+      "syntax": "SRT = (V X)/(Qw Xr + Qe Xe)",
+      "description": "Activated sludge process-এ biomass কতদিন tank-এ থাকে। SRT বাড়লে nitrification হয়।",
+      "example": "V = 1,000 m³, X = 3,000 mg/L, wasting 100 kg/day → SRT ≈ 30 day",
+      "tags": ["srt", "activated sludge", "biomass"]
+    },
+    {
+      "id": "fm-ratio",
+      "title": "Food-to-Microorganism Ratio",
+      "category": "পানি ও বর্জ্য পানি",
+      "syntax": "F/M = Q S0/(V X)",
+      "description": "Activated sludge-এ organic load ও biomass-এর অনুপাত। F/M কম হলে stable effluent।",
+      "example": "Q = 1,000 m³/day, S0 = 200 mg/L, V = 500 m³, X = 2,500 mg/L → 0.16/day",
+      "tags": ["f/m", "activated sludge", "organic load"]
+    },
+    {
+      "id": "settling-velocity",
+      "title": "Settling Basin Design",
+      "category": "পানি ও বর্জ্য পানি",
+      "syntax": "v = Q/A · t = V/Q",
+      "description": "Particle যে velocity-তে settle করলে পুরোপুরি অপসারিত হবে। Surface area বাড়ালে ভালো removal।",
+      "example": "Q = 500 m³/day, A = 100 m² → v = 5 m/day",
+      "tags": ["settling", "basin", "design"]
+    },
+    {
+      "id": "air-pollutant-concentration",
+      "title": "Air Pollutant Concentration",
+      "category": "বায়ু দূষণ",
+      "syntax": "C = (E × 10⁶)/(Q × 3600)  (mg/m³, E kg/h, Q m³/s)",
+      "description": "Stack emission থেকে ambient concentration estimate। Dilution ও dispersion আলাদাভাবে হিসাব করতে হয়।",
+      "example": "E = 2 kg/h, Q = 10 m³/s → C = 55.6 mg/m³",
+      "tags": ["air pollution", "concentration", "emission"]
+    },
+    {
+      "id": "gaussian-plume",
+      "title": "Gaussian Plume Model",
+      "category": "বায়ু দূষণ",
+      "syntax": "C = Q/(2π σy σz u) exp(−y²/2σy²)[exp(−(z−H)²/2σz²)+exp(−(z+H)²/2σz²)]",
+      "description": "Continuous point source থেকে pollutant dispersion। H = effective stack height, σ = dispersion coefficients।",
+      "example": "Ground level, centerline: C = Q/(π σy σz u)",
+      "tags": ["gaussian plume", "dispersion", "stack"]
+    },
+    {
+      "id": "emission-factor",
+      "title": "Emission Estimation",
+      "category": "বায়ু দূষণ",
+      "syntax": "E = A × EF × (1 − ER/100)",
+      "description": "Activity data ও emission factor দিয়ে pollutant emission। ER = control efficiency (%)।",
+      "example": "A = 1,000 t, EF = 5 kg/t, ER = 80% → E = 1,000 kg",
+      "tags": ["emission factor", "air", "control"]
+    },
+    {
+      "id": "air-fuel-ratio",
+      "title": "Stoichiometric Air-Fuel Ratio",
+      "category": "বায়ু দূষণ",
+      "syntax": "AFR = mass of air/mass of fuel",
+      "description": "Complete combustion-এর জন্য প্রয়োজনীয় air। Gasoline ≈ 14.7:1, diesel ≈ 14.5:1।",
+      "example": "14.7 kg air + 1 kg gasoline",
+      "tags": ["afr", "combustion", "fuel"]
+    },
+    {
+      "id": "sound-level",
+      "title": "Sound Pressure Level",
+      "category": "শব্দ দূষণ",
+      "syntax": "Lp = 20 log10(p/p0)  (p0 = 20 µPa)",
+      "description": "Sound-এর decibel level। 0 dB = hearing threshold, 120 dB = pain threshold।",
+      "example": "p = 0.2 Pa → Lp = 80 dB",
+      "tags": ["sound", "decibel", "noise"]
+    },
+    {
+      "id": "sound-addition",
+      "title": "Adding Sound Sources",
+      "category": "শব্দ দূষণ",
+      "syntax": "Ltotal = 10 log10(10^(L1/10) + 10^(L2/10) + …)",
+      "description": "একাধিক source-এর combined noise level। দুটি সমান source যোগ হলে +3 dB।",
+      "example": "60 dB + 60 dB = 63 dB",
+      "tags": ["noise", "addition", "decibel"]
+    },
+    {
+      "id": "sound-attenuation",
+      "title": "Distance Attenuation",
+      "category": "শব্দ দূষণ",
+      "syntax": "L2 = L1 − 20 log10(r2/r1)",
+      "description": "Free field-এ দূরত্ব বাড়লে sound level কমে। Distance দ্বিগুণ হলে −6 dB।",
+      "example": "r1 = 10 m, L1 = 80 dB, r2 = 40 m → L2 = 68 dB",
+      "tags": ["attenuation", "distance", "noise"]
+    },
+    {
+      "id": "runoff-rational",
+      "title": "Rational Runoff Method",
+      "category": "হাইড্রোলজি",
+      "syntax": "Q = C i A",
+      "description": "Small catchment-এর peak storm runoff। C = runoff coefficient, i = rainfall intensity, A = area।",
+      "example": "C = 0.7, i = 50 mm/h, A = 2 ha → Q = 0.7×0.05×20,000/3600 = 0.194 m³/s",
+      "tags": ["runoff", "rational method", "storm"]
+    },
+    {
+      "id": "time-of-concentration",
+      "title": "Time of Concentration",
+      "category": "হাইড্রোলজি",
+      "syntax": "Tc = 0.0195 L^0.77 S^(−0.385)  (Kirpich, min)",
+      "description": "Catchment-এর সবচেয়ে দূরের point থেকে water outlet-এ পৌঁছাতে সময়। Design storm duration = Tc।",
+      "example": "L = 1,000 m, S = 0.01 → Tc ≈ 23.4 min",
+      "tags": ["time of concentration", "kirpich", "catchment"]
+    },
+    {
+      "id": "rainfall-intensity",
+      "title": "Rainfall Intensity (IDF)",
+      "category": "হাইড্রোলজি",
+      "syntax": "i = a/(t + b)^n",
+      "description": "Duration ও return period-এর সঙ্গে rainfall intensity। IDF curve থেকে coefficient নেওয়া হয়।",
+      "example": "t = 30 min, a = 1,000, b = 10, n = 0.7 → i ≈ 76 mm/h",
+      "tags": ["rainfall", "idf", "intensity"]
+    },
+    {
+      "id": "landfill-volume",
+      "title": "Landfill Volume",
+      "category": "সোলিড ওয়েস্ট",
+      "syntax": "V = (P × w × t)/ρ + cover",
+      "description": "Landfill-এ required volume। P = population, w = waste generation, ρ = compacted density।",
+      "example": "P = 100,000, w = 0.5 kg/day, t = 365, ρ = 600 kg/m³ → 30,417 m³/year",
+      "tags": ["landfill", "solid waste", "volume"]
+    },
+    {
+      "id": "waste-generation",
+      "title": "Waste Generation Rate",
+      "category": "সোলিড ওয়েস্ট",
+      "syntax": "W = P × w × (1 − recycling rate)",
+      "description": "Municipal solid waste-এর daily generation। Recycling ও composting বাদ দিলে landfill load কমে।",
+      "example": "P = 50,000, w = 0.45 kg/day, recycling 20% → 18,000 kg/day",
+      "tags": ["waste", "generation", "recycling"]
+    },
+    {
+      "id": "compost-cn",
+      "title": "Compost C:N Ratio",
+      "category": "সোলিড ওয়েস্ট",
+      "syntax": "C:N = (M1 C1 + M2 C2)/(M1 N1 + M2 N2)",
+      "description": "Composting-এর ideal C:N ≈ 25–30:1। বেশি হলে decomposition ধীর, কম হলে nitrogen loss।",
+      "example": "Browns (C/N 60) 2 part + greens (C/N 15) 1 part → 45:1",
+      "tags": ["compost", "carbon nitrogen", "organic"]
+    },
+    {
+      "id": "biogas-yield",
+      "title": "Biogas Yield",
+      "category": "সোলিড ওয়েস্ট",
+      "syntax": "Vbiogas = VS × yield (m³/kg VS)",
+      "description": "Anaerobic digestion-এ biogas production। VS = volatile solids, yield সাধারণত 0.3–0.5 m³/kg VS।",
+      "example": "VS = 500 kg/day, yield 0.4 → 200 m³/day",
+      "tags": ["biogas", "anaerobic", "digestion"]
+    },
+    {
+      "id": "air-quality-index",
+      "title": "Air Quality Index (AQI)",
+      "category": "বায়ু দূষণ",
+      "syntax": "AQI = (Ihi − Ilo)/(Cchi − Clo) × (C − Clo) + Ilo",
+      "description": "Pollutant concentration-কে 0–500 scale-এ রূপান্তর। Sub-index-গুলোর মধ্যে সর্বোচ্চটি AQI।",
+      "example": "PM2.5 55 µg/m³ → AQI ≈ 150 (unhealthy)",
+      "tags": ["aqi", "air quality", "pm2.5"]
+    },
+    {
+      "id": "greenhouse-gas",
+      "title": "CO2 Equivalent",
+      "category": "বায়ু দূষণ",
+      "syntax": "CO2e = Activity × Emission factor × GWP",
+      "description": "Different greenhouse gas-কে CO2 equivalent-এ রূপান্তর। GWP: CH4 = 28, N2O = 265 (AR5)।",
+      "example": "1 t CH4 × 28 = 28 t CO2e",
+      "tags": ["ghg", "co2e", "gwp"]
+    }
+  ]
+}
