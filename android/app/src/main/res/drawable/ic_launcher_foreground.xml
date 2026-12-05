@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- White note card with the app's ruled lines, centred in the adaptive-icon
+     safe zone (card corners stay within a 66dp circle). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M37.2,28 H70.8 A4.2,4.2 0 0 1 75,32.2 V75.8 A4.2,4.2 0 0 1 70.8,80 H37.2 A4.2,4.2 0 0 1 33,75.8 V32.2 A4.2,4.2 0 0 1 37.2,28 Z" />
+    <path
+        android:fillColor="#4F46E5"
+        android:pathData="M42.1,40 H65.9 A2.1,2.1 0 0 1 65.9,44.2 H42.1 A2.1,2.1 0 0 1 42.1,40 Z" />
+    <path
+        android:fillColor="#4F46E5"
+        android:pathData="M42.1,48.5 H57.9 A2.1,2.1 0 0 1 57.9,52.7 H42.1 A2.1,2.1 0 0 1 42.1,48.5 Z" />
+    <path
+        android:fillColor="#4F46E5"
+        android:pathData="M42.1,57 H61.9 A2.1,2.1 0 0 1 61.9,61.2 H42.1 A2.1,2.1 0 0 1 42.1,57 Z" />
+    <path
+        android:fillColor="#818CF8"
+        android:pathData="M42.1,68 H48.9 A2.1,2.1 0 0 1 48.9,72.2 H42.1 A2.1,2.1 0 0 1 42.1,68 Z" />
+</vector>

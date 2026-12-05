@@ -192,6 +192,20 @@ jobs:
           unzip -l "$APK" | grep -q "assets/web/data/chemistry.json"
           unzip -l "$APK" | grep -q "assets/web/fonts/noto-sans-bengali-400.woff2"
           unzip -l "$APK" | grep "assets/web/" | head -n 5
+          # Launcher icon: without this the APK shows the stock Android robot
+          # both in the launcher and as the file icon in file managers.
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            unzip -l "$APK" | grep -q "res/mipmap-$density.*/ic_launcher.png"
+          done
+          # Confirm the compiled manifest actually points at that icon. aapt2
+          # ships with every modern build-tools; fall back to aapt if needed.
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools"
+          BADGING="$(find "$SDK" -name aapt2 | sort | tail -n1)"
+          if ! "$BADGING" dump badging "$APK" 2>/dev/null | grep -q "^application: .*icon='res/"; then
+            BADGING="$(find "$SDK" -name aapt | sort | tail -n1)"
+            "$BADGING" dump badging "$APK" | grep -q "^application: .*icon='res/"
+          fi
+          "$BADGING" dump badging "$APK" | grep -E "^(application|launchable-activity):"
         working-directory: android
 
       - name: Verify APK signature
@@ -259,6 +273,10 @@ jobs:
           test -f "$APP/dist/LICENSE"
           test -f "$APP/dist/data/math.json"
           test -f "$APP/dist/fonts/noto-sans-bengali-400.woff2"
+          # Springboard icon: compiled from Assets.xcassets/AppIcon.appiconset.
+          # Without it the home screen and the .ipa file icon are blank.
+          test -f "$APP/Assets.car"
+          plutil -p "$APP/Info.plist" | grep -q "AppIcon"
         working-directory: ios
 
       - name: Package unsigned IPA

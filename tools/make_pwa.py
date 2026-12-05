@@ -38,9 +38,13 @@ def _rounded(x, y, x0, y0, x1, y1, r):
     return (x - cx) ** 2 + (y - cy) ** 2 <= r * r
 
 
-def _pixel(x, y, s, rounded=True):
+def _pixel(x, y, s, rounded=True, circle=False):
     """Colour of the icon at a point, s = icon size in device pixels."""
-    if rounded and not _rounded(x, y, 0, 0, s - 1, s - 1, 0.22 * s):
+    if circle:
+        centre = (s - 1) / 2
+        if (x - centre) ** 2 + (y - centre) ** 2 > (s / 2) ** 2:
+            return (0, 0, 0, 0)
+    elif rounded and not _rounded(x, y, 0, 0, s - 1, s - 1, 0.22 * s):
         return (0, 0, 0, 0)
 
     # Vertical gradient background.
@@ -66,10 +70,15 @@ def _pixel(x, y, s, rounded=True):
     return colour
 
 
-def _icon(size: int, rounded: bool = True) -> bytes:
-    ss = 2  # supersampling factor for smooth edges
+def _icon(size: int, rounded: bool = True, circle: bool = False, rgb: bool = False) -> bytes:
+    """PNG bytes for one icon.
+
+    `rgb=True` writes an opaque RGB PNG with no alpha channel, which is what
+    App Store icons must be (iOS applies its own corner mask).
+    """
+    ss = 2 if size <= 640 else 1  # supersampling; the 1024px icon is big enough
     big = size * ss
-    rows = [[_pixel(x, y, big, rounded) for x in range(big)] for y in range(big)]
+    rows = [[_pixel(x, y, big, rounded, circle) for x in range(big)] for y in range(big)]
 
     raw = bytearray()
     for y in range(size):
@@ -85,7 +94,9 @@ def _icon(size: int, rounded: bool = True) -> bytes:
                     a += pa
             n = ss * ss
             if a == 0:
-                raw.extend((0, 0, 0, 0))
+                raw.extend((0, 0, 0) if rgb else (0, 0, 0, 0))
+            elif rgb:
+                raw.extend((r // a, g // a, b // a))
             else:
                 raw.extend((r // a, g // a, b // a, a // n))
 
@@ -93,7 +104,7 @@ def _icon(size: int, rounded: bool = True) -> bytes:
         return (struct.pack(">I", len(data)) + tag + data
                 + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF))
 
-    ihdr = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
+    ihdr = struct.pack(">IIBBBBB", size, size, 8, 2 if rgb else 6, 0, 0, 0)
     return (b"\x89PNG\r\n\x1a\n"
             + chunk(b"IHDR", ihdr)
             + chunk(b"IDAT", zlib.compress(bytes(raw), 9))

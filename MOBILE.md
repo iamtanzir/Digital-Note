@@ -25,7 +25,12 @@ android/
    └─ src/main/
       ├─ AndroidManifest.xml
       ├─ java/com/example/digitalnote/MainActivity.kt
-      ├─ res/values/styles.xml
+      ├─ res/
+      │  ├─ mipmap-*/ic_launcher.png       <- লঞ্চার আইকন (৫ ডেনসিটি)
+      │  ├─ mipmap-*/ic_launcher_round.png
+      │  ├─ mipmap-anydpi-v26/ic_launcher.xml   <- adaptive icon
+      │  ├─ drawable/ic_launcher_{back,fore}ground.xml
+      │  └─ values/styles.xml
       └─ assets/web/          <- web/dist/* এখানে কপি হয় (CI করে)
          └─ .gitkeep
 
@@ -34,10 +39,30 @@ ios/
 └─ DigitalNote/
    ├─ DigitalNoteApp.swift  # SwiftUI @main + WKWebView
    ├─ LocalSchemeHandler.swift  # app:// URL scheme -> bundle dist/
+   ├─ Assets.xcassets/AppIcon.appiconset/   <- আইকন (iPhone/iPad/1024)
    ├─ Info.plist
    └─ dist/                 <- web/dist/* এখানে কপি হয় (CI করে)
       └─ .gitkeep
 ```
+
+## আইকন
+
+দুটো শেলের আইকন একই ডিজাইন থেকে আসে (PWA-র নোট-কার্ড আইকন) এবং রিপোতে
+কমিট করা থাকে — তাই সাধারণ বিল্ডে Python লাগে না। ডিজাইন বদলালে একবার চালাও:
+
+```powershell
+python tools\make_native_icons.py
+```
+
+- **Android**: ৫টি ডেনসিটিতে PNG (`ic_launcher`, `ic_launcher_round`) + adaptive icon
+  (১০৮dp ব্যাকগ্রাউন্ড গ্রেডিয়েন্ট + ফোরগ্রাউন্ড ভেক্টর, ৬৬dp safe zone-এর ভেতরে)।
+  `AndroidManifest.xml`-এ `android:icon`/`android:roundIcon` সেট করা।
+- **iOS**: `Assets.xcassets/AppIcon.appiconset` (iPhone + iPad + 1024px, আলফা ছাড়া
+  opaque PNG), `project.yml`-এ `ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon`।
+
+আইকন না থাকলে Android ডিফল্ট সবুজ রোবট আর iOS সাদা খালি বর্গ দেখায় — ফাইল ম্যানেজারেও
+APK/IPA ফাইলের পাশে ওই একই ভুল আইকন দেখা যায়। CI এখন যাচাই করে APK-তে প্রতিটি
+`res/mipmap-*/ic_launcher.png` আছে এবং IPA-তে `Assets.car` + `AppIcon` আছে।
 
 ## CORS এড়ানোর কৌশল
 
