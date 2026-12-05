@@ -6,7 +6,6 @@
          asks the user to confirm. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Required on API 28+ to let the app fire the install intent; still
          gated by the per-app "install unknown apps" user toggle. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />

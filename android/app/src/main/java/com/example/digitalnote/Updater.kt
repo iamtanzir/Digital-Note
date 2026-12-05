@@ -3,7 +3,6 @@ package com.example.digitalnote
 import android.app.DownloadManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -301,7 +300,6 @@ class Updater(private val activity: androidx.appcompat.app.AppCompatActivity) {
                     return@execute
                 }
                 emit("download", mapOf("status" to "installing"))
-                notifyUpdateReady()
                 launchInstaller(file)
             } catch (e: Exception) {
                 emit("download", mapOf("status" to "error", "message" to (e.message ?: "verify failed")))
@@ -390,32 +388,6 @@ class Updater(private val activity: androidx.appcompat.app.AppCompatActivity) {
         emit("install", mapOf("status" to "launched"))
     }
 
-    private fun notifyUpdateReady() {
-        try {
-            val file = updateFile()
-            val uri = FileProvider.getUriForFile(activity, activity.packageName + PROVIDER_AUTHORITY_SUFFIX, file)
-            val intent = Intent(Intent.ACTION_VIEW)
-                .setDataAndType(uri, "application/vnd.android.package-archive")
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            val pending = PendingIntent.getActivity(
-                activity, 0, intent,
-                if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT else PendingIntent.FLAG_UPDATE_CURRENT
-            )
-            val nm = activity.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                android.app.Notification.Builder(activity, CHANNEL_ID)
-            } else {
-                @Suppress("DEPRECATION") android.app.Notification.Builder(activity)
-            }
-            builder.setContentTitle("নতুন Digital Note ডাউনলোড হয়েছে")
-                .setContentText("ইনস্টল করতে চাপো")
-                .setSmallIcon(activity.applicationInfo.icon)
-                .setContentIntent(pending)
-                .setAutoCancel(true)
-            nm.notify(1001, builder.build())
-        } catch (_: Exception) { /* notification is best-effort */ }
-    }
 
     private fun createChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
