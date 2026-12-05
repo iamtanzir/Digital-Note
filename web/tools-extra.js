@@ -37,7 +37,7 @@
 
   add("Text", "x-remove-line-numbers", "Remove Line Numbers", "🔢", [text("১. লাইন\n২. লাইন…")], [{ label: "নম্বর মুছো", run: (v) => NL(v.text).map((l) => l.replace(/^\s*\d+[.)\]]?\s*/, "")).join("\n") }]);
 
-  add("Text", "x-find-replace", "Find & Replace", "🔁", [text("টেক্সট…"), field("find", "যা খুঁজবে"), field("replace", "যা বসাবে")], [{ label: "রিপ্লেস", run: (v) => v.text.split(v.find).join(v.replace || "") }]);
+  add("Text", "x-find-replace", "Find & Replace", "🔁", [text("টেক্সট…"), field("find", "যা খুঁজবে"), field("replace", "যা বসাবে")], [{ label: "রিপ্লেস", run: (v) => v.find ? v.text.split(v.find).join(v.replace || "") : v.text }]);
 
   add("Text", "x-duplicate-text", "Text Duplicator", "📑", [text("টেক্সট…"), field("count", "কতবার (ডিফল্ট ২)")], [{ label: "ডুপ্লিকেট", run: (v) => Array(Math.max(1, n(v.count, 2))).fill(v.text).join("\n") }]);
 
@@ -135,7 +135,7 @@
   /* ---------------------------------------------------------------- String */
   add("String", "x-str-reverse", "String Reverser", "🔄", [one("টেক্সট…")], [{ label: "উল্টাও", run: (v) => [...v.text].reverse().join("") }]);
 
-  add("String", "x-str-count", "Occurrence Counter", "🔢", [text("টেক্সট…"), field("find", "যা গুনবে")], [{ label: "গণনা", run: (v) => String(v.text.split(v.find).length - 1) }]);
+  add("String", "x-str-count", "Occurrence Counter", "🔢", [text("টেক্সট…"), field("find", "যা গুনবে")], [{ label: "গণনা", run: (v) => v.find ? String(v.text.split(v.find).length - 1) : "0" }]);
 
   add("String", "x-str-remove", "Remove Substring", "🗑️", [text("টেক্সট…"), field("remove", "যা মুছবে")], [{ label: "মুছো", run: (v) => v.text.split(v.remove).join("") }]);
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Where Updater.kt puts the downloaded APK before handing it to
+         Android's package installer. -->
+    <external-files-path name="downloads" path="Download/" />
+    <files-path name="root" path="." />
+    <cache-path name="cache" path="." />
+</paths>

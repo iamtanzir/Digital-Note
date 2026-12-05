@@ -66,8 +66,7 @@
     const src = String(source)
       .replace(/×/g, "*")
       .replace(/÷/g, "/")
-      .replace(/−|–|—/g, "-")
-      .replace(/π/g, "π");
+      .replace(/−|–|—/g, "-");
     const tokens = [];
     let i = 0;
 
@@ -604,9 +603,9 @@
     /* --------------------------------------------------------------- actions */
 
     function currentValue() {
-      if (!state.expr) return 0;
+      if (!state.expr) return null;
       const value = rawValue(state.expr, state.mode);
-      return value === null ? 0 : value;
+      return value === null ? null : value;
     }
 
     function setExpr(next, options) {

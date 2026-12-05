@@ -18,7 +18,6 @@
 /android/build/
 /android/app/build/
 /android/local.properties
-/android/app/digitalnote.keystore
 /android/.idea/
 /android/*.iml
 /android/gradle/wrapper/gradle-wrapper.jar

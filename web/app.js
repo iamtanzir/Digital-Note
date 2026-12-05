@@ -16,7 +16,6 @@
       label: "Windows 10/11 (64-bit)",
       logo: "logos/windows.svg",
       file: "DigitalNote-Windows-x64.exe",
-      size: "3.8 MB",
       hint: "ডাবল-ক্লিক করো। SmartScreen সতর্কতা দেখালে More info → Run anyway।",
     },
     {
@@ -24,7 +23,6 @@
       label: "macOS (Intel + Apple Silicon)",
       logo: "logos/apple.svg",
       file: "DigitalNote-macOS-universal",
-      size: "8.8 MB",
       hint: "প্রথমবার right-click → Open, অথবা টার্মিনালে chmod +x করে চালাও।",
     },
     {
@@ -32,7 +30,6 @@
       label: "Linux (64-bit)",
       logo: "logos/linux.svg",
       file: "DigitalNote-Linux-x64",
-      size: "9.7 MB",
       hint: "chmod +x DigitalNote-Linux-x64 && ./DigitalNote-Linux-x64",
     },
     {
@@ -40,7 +37,6 @@
       label: "Android (APK)",
       logo: "logos/android.svg",
       file: "DigitalNote-Android.apk",
-      size: "3.9 MB",
       hint: "অজানা সোর্স থেকে ইনস্টলের অনুমতি দিয়ে ইনস্টল করো।",
     },
     {
@@ -48,7 +44,6 @@
       label: "iPhone / iPad (iOS)",
       logo: "logos/apple.svg",
       file: "DigitalNote-iOS-unsigned.ipa",
-      size: "1.4 MB",
       hint: "সাইন করা দরকার (Sideloadly/AltStore)। অথবা সাফারিতে এই সাইটটাই Add to Home Screen করো — সবচেয়ে সহজ।",
     },
   ];
@@ -104,6 +99,9 @@
     const ua = navigator.userAgent;
     if (/Android/i.test(ua)) return "Android";
     if (/iPhone|iPad|iPod/i.test(ua)) return "iOS";
+    // iPadOS 13+ reports a desktop "Macintosh" user agent; only the touch
+    // count tells it apart from a real Mac (which has none).
+    if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return "iOS";
     if (/Windows/i.test(ua)) return "Windows";
     if (/Mac OS X|Macintosh/i.test(ua)) return "macOS";
     if (/Linux/i.test(ua)) return "Linux";
@@ -130,7 +128,7 @@
 
     if (match) {
       $("dl-title").textContent = `তোমার ${match.label}-এর জন্য`;
-      $("dl-sub").textContent = `${match.file} · ${match.size} — ${match.hint}`;
+      $("dl-sub").textContent = `${match.file} — ${match.hint}`;
       $("dl-primary").href = RELEASES + match.file;
     } else {
       $("dl-title").textContent = "সব ডিভাইসের জন্য ডাউনলোড";
@@ -154,7 +152,7 @@
       const text = el("div", "dl-text");
       text.append(
         el("strong", "", platform.label),
-        el("small", "", `${platform.file} · ${platform.size}`)
+        el("small", "", platform.file)
       );
       info.append(logo, text);
 
@@ -165,6 +163,8 @@
       li.append(info, link);
       list.append(li);
     }
+
+    renderUpdateCard();
   }
 
   function wireInstallPrompt() {
@@ -190,6 +190,130 @@
       setStatus("অ্যাপ ইনস্টল হয়েছে · এখন অফলাইনেও চলবে");
     });
   }
+
+  /* ------------------------------------------------------- android update */
+
+  // The Android shell exposes `AndroidUpdater` (see Updater.kt). The native
+  // side downloads the APK and hands it to Android's package installer:
+  // silent installs are impossible without root, and the Play Protect warning
+  // cannot be bypassed from inside the app, so the UI explains it instead.
+  const updateState = { info: null, busy: false };
+
+  const androidUpdater = () => window.AndroidUpdater || null;
+
+  function androidVersion() {
+    const updater = androidUpdater();
+    if (!updater) return null;
+    try { return JSON.parse(updater.version()); } catch (_) { return null; }
+  }
+
+  function setUpdateStatus(text) {
+    const node = $("update-status");
+    if (node) node.textContent = text;
+  }
+
+  function renderUpdateCard() {
+    const card = $("update-card");
+    if (!card) return;
+    const updater = androidUpdater();
+    card.hidden = !updater;
+    if (!updater) return;
+    const btn = $("update-btn");
+    if (btn) {
+      btn.disabled = updateState.busy;
+      btn.textContent = updateState.busy ? "ডাউনলোড হচ্ছে…" : "আপডেট চেক করো";
+      if (!btn._wired) {
+        btn._wired = true;
+        btn.addEventListener("click", () => {
+          if (updateState.busy) return;
+          setUpdateStatus("চেক করা হচ্ছে…");
+          updater.checkNow();
+        });
+      }
+    }
+  }
+
+  function startUpdate() {
+    const updater = androidUpdater();
+    if (!updater || updateState.busy) return;
+    updateState.busy = true;
+    setUpdateStatus("ডাউনলোড শুরু হচ্ছে…");
+    renderUpdateCard();
+    updater.downloadAndInstall();
+  }
+
+  async function offerUpdate(info) {
+    if (modalCount > 0) return; // never stack dialogs
+    const local = androidVersion();
+    const ok = await openModal({
+      title: "নতুন আপডেট পাওয়া গেছে",
+      message:
+        `ভার্সন ${info.versionName} পাওয়া গেছে (তোমার কাছে ${local ? local.versionName : "পুরোনো ভার্সন"})।\n\n` +
+        "ইনস্টল করার সময় Android \"অজানা অ্যাপ\" বা Play Protect সতর্কতা দেখাতে পারে — " +
+        "More details → Install anyway চাপলে ইনস্টল হবে।",
+      okLabel: "ডাউনলোড ও ইনস্টল",
+      withCancel: true,
+    });
+    if (ok) startUpdate();
+  }
+
+  // Called from the native side (Updater.kt) via evaluateJavascript.
+  window.DN_AndroidUpdate = (data) => {
+    if (!data) return;
+    if (data.type === "check") {
+      if (data.status === "available") {
+        updateState.info = data;
+        setUpdateStatus(`নতুন ভার্সন ${data.versionName} পাওয়া গেছে`);
+        renderUpdateCard();
+        offerUpdate(data);
+        return;
+      }
+      updateState.info = null;
+      const local = androidVersion();
+      setUpdateStatus(
+        data.status === "current"
+          ? `সর্বশেষ ভার্সন চলছে${local ? " · " + local.versionName : ""}`
+          : "চেক করা যায়নি: " + (data.message || "নেটওয়ার্ক নেই")
+      );
+      renderUpdateCard();
+      return;
+    }
+    if (data.type === "download") {
+      if (data.status === "progress") {
+        setUpdateStatus("ডাউনলোড হচ্ছে… " + data.percent + "%");
+      } else if (data.status === "installing") {
+        updateState.busy = false;
+        setUpdateStatus("ইনস্টলার খুলছে — ইনস্টল চাপো");
+        renderUpdateCard();
+        setStatus("Android ইনস্টলার খুলেছে · ইনস্টল চাপো");
+      } else if (data.status === "current") {
+        updateState.busy = false;
+        setUpdateStatus("ইতিমধ্যে সর্বশেষ ভার্সন আছে");
+        renderUpdateCard();
+      } else {
+        updateState.busy = false;
+        setUpdateStatus("আপডেট ব্যর্থ: " + (data.message || "অজানা সমস্যা"));
+        renderUpdateCard();
+        showAlert("❌ আপডেট হয়নি: " + (data.message || "অজানা সমস্যা"));
+      }
+      return;
+    }
+    if (data.type === "install" && data.status === "permission") {
+      updateState.busy = false;
+      renderUpdateCard();
+      setUpdateStatus("ইনস্টল করার অনুমতি দরকার");
+      openModal({
+        title: "ইনস্টল অনুমতি দাও",
+        message:
+          "Android-কে বলতে হবে এই অ্যাপ যেন APK ইনস্টল করতে পারে।\n\n" +
+          "Settings → Install unknown apps → Digital Note → Allow চালু করো, তারপর আবার ইনস্টল চাপো।",
+        okLabel: "সেটিংস খোলো",
+      }).then(() => {
+        const updater = androidUpdater();
+        if (updater) updater.openInstallSettings();
+      });
+    }
+  };
 
   /* ------------------------------------------------------------ notes */
 
@@ -626,6 +750,16 @@
   }
 
   let toolsBound = false;
+  // Cleanup (timers, intervals) for the tool currently mounted in the area.
+  // Without it, switching away from the pomodoro/stopwatch left intervals
+  // running forever against detached DOM nodes.
+  let toolCleanup = null;
+
+  function stopToolTimers() {
+    if (!toolCleanup) return;
+    try { toolCleanup(); } catch (_) { /* tool already gone */ }
+    toolCleanup = null;
+  }
 
   function renderTools() {
     const select = $("tool-select");
@@ -679,6 +813,7 @@
   }
 
   function renderToolArea() {
+    stopToolTimers();
     const area = $("tool-area");
     area.textContent = "";
     const fn = TOOL_RENDERERS[toolsState.active];
@@ -953,10 +1088,19 @@
     btn.addEventListener("click", () => {
       const n = Math.max(4, Math.min(64, parseInt(len.value, 10) || 16));
       const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+";
+      // Rejection sampling: `random % chars.length` would favour the first
+      // 256 % 76 characters. Values above the largest multiple are discarded.
+      const limit = 256 - (256 % chars.length);
+      const buf = new Uint8Array(64);
       let p = "";
-      const arr = new Uint32Array(n);
-      crypto.getRandomValues(arr);
-      for (let i = 0; i < n; i++) p += chars[arr[i] % chars.length];
+      while (p.length < n) {
+        crypto.getRandomValues(buf);
+        for (const b of buf) {
+          if (b >= limit) continue;
+          p += chars[b % chars.length];
+          if (p.length === n) break;
+        }
+      }
       out.textContent = p;
       out.classList.remove("is-error");
     });
@@ -1844,8 +1988,9 @@
     const out = el("pre", "tool-output", "");
     const btn = el("button", "primary", "জেনারেট");
     btn.addEventListener("click", () => {
-      const lo = parseInt(min.value, 10), hi = parseInt(max.value, 10), n = Math.max(1, Math.min(100, parseInt(count.value, 10) || 5));
-      if (isNaN(lo) || isNaN(hi)) { out.textContent = "❌ সংখ্যা দাও"; out.classList.add("is-error"); return; }
+      const lo0 = parseInt(min.value, 10), hi0 = parseInt(max.value, 10), n = Math.max(1, Math.min(100, parseInt(count.value, 10) || 5));
+      if (isNaN(lo0) || isNaN(hi0)) { out.textContent = "❌ সংখ্যা দাও"; out.classList.add("is-error"); return; }
+      const lo = Math.min(lo0, hi0), hi = Math.max(lo0, hi0);
       const nums = [];
       for (let i = 0; i < n; i++) nums.push(Math.floor(Math.random() * (hi - lo + 1)) + lo);
       out.textContent = nums.join(", ");
@@ -2086,6 +2231,7 @@
     btn.addEventListener("click", () => {
       const p = parseFloat(input.value);
       if (isNaN(p)) { out.textContent = "❌ সংখ্যা দাও"; out.classList.add("is-error"); return; }
+      if (p < 0 || p > 100) { out.textContent = "❌ শতকরা ০ থেকে ১০০ এর মধ্যে দাও"; out.classList.add("is-error"); return; }
       let grade, gpa;
       if (p >= 80) { grade = "A+"; gpa = 5; }
       else if (p >= 70) { grade = "A"; gpa = 4.5; }
@@ -2120,19 +2266,26 @@
     const out = el("pre", "tool-output", "25:00");
     const btn = el("button", "primary", "শুরু");
     let remaining = 25 * 60;
+    let interval = null;
+    const stop = () => {
+      if (interval) clearInterval(interval);
+      interval = null;
+      btn.textContent = "শুরু";
+    };
+    toolCleanup = stop;
     btn.addEventListener("click", () => {
-      if (pomodoroInterval) { clearInterval(pomodoroInterval); pomodoroInterval = null; btn.textContent = "শুরু"; return; }
+      if (interval) { stop(); return; }
       btn.textContent = "থামাও";
-      pomodoroInterval = setInterval(() => {
+      interval = setInterval(() => {
         remaining--;
         const m = String(Math.floor(remaining / 60)).padStart(2, "0");
         const s = String(remaining % 60).padStart(2, "0");
         out.textContent = m + ":" + s;
-        if (remaining <= 0) { clearInterval(pomodoroInterval); pomodoroInterval = null; btn.textContent = "শুরু"; remaining = 25 * 60; out.textContent = "⏰ সময় শেষ!"; }
+        if (remaining <= 0) { stop(); remaining = 25 * 60; out.textContent = "⏰ সময় শেষ!"; }
       }, 1000);
     });
     const resetBtn = el("button", "ghost", "রিসেট");
-    resetBtn.addEventListener("click", () => { if (pomodoroInterval) { clearInterval(pomodoroInterval); pomodoroInterval = null; } remaining = 25 * 60; out.textContent = "25:00"; btn.textContent = "শুরু"; });
+    resetBtn.addEventListener("click", () => { stop(); remaining = 25 * 60; out.textContent = "25:00"; });
     return toolCard(el("h3", "", "Pomodoro Timer"), btn, resetBtn, out);
   }
 
@@ -2141,8 +2294,15 @@
     const startBtn = el("button", "primary", "শুরু");
     const resetBtn = el("button", "ghost", "রিসেট");
     let t0 = 0, elapsed = 0, running = false, iv = null;
+    const stop = () => {
+      if (iv) clearInterval(iv);
+      iv = null;
+      running = false;
+      startBtn.textContent = "শুরু";
+    };
+    toolCleanup = stop;
     startBtn.addEventListener("click", () => {
-      if (running) { running = false; clearInterval(iv); startBtn.textContent = "শুরু"; return; }
+      if (running) { stop(); return; }
       running = true; t0 = Date.now() - elapsed; startBtn.textContent = "থামাও";
       iv = setInterval(() => {
         elapsed = Date.now() - t0;
@@ -2152,7 +2312,7 @@
         out.textContent = h + ":" + m + ":" + s;
       }, 250);
     });
-    resetBtn.addEventListener("click", () => { if (iv) clearInterval(iv); running = false; elapsed = 0; out.textContent = "00:00:00"; startBtn.textContent = "শুরু"; });
+    resetBtn.addEventListener("click", () => { stop(); elapsed = 0; out.textContent = "00:00:00"; });
     return toolCard(el("h3", "", "Stopwatch & Timer"), startBtn, resetBtn, out);
   }
 
@@ -2434,8 +2594,8 @@
     input.type = "file"; input.accept = "image/*";
     const out = el("div", "tool-output", "");
     const btn = el("button", "primary", "PDF বানাও");
-    let currentImg = null, currentFile = null;
-    input.addEventListener("change", () => loadImageFile(input, (img, file) => { currentImg = img; currentFile = file; out.textContent = "লোড হয়েছে: " + img.width + "×" + img.height; }));
+    let currentImg = null;
+    input.addEventListener("change", () => loadImageFile(input, (img) => { currentImg = img; out.textContent = "লোড হয়েছে: " + img.width + "×" + img.height; }));
     btn.addEventListener("click", () => {
       if (!currentImg) { out.textContent = "❌ ছবি দাও"; out.classList.add("is-error"); return; }
       const canvas = document.createElement("canvas");
@@ -2444,26 +2604,52 @@
       const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
       const base64 = dataUrl.split(",")[1];
       const w = currentImg.width, h = currentImg.height;
-      // Minimal PDF with one JPEG image.
       const imgBytes = atob(base64);
-      let pdf = "%PDF-1.4\n";
+
+      // Build the PDF as binary, not string. `imgBytes` holds bytes >= 0x80
+      // for any real photo, and appending them to a JS string produces UTF-8
+      // on Blob (every such byte becomes two bytes) while /Length still
+      // counted one — corrupting the image stream. Offsets are therefore
+      // tracked in BYTES, not string characters. Page size is points at 72/in
+      // with a light downscale so photos aren't enormous.
+      const parts = [];
+      let total = 0;
       const offsets = [];
-      function obj(body) { offsets.push(pdf.length); pdf += body + "\n"; return offsets.length; }
+      const push = (s) => {
+        const chunk = new TextEncoder().encode(s);
+        parts.push(chunk);
+        total += chunk.length;
+      };
+      const obj = (body) => {
+        offsets.push(total);
+        push(body + "\n");
+      };
+
+      // Page size in points at 72 dpi, capped so big photos stay sane.
+      const scale = Math.min(1, 612 / w, 792 / h);
+      const pw = Math.max(1, Math.round(w * scale));
+      const ph = Math.max(1, Math.round(h * scale));
+
+      push("%PDF-1.4\n");
       obj("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj");
       obj("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj");
-      obj("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + w + " " + h + "] /Contents 4 0 R /Resources << /XObject << /Im0 5 0 R >> >> >>\nendobj");
-      const stream = "q " + w + " 0 0 " + h + " 0 0 cm /Im0 Do Q";
+      obj("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pw + " " + ph + "] /Contents 4 0 R /Resources << /XObject << /Im0 5 0 R >> >> >>\nendobj");
+      const stream = "q " + pw + " 0 0 " + ph + " 0 0 cm /Im0 Do Q";
       obj("4 0 obj\n<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream\nendobj");
-      offsets.push(pdf.length);
-      const imgObjNum = 5;
-      pdf += imgObjNum + " 0 obj\n<< /Type /XObject /Subtype /Image /Width " + w + " /Height " + h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + imgBytes.length + " >>\nstream\n";
-      pdf += imgBytes;
-      pdf += "\nendstream\nendobj\n";
-      const xrefPos = pdf.length;
-      pdf += "xref\n0 " + (offsets.length + 1) + "\n0000000000 65535 f \n";
-      for (const off of offsets) pdf += String(off).padStart(10, "0") + " 00000 n \n";
-      pdf += "trailer\n<< /Size " + (offsets.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF";
-      const blob = new Blob([pdf], { type: "application/pdf" });
+      offsets.push(total);
+      push("5 0 obj\n<< /Type /XObject /Subtype /Image /Width " + w + " /Height " + h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + imgBytes.length + " >>\nstream\n");
+      const imgChunk = new Uint8Array(imgBytes.length);
+      for (let i = 0; i < imgBytes.length; i++) imgChunk[i] = imgBytes.charCodeAt(i);
+      parts.push(imgChunk);
+      total += imgChunk.length;
+      push("\nendstream\nendobj\n");
+      const xrefPos = total;
+      let tail = "xref\n0 " + (offsets.length + 1) + "\n0000000000 65535 f \n";
+      for (const off of offsets) tail += String(off).padStart(10, "0") + " 00000 n \n";
+      tail += "trailer\n<< /Size " + (offsets.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF";
+      push(tail);
+
+      const blob = new Blob(parts, { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
       out.textContent = "";
       const link = el("a", "ghost", "ডাউনলোড (PDF)");
@@ -2903,9 +3089,11 @@
   // trigger on close, Escape to dismiss and a Tab trap. (Previously the
   // overlay had no role and a screen reader announced nothing.)
   let modalSeq = 0;
+  let modalCount = 0;
 
   function openModal(opts) {
     return new Promise((resolve) => {
+      modalCount += 1;
       const titleId = "modal-title-" + (++modalSeq);
       const overlay = el("div", "modal-overlay");
       overlay.setAttribute("role", "dialog");
@@ -2927,7 +3115,7 @@
       }
 
       const actions = el("div", "modal-actions");
-      const cancel = opts.withInput ? el("button", "ghost", "বাতিল") : null;
+      const cancel = opts.withInput || opts.withCancel ? el("button", "ghost", "বাতিল") : null;
       const ok = el("button", "primary", opts.okLabel || "ঠিক আছে");
       if (cancel) actions.append(cancel, ok);
       else actions.append(ok);
@@ -2940,6 +3128,7 @@
       const finish = (value) => {
         if (done) return;
         done = true;
+        modalCount -= 1;
         document.removeEventListener("keydown", onKey, true);
         overlay.remove();
         if (prevFocus && typeof prevFocus.focus === "function") {
@@ -2958,7 +3147,7 @@
             if (e.target === input) { e.preventDefault(); finish(input.value); }
           } else if (e.target === overlay || e.target === card || e.target === document.body) {
             e.preventDefault();
-            finish();
+            finish(opts.withCancel ? true : undefined);
           }
           return;
         }
@@ -2974,7 +3163,7 @@
       };
 
       if (cancel) cancel.addEventListener("click", () => finish(null));
-      ok.addEventListener("click", () => finish(input ? input.value : undefined));
+      ok.addEventListener("click", () => finish(input ? input.value : opts.withCancel ? true : undefined));
       overlay.addEventListener("click", (e) => { if (e.target === overlay) finish(null); });
       document.addEventListener("keydown", onKey, true);
 
@@ -3002,6 +3191,7 @@
   /* ------------------------------------------------------------ wiring */
 
   function switchTab(name) {
+    if (name !== "tools") stopToolTimers();
     for (const tab of document.querySelectorAll(".tab")) {
       const active = tab.dataset.tab === name;
       tab.classList.toggle("is-active", active);
@@ -3016,7 +3206,14 @@
     $("panel-sync").hidden = name !== "sync";
 
     if (name === "notes") setStatus("নোট মোড · সব ডেটা অফলাইনে সংরক্ষিত");
-    else if (name === "skills") setStatus("স্কিলস মোড · ২০টি প্যাক · ৬০৪ ফরমুলা");
+    else if (name === "skills") {
+      const entries = skills.packs.reduce((sum, pack) => sum + ((pack.entries || []).length), 0);
+      setStatus(
+        skills.packs.length
+          ? `স্কিলস মোড · ${skills.packs.length}টি প্যাক · ${entries} ফরমুলা`
+          : "স্কিলস মোড · নলেজ প্যাক লোড হচ্ছে…"
+      );
+    }
     else if (name === "calc") setStatus("ক্যালকুলেটর · DEG/RAD · ১০০% অফলাইন");
     else if (name === "tools") setStatus("টুলস মোড · অফলাইন ডেভেলপার টুলস");
     else if (name === "sync") setStatus("সিঙ্ক মোড · ক্লাউড ব্যাকআপ");
