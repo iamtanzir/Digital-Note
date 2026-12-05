@@ -194,18 +194,22 @@ jobs:
           unzip -l "$APK" | grep "assets/web/" | head -n 5
           # Launcher icon: without this the APK shows the stock Android robot
           # both in the launcher and as the file icon in file managers.
-          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-            unzip -l "$APK" | grep -q "res/mipmap-$density.*/ic_launcher.png"
-          done
-          # Confirm the compiled manifest actually points at that icon. aapt2
-          # ships with every modern build-tools; fall back to aapt if needed.
+          # Release builds run aapt2 optimize --shorten-resource-paths, so the
+          # res/mipmap-*_v4/ic_launcher.png entries are renamed inside the zip;
+          # verify the compiled manifest and the resource table instead.
           SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools"
-          BADGING="$(find "$SDK" -name aapt2 | sort | tail -n1)"
-          if ! "$BADGING" dump badging "$APK" 2>/dev/null | grep -q "^application: .*icon='res/"; then
-            BADGING="$(find "$SDK" -name aapt | sort | tail -n1)"
-            "$BADGING" dump badging "$APK" | grep -q "^application: .*icon='res/"
-          fi
-          "$BADGING" dump badging "$APK" | grep -E "^(application|launchable-activity):"
+          AAPT="$(find "$SDK" \( -name aapt -o -name aapt.exe \) | sort | tail -n1)"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          echo "$BADGING" | grep -q "^application: .*icon='res/"
+          echo "$BADGING" | grep -q "^application-icon-"
+          echo "$BADGING" | grep "^application:" | head -n 1
+          "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -q "android:roundIcon"
+          RES="$("$AAPT" dump resources "$APK")"
+          for name in mipmap/ic_launcher mipmap/ic_launcher_round; do
+            count="$(printf '%s\n' "$RES" | grep -c ":${name}:")"
+            echo "$name: $count configs (mdpi..xxxhdpi + anydpi)"
+            test "$count" -ge 6
+          done
         working-directory: android
 
       - name: Verify APK signature

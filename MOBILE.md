@@ -61,8 +61,11 @@ python tools\make_native_icons.py
   opaque PNG), `project.yml`-এ `ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon`।
 
 আইকন না থাকলে Android ডিফল্ট সবুজ রোবট আর iOS সাদা খালি বর্গ দেখায় — ফাইল ম্যানেজারেও
-APK/IPA ফাইলের পাশে ওই একই ভুল আইকন দেখা যায়। CI এখন যাচাই করে APK-তে প্রতিটি
-`res/mipmap-*/ic_launcher.png` আছে এবং IPA-তে `Assets.car` + `AppIcon` আছে।
+APK/IPA ফাইলের পাশে ওই একই ভুল আইকন দেখা যায়। CI এখন যাচাই করে কম্পাইল হওয়া manifest-এ
+`android:icon`/`android:roundIcon` আছে, badging-এ আইকন ঠিকঠাক resolve হয়, আর resource
+টেবিলে `mipmap/ic_launcher` ও `ic_launcher_round`-এর প্রতিটি density configuration আছে
+(release বিল্ডে resource path shorten হয়, তাই zip-এ ফাইলের নাম দেখে যাচাই করা যায় না);
+IPA-তে `Assets.car` + `AppIcon` আছে কিনা।
 
 ## CORS এড়ানোর কৌশল
 
