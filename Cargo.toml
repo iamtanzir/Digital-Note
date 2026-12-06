@@ -3,7 +3,7 @@ name = "digital_note"
 version = "1.0.0"
 edition = "2021"
 description = "Digital Note — offline-first cross-platform notes and skills app (Windows, macOS, Linux, Web, Android, iOS)"
-license = "AGPL-3.0-only"
+license = "GPL-3.0-only"
 
 [dependencies]
 eframe = "0.31"

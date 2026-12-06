@@ -369,7 +369,7 @@ jobs:
           if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
             echo "Release exists, updating assets..."
           else
-            gh release create "$TAG" --repo "${{ github.repository }}" --title "Digital Note ${TAG}" --notes "Release ${TAG} — offline scientific calculator, accurate age calculator, stable sticky header/footer, Android in-app self-update, AGPL-3.0 licence, 20 skill packs, GPG verification, CI integrity checks"
+            gh release create "$TAG" --repo "${{ github.repository }}" --title "Digital Note ${TAG}" --notes "Release ${TAG} — offline scientific calculator, accurate age calculator, stable sticky header/footer, Android in-app self-update, GPL-3.0 licence, 20 skill packs, GPG verification, CI integrity checks"
           fi
           # Upload all release files (overwrite if exists) with retry
           for f in release/*; do

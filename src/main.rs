@@ -926,7 +926,7 @@ impl eframe::App for NotesApp {
                 ui.hyperlink_to("Support Developer", "https://www.supportkori.com/tanzirahmed");
                 ui.small("·");
                 ui.hyperlink_to(
-                    "AGPL-3.0",
+                    "GPL-3.0",
                     "https://github.com/iamtanzir/Digital-Note/blob/main/LICENSE",
                 );
             });
