@@ -199,7 +199,11 @@
   // cannot be bypassed from inside the app, so the UI explains it instead.
   const updateState = { info: null, busy: false };
 
-  const androidUpdater = () => window.AndroidUpdater || null;
+  // Native self-update bridge: Android (silent-capable) or iOS (check +
+  // re-sideload; iOS can't silently install). Null on web/PWA (SW updates).
+  const androidUpdater = () => window.AndroidUpdater || window.IOSUpdater || null;
+  const nativeUpdater = androidUpdater;
+  const isIOSUpdater = () => !!window.IOSUpdater && !window.AndroidUpdater;
 
   function androidVersion() {
     const updater = androidUpdater();
@@ -236,8 +240,10 @@
   function startUpdate() {
     const updater = androidUpdater();
     if (!updater || updateState.busy) return;
-    updateState.busy = true;
-    setUpdateStatus("ডাউনলোড শুরু হচ্ছে…");
+    // iOS has no download/install pipeline; opening the page can't fail and
+    // nothing will reset `busy`, so only show progress on Android.
+    updateState.busy = !isIOSUpdater();
+    setUpdateStatus(isIOSUpdater() ? "ডাউনলোড পেজ খুলছে…" : "ডাউনলোড শুরু হচ্ছে…");
     renderUpdateCard();
     updater.downloadAndInstall();
   }
@@ -245,13 +251,15 @@
   async function offerUpdate(info) {
     if (modalCount > 0) return; // never stack dialogs
     const local = androidVersion();
+    const ios = isIOSUpdater();
     const ok = await openModal({
       title: "নতুন আপডেট পাওয়া গেছে",
       message:
         `ভার্সন ${info.versionName} পাওয়া গেছে (তোমার কাছে ${local ? local.versionName : "পুরোনো ভার্সন"})।\n\n` +
-        "ইনস্টল করার সময় Android \"অজানা অ্যাপ\" বা Play Protect সতর্কতা দেখাতে পারে — " +
-        "More details → Install anyway চাপলে ইনস্টল হবে।",
-      okLabel: "ডাউনলোড ও ইনস্টল",
+        (ios
+          ? "iOS-এ silent install নেই; নতুন ভার্সন sideload করতে হবে (Sideloadly/AltStore বা এই repo)।"
+          : "ইনস্টল করার সময় Android \"অজানা অ্যাপ\" বা Play Protect সতর্কতা দেখাতে পারে — More details → Install anyway চাপলে ইনস্টল হবে।"),
+      okLabel: ios ? "ডাউনলোড পেজ খোলো" : "ডাউনলোড ও ইনস্টল",
       withCancel: true,
     });
     if (ok) startUpdate();

@@ -20,6 +20,8 @@ targets:
     sources:
       - path: DigitalNote/DigitalNoteApp.swift
       - path: DigitalNote/LocalSchemeHandler.swift
+      # iOS update check (no silent self-install; notify + re-sideload).
+      - path: DigitalNote/UpdateCheck.swift
       # Compiled asset catalog: supplies the springboard icon (AppIcon) that
       # tools/make_native_icons.py generates, so the IPA is not a blank square.
       - path: DigitalNote/Assets.xcassets
