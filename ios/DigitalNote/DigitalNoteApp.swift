@@ -53,5 +53,40 @@ struct NotesWebView: UIViewRepresentable {
             updateCheck?.emitVersion()
             updateCheck?.check()
         }
+
+        // External links (support page, GitHub, downloads) must open in the
+        // user's browser — otherwise the single-page app navigates away to a
+        // website with no back button (back gestures are disabled above).
+        // The bundled app:// scheme always loads inside the webview.
+        func webView(
+            _ webView: WKWebView,
+            decidePolicyFor navigationAction: WKNavigationAction,
+            decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+        ) {
+            guard let url = navigationAction.request.url, url.scheme != "app" else {
+                decisionHandler(.allow)
+                return
+            }
+            if navigationAction.navigationType == .linkActivated || !navigationAction.isMainFrame {
+                UIApplication.shared.open(url, options: [:], completionHandler: nil)
+                decisionHandler(.cancel)
+            } else {
+                decisionHandler(.allow)
+            }
+        }
+
+        // target="_blank" links: WKWebView does not create a window by
+        // itself; hand the URL to the system browser instead of dropping it.
+        func webView(
+            _ webView: WKWebView,
+            createWebViewWith configuration: WKWebViewConfiguration,
+            for navigationAction: WKNavigationAction,
+            windowFeatures: WKWindowFeatures
+        ) -> WKWebView? {
+            if let url = navigationAction.request.url, url.scheme != "app" {
+                UIApplication.shared.open(url, options: [:], completionHandler: nil)
+            }
+            return nil
+        }
     }
 }

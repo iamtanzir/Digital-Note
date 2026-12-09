@@ -67,6 +67,9 @@ class Updater(private val activity: androidx.appcompat.app.AppCompatActivity) {
     @Volatile private var pendingVersionCode: Int = 0
     @Volatile private var pendingVersionName: String? = null
 
+    /** Epoch millis of the last check() that actually hit the network pool. */
+    @Volatile private var lastCheckAtMs: Long = 0L
+
     private val downloadReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             val id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L)
@@ -138,6 +141,12 @@ class Updater(private val activity: androidx.appcompat.app.AppCompatActivity) {
 
     /** Runs on a background thread; emits type=check to the web UI. */
     fun check() {
+        // onPageFinished + onResume + onActivityResult can all fire within
+        // milliseconds of each other. Without this guard every return to the
+        // app queued another full network check on the single-thread pool.
+        val now = System.currentTimeMillis()
+        if (now - lastCheckAtMs < 20_000L) return
+        lastCheckAtMs = now
         pool.execute {
             try {
                 val json = httpGetJson(RELEASE_API)
@@ -250,19 +259,24 @@ class Updater(private val activity: androidx.appcompat.app.AppCompatActivity) {
                 // are computed here so nothing escapes a lambda scope.
                 var done = -1L
                 var total = -1L
+                var status = DownloadManager.STATUS_RUNNING
                 cursor.use {
                     if (it.moveToFirst()) {
                         done = it.getLong(it.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
                         total = it.getLong(it.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
-                        val status = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
-                        if (status == DownloadManager.STATUS_SUCCESSFUL || status == DownloadManager.STATUS_FAILED) {
-                            // total known; loop exits below on done>=total
-                        }
+                        status = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
                     }
                 }
                 val percent = if (total > 0) ((done * 100) / total).toInt().coerceIn(0, 100) else 0
                 emit("download", mapOf("status" to "progress", "percent" to percent))
-                if (done >= total && total > 0) break
+                // BUG FIX: a FAILED download never satisfies done >= total, so
+                // without this the loop spun forever occupying the single-
+                // thread pool — every later check/update queued behind it and
+                // the updater looked permanently dead after one failed try.
+                if (status == DownloadManager.STATUS_FAILED ||
+                    status == DownloadManager.STATUS_SUCCESSFUL ||
+                    (done >= total && total > 0)
+                ) break
                 try { Thread.sleep(400) } catch (_: InterruptedException) { return@execute }
             }
         }

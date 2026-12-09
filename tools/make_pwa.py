@@ -241,19 +241,7 @@ self.addEventListener("fetch", (event) => {{
   <meta name="apple-mobile-web-app-title" content="Digital Note" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <script>
-    if ("serviceWorker" in navigator) {
-      // When a new version takes over (skipWaiting + clients.claim), reload once
-      // so the user never keeps running the previous build from the old cache.
-      var hadController = !!navigator.serviceWorker.controller;
-      navigator.serviceWorker.addEventListener("controllerchange", function () {
-        if (hadController) location.reload();
-      });
-      window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(function () {});
-      });
-    }
-  </script>
+  <script src="./sw-register.js"></script>
 """
     if "manifest.webmanifest" not in html:
         html = html.replace("</head>", head + "</head>", 1)
@@ -262,7 +250,7 @@ self.addEventListener("fetch", (event) => {{
     # worker is network-first, so these URLs are never answered from an old
     # cached copy while the device is online.
     version = f"{digest:08x}"
-    for asset in ("./styles.css", "./app.js", "./calc.js", "./tools-extra.js", "./qr.js", "./sync.js"):
+    for asset in ("./styles.css", "./app.js", "./calc.js", "./tools-extra.js", "./qr.js", "./sync.js", "./sw-register.js"):
         html = html.replace(f'"{asset}"', f'"{asset}?v={version}"')
 
     with open(index_path, "w", encoding="utf-8", newline="\n") as fh:

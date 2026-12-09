@@ -13,16 +13,24 @@ final class LocalSchemeHandler: NSObject, WKURLSchemeHandler {
         var path = url.path
         if path.isEmpty || path == "/" { path = "/index.html" }
 
+        // Resolve as a plain filesystem path under the bundled dist/ folder.
+        // The previous version used Bundle.url(forResource:withExtension:
+        // subdirectory:) with a slash-containing "name" (e.g. "data/math"),
+        // which does not reliably find nested resources — the knowledge-pack
+        // fetches (./data/*.json) could 404 inside the iOS shell even though
+        // the files were bundled. Reject ".." so a crafted URL cannot escape.
         let relative = String(path.dropFirst()) // drop leading "/"
-        let ns = relative as NSString
-        let name = ns.deletingPathExtension
-        let ext = ns.pathExtension
-
-        guard let fileURL = Bundle.main.url(
-            forResource: name,
-            withExtension: ext.isEmpty ? nil : ext,
-            subdirectory: "dist"
-        ) else {
+        let components = relative.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
+        guard !components.isEmpty, !components.contains(where: { $0 == "." || $0 == ".." }) else {
+            urlSchemeTask.didFailWithError(Self.error(400))
+            return
+        }
+        let ext = (components.last as NSString?)?.pathExtension ?? ""
+        var fileURL = Bundle.main.bundleURL.appendingPathComponent("dist", isDirectory: true)
+        for component in components {
+            fileURL = fileURL.appendingPathComponent(component)
+        }
+        guard FileManager.default.fileExists(atPath: fileURL.path) else {
             urlSchemeTask.didFailWithError(Self.error(404))
             return
         }
@@ -58,6 +66,7 @@ final class LocalSchemeHandler: NSObject, WKURLSchemeHandler {
         case "png": return "image/png"
         case "svg": return "image/svg+xml"
         case "wasm": return "application/wasm"
+        case "txt", "": return "text/plain; charset=utf-8"
         default: return "application/octet-stream"
         }
     }

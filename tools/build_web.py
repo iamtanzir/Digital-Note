@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "web")
 DIST = os.path.join(SRC, "dist")
 
-FILES = ("index.html", "styles.css", "app.js", "calc.js", "tools-extra.js", "qr.js", "sync.js")
+FILES = ("index.html", "styles.css", "app.js", "calc.js", "tools-extra.js", "qr.js", "sync.js", "sw-register.js")
 DIRS = ("fonts",)
 
 REQUIRED_ENTRY_FIELDS = ("id", "title", "category", "syntax", "description", "example")

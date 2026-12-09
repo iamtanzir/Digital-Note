@@ -1,6 +1,6 @@
 [package]
 name = "digital_note"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 description = "Digital Note — offline-first cross-platform notes and skills app (Windows, macOS, Linux, Web, Android, iOS)"
 license = "GPL-3.0-only"

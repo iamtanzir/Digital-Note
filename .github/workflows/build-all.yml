@@ -258,10 +258,15 @@ jobs:
 
       - name: Build (unsigned)
         run: |
+          # Inject the release version (same formula as Android:
+          # 1.1.<run> / 1001000+<run>) so UpdateCheck's semver comparison
+          # is honest instead of the static 1.0/1 from project.yml.
+          N="${GITHUB_RUN_NUMBER:-1}"
           xcodebuild -project DigitalNote.xcodeproj -scheme DigitalNote \
             -configuration Release -sdk iphoneos \
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            MARKETING_VERSION="1.1.${N}" CURRENT_PROJECT_VERSION="$((1001000 + N))" \
             build
         working-directory: ios
 
@@ -275,6 +280,9 @@ jobs:
           test -f "$APP/dist/LICENSE"
           test -f "$APP/dist/data/math.json"
           test -f "$APP/dist/fonts/noto-sans-bengali-400.woff2"
+          # The injected version must have landed in the plist (guards the
+          # UpdateCheck phantom-update bug regressing).
+          plutil -p "$APP/Info.plist" | grep -q "CFBundleShortVersionString => \"1.1."
           # Springboard icon: compiled from Assets.xcassets/AppIcon.appiconset.
           # Without it the home screen and the .ipa file icon are blank.
           test -f "$APP/Assets.car"

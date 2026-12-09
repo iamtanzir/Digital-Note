@@ -38,8 +38,8 @@ targets:
         CFBundleDisplayName: Digital Note
         CFBundleIdentifier: com.example.digitalnote
         CFBundlePackageType: APPL
-        CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen: {}
         UIRequiredDeviceCapabilities:
           - arm64
@@ -51,6 +51,13 @@ targets:
       CODE_SIGNING_ALLOWED: NO
       CODE_SIGNING_REQUIRED: NO
       PRODUCT_BUNDLE_IDENTIFIER: com.example.digitalnote
+      # Version injected from the release tag: CI overrides these with
+      # MARKETING_VERSION=1.1.<run> / CURRENT_PROJECT_VERSION=$((1001000+run))
+      # so UpdateCheck's semver compare matches Android. Without this the
+      # plist stayed at 1.0/1 forever and every iOS build reported a phantom
+      # "update available".
+      MARKETING_VERSION: "1.1.0"
+      CURRENT_PROJECT_VERSION: "1001000"
       SWIFT_VERSION: "5.0"
       TARGETED_DEVICE_FAMILY: "1,2"
       ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

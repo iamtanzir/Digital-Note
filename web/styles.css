@@ -1,9 +1,10 @@
 /* Digital Note — web build.
-   Visual language borrowed from toolforgelab.com/developer-tools:
-   near-black canvas, teal accent, Syne display / Inter body / DM Mono code,
-   subtle noise overlay and glassy cards. Bengali glyphs come from the bundled
-   Noto Sans Bengali subset, so the app looks the same everywhere and needs no
-   network. Latin text uses the system UI font when the web fonts are offline. */
+   Visual language: near-black canvas, teal/glass accents, subtle noise overlay.
+   Fonts are fully offline: Bengali glyphs come from the bundled Noto Sans
+   Bengali subset (@font-face below); Latin text uses the system UI font stack,
+   so the app looks the same everywhere and needs no network. (An earlier
+   build loaded Syne/Inter/DM Mono from Google Fonts, but no CSS variable ever
+   referenced them — the links only broke offline use and the Tauri CSP.) */
 
 @font-face {
   font-family: "Noto Sans Bengali";

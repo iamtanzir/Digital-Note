@@ -749,7 +749,7 @@ dependencies = [
 
 [[package]]
 name = "digital_note"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "console_error_panic_hook",
  "eframe",

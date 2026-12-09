@@ -822,14 +822,34 @@ fn download_ui(ui: &mut egui::Ui) {
             "ডাবল-ক্লিক করো। SmartScreen সতর্কতা দেখালে More info → Run anyway।",
         ),
         (
+            "🪟 Windows ডেস্কটপ অ্যাপ (Tauri ইনস্টলার)",
+            "DigitalNote-Setup.exe",
+            "আসল installer (WebView2 লাগে)। Portable চাইলে DigitalNote-Portable.exe নাও।",
+        ),
+        (
             "🐧 Linux (64-bit)",
             "DigitalNote-Linux-x64",
             "chmod +x DigitalNote-Linux-x64 && ./DigitalNote-Linux-x64",
         ),
         (
+            "🐧 Linux ডেস্কটপ অ্যাপ (Tauri AppImage)",
+            "DigitalNote-Linux-x86_64.AppImage",
+            "chmod +x DigitalNote-Linux-x86_64.AppImage && ./DigitalNote-Linux-x86_64.AppImage — অথবা .deb নাও।",
+        ),
+        (
             "🍎 macOS (Intel + Apple Silicon)",
             "DigitalNote-macOS-universal",
             "প্রথমবার right-click → Open; অথবা chmod +x করে চালাও।",
+        ),
+        (
+            "🍎 macOS ডেস্কটপ অ্যাপ (Tauri) — Apple Silicon",
+            "DigitalNote-macOS-arm64.dmg",
+            "DMG খুলে Digital Note অ্যাপটি Applications-এ টানো।",
+        ),
+        (
+            "🍎 macOS ডেস্কটপ অ্যাপ (Tauri) — Intel",
+            "DigitalNote-macOS-x64.dmg",
+            "DMG খুলে Digital Note অ্যাপটি Applications-এ টানো।",
         ),
         (
             "🤖 Android (APK)",

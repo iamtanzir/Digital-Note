@@ -19,6 +19,13 @@
       hint: "ডাবল-ক্লিক করো। SmartScreen সতর্কতা দেখালে More info → Run anyway।",
     },
     {
+      key: "windows-setup",
+      label: "Windows ডেস্কটপ অ্যাপ (Tauri ইনস্টলার)",
+      logo: "logos/windows.svg",
+      file: "DigitalNote-Setup.exe",
+      hint: "আসল installer (WebView2 লাগে)। Portable চাইলে DigitalNote-Portable.exe নাও। SmartScreen এলে More info → Run anyway।",
+    },
+    {
       key: "macos",
       label: "macOS (Intel + Apple Silicon)",
       logo: "logos/apple.svg",
@@ -26,11 +33,32 @@
       hint: "প্রথমবার right-click → Open, অথবা টার্মিনালে chmod +x করে চালাও।",
     },
     {
+      key: "macos-arm",
+      label: "macOS ডেস্কটপ অ্যাপ — Apple Silicon (Tauri)",
+      logo: "logos/apple.svg",
+      file: "DigitalNote-macOS-arm64.dmg",
+      hint: "DMG খুলে Digital Note অ্যাপটি Applications-এ টানো। Unsigned হলে প্রথমবার right-click → Open।",
+    },
+    {
+      key: "macos-intel",
+      label: "macOS ডেস্কটপ অ্যাপ — Intel (Tauri)",
+      logo: "logos/apple.svg",
+      file: "DigitalNote-macOS-x64.dmg",
+      hint: "DMG খুলে Digital Note অ্যাপটি Applications-এ টানো। Unsigned হলে প্রথমবার right-click → Open।",
+    },
+    {
       key: "linux",
       label: "Linux (64-bit)",
       logo: "logos/linux.svg",
       file: "DigitalNote-Linux-x64",
       hint: "chmod +x DigitalNote-Linux-x64 && ./DigitalNote-Linux-x64",
+    },
+    {
+      key: "linux-app",
+      label: "Linux ডেস্কটপ অ্যাপ (Tauri AppImage)",
+      logo: "logos/linux.svg",
+      file: "DigitalNote-Linux-x86_64.AppImage",
+      hint: "chmod +x DigitalNote-Linux-x86_64.AppImage && ./DigitalNote-Linux-x86_64.AppImage — অথবা .deb প্যাকেজ নাও।",
     },
     {
       key: "android",
@@ -320,7 +348,9 @@
       return;
     }
     if (data.type === "download") {
-      if (data.status === "progress") {
+      if (data.status === "started") {
+        setUpdateStatus("ডাউনলোড শুরু হয়েছে…");
+      } else if (data.status === "progress") {
         setUpdateStatus("ডাউনলোড হচ্ছে… " + data.percent + "%");
       } else if (data.status === "installing") {
         updateState.busy = false;
@@ -2962,6 +2992,18 @@
       }
       card.append(info);
       const btn = el("button", isConnected ? "ghost" : "primary", isConnected ? "ডিসকানেক্ট" : "কানেক্ট");
+      // Google/Microsoft use PKCE *redirects* back to this page's origin. In
+      // the native shells that origin (appassets / app:// / tauri://) can
+      // never be a registered OAuth redirect URI, and the consent screen
+      // would navigate the app window away for good. GitHub PAT (no redirect)
+      // works everywhere, so only these two are disabled in a shell.
+      const inNativeShell = !!(window.AndroidUpdater || window.IOSUpdater || window.__TAURI__);
+      const redirectUnsupported = !isConnected && p.id !== "github" && inNativeShell;
+      if (redirectUnsupported) {
+        btn.disabled = true;
+        btn.textContent = "ওয়েবে করো";
+        info.append(el("p", "muted", "এই provider-এর লগইন শুধু ওয়েব/PWA-তে চলে — ব্রাউজারে Digital Note খুলে কানেক্ট করো।"));
+      }
       btn.addEventListener("click", async () => {
         if (isConnected) {
           sync.disconnect();
