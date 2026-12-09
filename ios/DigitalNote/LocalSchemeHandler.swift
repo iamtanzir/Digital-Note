@@ -25,7 +25,7 @@ final class LocalSchemeHandler: NSObject, WKURLSchemeHandler {
             urlSchemeTask.didFailWithError(Self.error(400))
             return
         }
-        let ext = (components.last as NSString?)?.pathExtension ?? ""
+        let ext = components.last.map { ($0 as NSString).pathExtension } ?? ""
         var fileURL = Bundle.main.bundleURL.appendingPathComponent("dist", isDirectory: true)
         for component in components {
             fileURL = fileURL.appendingPathComponent(component)
