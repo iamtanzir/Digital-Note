@@ -266,6 +266,16 @@
     return false;
   };
 
+  // The footer (developer/support/source/licence links) is for the web/PWA
+  // only. In the native shells — Android APK, iOS, Tauri desktop — it just
+  // ate vertical space pinned to the bottom of the screen, so drop it there;
+  // the licence file still ships inside every package and the Download panel
+  // still links to the releases.
+  if (androidUpdater() || tauriGlobal()) {
+    const foot = document.querySelector(".foot");
+    if (foot) foot.remove();
+  }
+
   function androidVersion() {
     const updater = androidUpdater();
     if (!updater) return null;

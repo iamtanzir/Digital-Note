@@ -936,20 +936,6 @@ impl eframe::App for NotesApp {
                 Tab::Calculator => self.calculator_ui(ui),
                 Tab::Download => download_ui(ui),
             }
-
-            ui.separator();
-            ui.horizontal_wrapped(|ui| {
-                ui.small("Developer: Tanzir Ahmed");
-                ui.small("·");
-                ui.hyperlink_to("iamtanzir.github.io", "https://iamtanzir.github.io/");
-                ui.small("·");
-                ui.hyperlink_to("Support Developer", "https://www.supportkori.com/tanzirahmed");
-                ui.small("·");
-                ui.hyperlink_to(
-                    "GPL-3.0",
-                    "https://github.com/iamtanzir/Digital-Note/blob/main/LICENSE",
-                );
-            });
         });
 
         // Single save point — avoids borrowing `frame` mutably inside UI closures.

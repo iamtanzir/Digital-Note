@@ -15,6 +15,14 @@
 }
 
 :root {
+  /* Native shells (iOS WKWebView) push their real safe-area insets into
+     these variables via JS (see ios/DigitalNote/DigitalNoteApp.swift);
+     CSS below takes max(env(...), var(...)) so the padding works whether
+     or not the webview engine reports env() itself, with no double-count. */
+  --dn-sat: 0px;
+  --dn-sab: 0px;
+  --dn-sal: 0px;
+  --dn-sar: 0px;
   /* Colorful 3D Glassmorphism palette */
   --bg: #0a0a1a;
   --bg2: rgba(255, 255, 255, 0.04);
@@ -115,7 +123,11 @@ h1, h2, h3, h4 {
 .app {
   max-width: 920px;
   margin: 0 auto;
-  padding: 24px 20px 40px;
+  /* viewport-fit=cover (standalone PWA / edge-to-edge WebView) lets content
+     draw under the status bar and notch. Without the env() terms below the
+     banner sat under the clock/icons on phones (title overlapped by the
+     system status bar). env() is 0 on desktop, so nothing changes there. */
+  padding: calc(24px + max(env(safe-area-inset-top), var(--dn-sat))) max(20px, env(safe-area-inset-left), var(--dn-sal)) calc(40px + max(env(safe-area-inset-bottom), var(--dn-sab))) max(20px, env(safe-area-inset-right), var(--dn-sar));
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
@@ -142,7 +154,10 @@ h1, h2, h3, h4 {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 8px 0 10px;
+  /* Sticky at the very top of the viewport: when stuck, the bar's own opaque
+     background covers the status-bar strip, and this padding keeps the tabs
+     themselves below the clock/notch in standalone edge-to-edge mode. */
+  padding: calc(8px + max(env(safe-area-inset-top), var(--dn-sat))) max(env(safe-area-inset-left), var(--dn-sal)) 10px max(env(safe-area-inset-right), var(--dn-sar));
   background: rgba(10, 10, 26, 0.98);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--r-lg);
@@ -903,7 +918,7 @@ button { font: inherit; cursor: pointer; }
   clear: both;
   flex: 0 0 auto;
   margin-top: auto;
-  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  padding: 16px 16px calc(16px + max(env(safe-area-inset-bottom), var(--dn-sab)));
   text-align: center;
   background: transparent;
   border: 0;
@@ -1171,13 +1186,13 @@ button { font: inherit; cursor: pointer; }
 @media (max-width: 640px) {
   .skills-grid { grid-template-columns: 1fr; }
   .skill-list { max-height: none; height: auto; overflow: visible; }
-  .context-bar { gap: 7px; padding: 6px 0 8px; }
+  .context-bar { gap: 7px; padding: calc(6px + max(env(safe-area-inset-top), var(--dn-sat))) max(env(safe-area-inset-left), var(--dn-sal)) 8px max(env(safe-area-inset-right), var(--dn-sar)); }
   .banner { padding: 8px 12px; }
   .banner h1 { font-size: 1.16rem; }
   .banner .sub { font-size: 0.76rem; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .banner .platform { display: none; }
   .status { font-size: 0.7rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .app { padding: 0 10px 8px; }
+  .app { padding: calc(10px + max(env(safe-area-inset-top), var(--dn-sat))) max(10px, env(safe-area-inset-left), var(--dn-sal)) calc(8px + max(env(safe-area-inset-bottom), var(--dn-sab))) max(10px, env(safe-area-inset-right), var(--dn-sar)); }
   .tabs { gap: 2px; }
   .tab { padding: 7px 4px; font-size: 0.78rem; }
   .calc-shell { padding: 12px; }
@@ -1190,7 +1205,7 @@ button { font: inherit; cursor: pointer; }
   .tool-picker select, .tool-picker input[type="search"] { min-width: 0; width: 100%; }
   .sync-actions { flex-direction: column; }
   .sync-actions button { width: 100%; }
-  .foot { padding: 12px 10px calc(12px + env(safe-area-inset-bottom)); }
+  .foot { padding: 12px 10px calc(12px + max(env(safe-area-inset-bottom), var(--dn-sab))); }
   .credit { font-size: 0.72rem; margin-bottom: 2px; }
   .foot-links { font-size: 0.7rem; gap: 6px; }
 

@@ -45,12 +45,39 @@ struct NotesWebView: UIViewRepresentable {
         return webView
     }
 
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
+    func updateUIView(_ uiView: WKWebView, context: Context) {
+        context.coordinator.applySafeArea(uiView)
+    }
 
     final class Coordinator: NSObject, WKNavigationDelegate {
         var updateCheck: UpdateCheck?
+        private var lastTop: CGFloat = -1
+        private var lastBottom: CGFloat = -1
+        private var lastLeft: CGFloat = -1
+        private var lastRight: CGFloat = -1
+
+        // The webview is edge-to-edge (ignoresSafeArea), so the page must pad
+        // itself below the status bar/notch and above the home indicator.
+        // WKWebView's env(safe-area-inset-*) support varies, so push the real
+        // insets as CSS variables the stylesheet max()es with env() — this
+        // works on every iOS version and never double-counts.
+        func applySafeArea(_ webView: WKWebView) {
+            let insets = webView.safeAreaInsets
+            guard insets.top != lastTop || insets.bottom != lastBottom
+                || insets.left != lastLeft || insets.right != lastRight else { return }
+            lastTop = insets.top
+            lastBottom = insets.bottom
+            lastLeft = insets.left
+            lastRight = insets.right
+            let js = "document.documentElement.style.setProperty('--dn-sat','\(Int(insets.top))px');"
+                + "document.documentElement.style.setProperty('--dn-sab','\(Int(insets.bottom))px');"
+                + "document.documentElement.style.setProperty('--dn-sal','\(Int(insets.left))px');"
+                + "document.documentElement.style.setProperty('--dn-sar','\(Int(insets.right))px');"
+            webView.evaluateJavaScript(js, completionHandler: nil)
+        }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            applySafeArea(webView)
             updateCheck?.emitVersion()
             updateCheck?.check()
         }
