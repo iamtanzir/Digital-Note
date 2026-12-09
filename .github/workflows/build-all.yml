@@ -282,7 +282,11 @@ jobs:
           test -f "$APP/dist/fonts/noto-sans-bengali-400.woff2"
           # The injected version must have landed in the plist (guards the
           # UpdateCheck phantom-update bug regressing).
-          plutil -p "$APP/Info.plist" | grep -q "CFBundleShortVersionString => \"1.1."
+          VERSION="$(plutil -extract CFBundleShortVersionString raw "$APP/Info.plist")"
+          case "$VERSION" in
+            1.1.*) echo "CFBundleShortVersionString=$VERSION" ;;
+            *) echo "unexpected CFBundleShortVersionString: $VERSION"; exit 1 ;;
+          esac
           # Springboard icon: compiled from Assets.xcassets/AppIcon.appiconset.
           # Without it the home screen and the .ipa file icon are blank.
           test -f "$APP/Assets.car"
