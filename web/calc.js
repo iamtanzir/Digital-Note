@@ -833,7 +833,13 @@
       const text = state.result || (state.expr ? resultNode.textContent.replace(/^= /, "") : "");
       if (!text) return;
       try {
-        await navigator.clipboard.writeText(text);
+        // Tauri desktop shell: prefer the native clipboard plugin when present.
+        const t = window.__TAURI__;
+        if (t && t.clipboardManager && typeof t.clipboardManager.writeText === "function") {
+          await t.clipboardManager.writeText(text);
+        } else {
+          await navigator.clipboard.writeText(text);
+        }
         copyNode.textContent = "✅ কপি হয়েছে";
         setTimeout(() => {
           copyNode.textContent = "📋 ফলাফল কপি";

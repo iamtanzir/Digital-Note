@@ -296,6 +296,145 @@ jobs:
           if-no-files-found: error
 
   # ---------------------------------------------------------------------------
+  # Tauri 2 desktop installers — the web UI in a real desktop window with
+  # proper Setup.exe / DMG / AppImage / .deb packages (platforms/tauri/).
+  # This complements (does not replace) the egui binaries above: browsers
+  # shape Bengali correctly, so the Tauri shell hosts the same web build the
+  # PWA and mobile shells use. Builds run on the matching OS; code signing
+  # happens automatically when the secrets in platforms/SIGNING.md exist,
+  # otherwise the installers are unsigned (first-run OS warnings, documented
+  # in platforms/NATIVE-INSTALL.md).
+  # ---------------------------------------------------------------------------
+  tauri-desktop:
+    name: Tauri desktop — ${{ matrix.label }}
+    needs: web
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            label: Windows x64
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            label: macOS Apple Silicon
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            label: macOS Intel
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            label: Linux x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      CARGO_BUILD_JOBS: '2'
+      NO_STRIP: 'true'
+      WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+      WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: platforms/tauri/src-tauri
+          key: ${{ matrix.target }}
+
+      - name: Install Linux prerequisites
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      # The window hosts web/dist, so reuse the exact bundle the PWA job built.
+      - name: Download web bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: digital-note-web
+          path: web/dist
+
+      - name: Check Tauri scaffold and icons
+        run: |
+          test -f web/dist/index.html
+          test -f platforms/icons/icon-512.png
+          test -f platforms/icons/icon.ico
+          test -f platforms/icons/icon.icns
+          test -f platforms/tauri/src-tauri/tauri.conf.json
+
+      - name: Import Windows code signing certificate
+        if: runner.os == 'Windows' && env.WINDOWS_CERTIFICATE != ''
+        shell: pwsh
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP 'digitalnote-signing.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $password = ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force
+          $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $password
+          Remove-Item $pfx
+          $conf = 'platforms/tauri/src-tauri/tauri.conf.json'
+          $json = Get-Content $conf -Raw | ConvertFrom-Json
+          $json.bundle.windows | Add-Member -NotePropertyName certificateThumbprint -NotePropertyValue $cert.Thumbprint -Force
+          $json.bundle.windows | Add-Member -NotePropertyName digestAlgorithm -NotePropertyValue 'sha256' -Force
+          $json.bundle.windows | Add-Member -NotePropertyName timestampUrl -NotePropertyValue 'http://timestamp.digicert.com' -Force
+          $json | ConvertTo-Json -Depth 20 | Set-Content $conf -Encoding utf8
+          "WINDOWS_CERT_THUMBPRINT=$($cert.Thumbprint)" >> $env:GITHUB_ENV
+
+      - name: Test and build Tauri desktop
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ runner.os == 'macOS' && secrets.APPLE_CERTIFICATE || '' }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
+          APPLE_SIGNING_IDENTITY: ${{ runner.os == 'macOS' && secrets.APPLE_SIGNING_IDENTITY || '' }}
+          APPLE_ID: ${{ runner.os == 'macOS' && secrets.APPLE_ID || '' }}
+          APPLE_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ runner.os == 'macOS' && secrets.APPLE_TEAM_ID || '' }}
+        run: |
+          if [ -n "${APPLE_CERTIFICATE:-}" ] && [ -z "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            echo "::error::APPLE_SIGNING_IDENTITY secret is required with APPLE_CERTIFICATE"; exit 1
+          fi
+          cargo test --manifest-path platforms/tauri/src-tauri/Cargo.toml --target '${{ matrix.target }}'
+          bash scripts/build-tauri.sh '${{ matrix.target }}'
+
+      - name: Verify Windows signatures
+        if: runner.os == 'Windows' && env.WINDOWS_CERTIFICATE != ''
+        shell: pwsh
+        run: |
+          foreach ($f in 'release/native-desktop/DigitalNote-Setup.exe', 'release/native-desktop/DigitalNote-Portable.exe') {
+            $sig = Get-AuthenticodeSignature $f
+            Write-Host "$f : $($sig.Status) $($sig.SignerCertificate.Subject)"
+            if ($sig.Status -ne 'Valid') { throw "Signature not valid: $f" }
+          }
+
+      - name: Verify macOS bundle
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          HAS_CERT: ${{ secrets.APPLE_CERTIFICATE != '' }}
+          HAS_NOTARY: ${{ secrets.APPLE_ID != '' && secrets.APPLE_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
+        run: |
+          APP="platforms/tauri/src-tauri/target/${{ matrix.target }}/release/bundle/macos/Digital Note.app"
+          test -x "$APP/Contents/MacOS/digital-note"
+          if [ "$HAS_CERT" = true ]; then
+            codesign --verify --deep --strict --verbose=2 "$APP"
+            codesign -dv --verbose=4 "$APP" 2>&1 | grep -q 'Authority=Developer ID Application'
+            if [ "$HAS_NOTARY" = true ]; then xcrun stapler validate "$APP"; spctl --assess --type execute -vv "$APP"; fi
+          fi
+
+      - name: Upload Tauri desktop packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: digital-note-tauri-${{ matrix.target }}
+          path: release/native-desktop/*
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
   # GitHub Pages — the "just open the link" install for phones and desktops.
   # This is the only path that works on iPhone without an Apple developer
   # account, and it installs as an offline app (Add to Home Screen).
@@ -329,7 +468,7 @@ jobs:
   # ---------------------------------------------------------------------------
   release:
     name: Publish release
-    needs: [native, web, android, ios]
+    needs: [native, web, android, ios, tauri-desktop]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -348,9 +487,21 @@ jobs:
           cp artifacts/digital-note-macos-latest/DigitalNote             release/DigitalNote-macOS-universal
           cp artifacts/digital-note-android/*.apk                      release/DigitalNote-Android.apk
           cp artifacts/digital-note-ios/DigitalNote-unsigned.ipa       release/DigitalNote-iOS-unsigned.ipa
+          cp artifacts/digital-note-tauri-x86_64-pc-windows-msvc/DigitalNote-Setup.exe          release/
+          cp artifacts/digital-note-tauri-x86_64-pc-windows-msvc/DigitalNote-Portable.exe       release/
+          cp artifacts/digital-note-tauri-x86_64-pc-windows-msvc/DigitalNote-Windows-x64.zip    release/
+          cp artifacts/digital-note-tauri-aarch64-apple-darwin/DigitalNote-macOS-arm64.dmg            release/
+          cp artifacts/digital-note-tauri-aarch64-apple-darwin/DigitalNote-macOS-AppleSilicon.zip     release/
+          cp artifacts/digital-note-tauri-x86_64-apple-darwin/DigitalNote-macOS-x64.dmg               release/
+          cp artifacts/digital-note-tauri-x86_64-apple-darwin/DigitalNote-macOS-Intel.zip             release/
+          cp artifacts/digital-note-tauri-x86_64-unknown-linux-gnu/DigitalNote-Linux-x86_64.AppImage  release/
+          cp artifacts/digital-note-tauri-x86_64-unknown-linux-gnu/DigitalNote-Linux-amd64.deb        release/
+          cp artifacts/digital-note-tauri-x86_64-unknown-linux-gnu/DigitalNote-Linux-x64.tar.gz       release/
           cp LICENSE                                                  release/LICENSE
           (cd artifacts/digital-note-web && zip -qr ../../release/DigitalNote-Web.zip .)
           chmod +x release/DigitalNote-Linux-x64 release/DigitalNote-macOS-universal
+          # Fail the release (not the user) if any package is truncated/corrupt.
+          python3 tools/verify_release.py release
           (cd release && sha256sum DigitalNote-* LICENSE > SHA256SUMS.txt)
           ls -lh release
 
@@ -369,7 +520,7 @@ jobs:
           if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
             echo "Release exists, updating assets..."
           else
-            gh release create "$TAG" --repo "${{ github.repository }}" --title "Digital Note ${TAG}" --notes "Release ${TAG} — offline scientific calculator, accurate age calculator, stable sticky header/footer, Android in-app self-update, GPL-3.0 licence, 20 skill packs, GPG verification, CI integrity checks"
+            gh release create "$TAG" --repo "${{ github.repository }}" --title "Digital Note ${TAG}" --notes "Release ${TAG} — offline scientific calculator, accurate age calculator, stable sticky header/footer, Android in-app self-update, GPL-3.0 licence, 20 skill packs, GPG verification, CI integrity checks, Tauri desktop installers (Windows Setup/Portable, macOS DMG, Linux AppImage/deb)"
           fi
           # Upload all release files (overwrite if exists) with retry
           for f in release/*; do

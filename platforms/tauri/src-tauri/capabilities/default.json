@@ -1,0 +1,18 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main-capability",
+  "description": "Offline app window: copy text and open approved developer/support links only",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "clipboard-manager:allow-write-text",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        { "url": "https://www.supportkori.com/**" },
+        { "url": "https://github.com/iamtanzir/**" },
+        { "url": "https://iamtanzir.github.io/**" }
+      ]
+    }
+  ]
+}

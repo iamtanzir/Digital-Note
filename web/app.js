@@ -205,6 +205,39 @@
   const nativeUpdater = androidUpdater;
   const isIOSUpdater = () => !!window.IOSUpdater && !window.AndroidUpdater;
 
+  /* ------------------------------------------------- tauri desktop bridge */
+  // The Tauri 2 desktop shell exposes `window.__TAURI__` (opener +
+  // clipboard-manager plugins, allowlisted in
+  // platforms/tauri/src-tauri/capabilities/default.json). Inside a desktop
+  // window a normal <a href> would navigate the app itself away, and the
+  // webview clipboard can be restricted, so route those two things natively.
+  // On web/PWA/Android/iOS `__TAURI__` does not exist and nothing changes.
+  const tauriGlobal = () => window.__TAURI__ || null;
+  const tauriOpenExternal = (url) => {
+    const t = tauriGlobal();
+    if (t && t.opener && typeof t.opener.openUrl === "function") {
+      t.opener.openUrl(url).catch(() => { window.open(url, "_blank", "noopener"); });
+      return true;
+    }
+    return false;
+  };
+  document.addEventListener("click", (event) => {
+    if (!tauriGlobal()) return;
+    const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+    if (!(link instanceof HTMLAnchorElement)) return;
+    if (!/^https:\/\//.test(link.href)) return;
+    event.preventDefault();
+    tauriOpenExternal(link.href);
+  });
+  const tauriWriteClipboard = async (text) => {
+    const t = tauriGlobal();
+    if (t && t.clipboardManager && typeof t.clipboardManager.writeText === "function") {
+      await t.clipboardManager.writeText(text);
+      return true;
+    }
+    return false;
+  };
+
   function androidVersion() {
     const updater = androidUpdater();
     if (!updater) return null;
@@ -2870,10 +2903,13 @@
     };
 
     const copyBtn = el("button", "ghost", "কপি করো");
-    copyBtn.addEventListener("click", () => {
-      navigator.clipboard.writeText(out.textContent).then(() => {
+    copyBtn.addEventListener("click", async () => {
+      try {
+        if (!(await tauriWriteClipboard(out.textContent))) {
+          await navigator.clipboard.writeText(out.textContent);
+        }
         out.classList.remove("is-error");
-      }).catch(() => {});
+      } catch (_) { /* clipboard unavailable */ }
     });
     const asciiBtn = el("button", "primary", "ASCII Tree");
     asciiBtn.addEventListener("click", generateAscii);

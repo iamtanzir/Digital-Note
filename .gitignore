@@ -45,3 +45,9 @@ __pycache__/
 # Cloudflare Workers / Wrangler (local dev state)
 .wrangler/
 node_modules/
+
+# Tauri desktop shell (platforms/tauri) — built by CI / scripts/build-tauri.*
+/platforms/tauri/node_modules/
+/platforms/tauri/src-tauri/target/
+/platforms/tauri/src-tauri/gen/
+/release/

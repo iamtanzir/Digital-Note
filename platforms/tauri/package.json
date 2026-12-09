@@ -1,0 +1,13 @@
+{
+  "name": "digital-note-tauri",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Digital Note desktop shell (Tauri 2) — wraps the offline web build in web/dist",
+  "scripts": {
+    "tauri": "tauri",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

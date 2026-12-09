@@ -13,7 +13,7 @@ honestly.
 | **iOS App Store / TestFlight** | n/a | n/a | store updates | **✅** (App Store) / ✅ TestFlight | not configured |
 | **Web / PWA (incl. PC browser)** | ✅ SW `updatefound`/network-first | ✅ SW precache | ✅ apply + `controllerchange` reload | **✅** (it re-fetches itself; no app reinstall) | `tools/make_pwa.py` generated `sw.js`, versioned `?v=`, `skipWaiting`, `clients.claim`, `updateViaCache=none` |
 | **Windows / macOS / Linux native (Rust/egui)** | ❌ | ❌ | ❌ | ❌ | separate binary; **no updater** |
-| **Windows / macOS / Linux via Tauri 2.0 (PC)** | ✅ `tauri-plugin-updater` | ✅ | ✅ apply + relaunch | **✅** (Full support on win/linux/macos; **signed**, not disableable) | not migrated |
+| **Windows / macOS / Linux via Tauri 2.0 (PC)** | ❌ (updater plugin not enabled) | ❌ | ❌ | ❌ today; **✅ once enabled** (Full support on win/linux/macos; **signed**, not disableable) | `platforms/tauri/` ships Setup.exe/Portable, DMGs, AppImage/.deb via CI; enable `tauri-plugin-updater` with the owner's keypair secret (see `platforms/SIGNING.md`) |
 
 ## The rule that can't be worked around
 
@@ -53,9 +53,14 @@ Self-signed ≠ silent on mobile.
   `{{current_version}} {{target}} {{arch}}`; outputs `.exe/.msi`+`.sig`,
   `.app.tar.gz`+`.sig`, `AppImage`+`.sig`; download → verify → apply →
   **relaunch**, no confirmation.
-- **Best fit for *silent* PC auto-update.** Requires migrating the current
-  Rust/egui desktop shell to Tauri 2.0. Not done here (can't build/test a Tauri
-  app offline); PC browser/PWA already auto-updates via the service worker.
+- **Best fit for *silent* PC auto-update.** The Tauri 2 shell now ships
+  (`platforms/tauri/`: NSIS/Portable on Windows, DMG on macOS, AppImage/.deb
+  on Linux, built by CI on the matching OS). The updater plugin itself is
+  deliberately **not enabled in code yet**: it requires the owner's Tauri
+  signing keypair — public key in `tauri.conf.json`, private key only as the
+  `TAURI_SIGNING_PRIVATE_KEY` CI secret (generating it is a one-time owner
+  action, documented in `platforms/SIGNING.md`). Until then desktop updates
+  are "download the new installer", and the PWA keeps self-updates silent.
 - On mobile Tauri reports **No support**; use Capacitor (or stores) there.
 
 ## What to pick for *fully silent everywhere*
@@ -69,5 +74,6 @@ Self-signed ≠ silent on mobile.
 
 Self-signed GitHub-Releases distribution (this project's current model) can
 reach *auto detect + auto download + one-tap confirm* on Android, *notify +
-re-sideload* on iOS, *silent reload* on web, and needs a Tauri/Play/App-Store
-migration for *silent native install on PC/mobile*.
+re-sideload* on iOS, *silent reload* on web, *installer download* on desktop
+(Tauri), and needs a Tauri-updater key / Play / App Store enrollment for
+*silent native install on PC/mobile*.

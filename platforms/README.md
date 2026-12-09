@@ -1,0 +1,52 @@
+# Digital Note platform packages
+
+One web build (`web/dist`, offline-first PWA) wrapped natively for every
+platform. Developer: **Tanzir Ahmed** — https://github.com/iamtanzir ·
+Support: https://www.supportkori.com/tanzirahmed · Code: GPL-3.0-only.
+
+| Platform | Shell | Where |
+|---|---|---|
+| Web / PWA | Service worker, installable, offline | `tools/build_web.py`, `tools/make_pwa.py` |
+| Android | Native WebView app + in-app self-update (stable keystore) | `android/` |
+| iOS | Native WKWebView app, update check + re-sideload | `ios/` |
+| Windows / macOS / Linux | **Tauri 2 desktop** (`platforms/tauri/`) — Setup.exe, Portable.exe, DMG, AppImage, .deb | `platforms/tauri/`, `scripts/build-tauri.*` |
+| Windows / macOS / Linux (legacy) | Rust/egui single binaries | `src/main.rs`, root `Cargo.toml` |
+
+All shells share one UI (Bengali shaping is why the window hosts the web
+build instead of drawing text with egui). The Tauri shell adds only two
+native bridges: opener (allowlisted links in `capabilities/default.json`)
+and clipboard. Everything else — notes, calculator, skill packs — runs from
+the bundled files, offline, with no account and no tracking.
+
+## Build the desktop app
+
+```sh
+python3 tools/build_web.py            # produces web/dist (Tauri hosts this)
+python3 tools/make_tauri_icons.py     # only after changing the artwork
+bash scripts/build-tauri.sh x86_64-pc-windows-msvc      # on Windows
+bash scripts/build-tauri.sh aarch64-apple-darwin        # on Apple Silicon
+bash scripts/build-tauri.sh x86_64-apple-darwin         # on Intel Mac
+bash scripts/build-tauri.sh x86_64-unknown-linux-gnu    # on Linux
+# Windows PowerShell alternative: scripts\build-tauri.ps1
+```
+
+Outputs land in `release/native-desktop/` with `DigitalNote-…` filenames and
+are published by the `tauri-desktop` + `release` jobs in
+`.github/workflows/build-all.yml` (each release gets its own `v1.1.x` tag so
+Android `versionCode` strictly increases; `tools/verify_release.py` checks
+every artifact before upload).
+
+## Honest limits
+
+- Switching shells changes the storage origin: notes saved in the PWA/egui
+  build are **not** migrated into the Tauri window automatically (each
+  WebView keeps its own storage). Export/import stays in the app's Download
+  panel.
+- Tauri installers are **unsigned** unless the secrets in `SIGNING.md` are
+  set — Windows SmartScreen / macOS Gatekeeper will warn on first run.
+- The Tauri updater plugin is **not** enabled yet: it needs the owner's
+  Tauri signing keypair as a CI secret (see `docs/UPDATES.md`). Until then,
+  desktop updates = download the new installer (the PWA meanwhile
+  self-updates silently via its service worker).
+- Linux packages are built on Ubuntu 22.04; the raw tarball needs the
+  GTK/WebKit libraries the `.deb` installs as dependencies.
