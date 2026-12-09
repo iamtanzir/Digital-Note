@@ -68,7 +68,7 @@ struct NotesWebView: UIViewRepresentable {
                 decisionHandler(.allow)
                 return
             }
-            if navigationAction.navigationType == .linkActivated || !navigationAction.isMainFrame {
+            if navigationAction.navigationType == .linkActivated || navigationAction.targetFrame?.isMainFrame != true {
                 UIApplication.shared.open(url, options: [:], completionHandler: nil)
                 decisionHandler(.cancel)
             } else {
