@@ -111,6 +111,12 @@ eq("(2+3", "5");
 eq("2×(3+4)", "14");
 eq("2÷4", "0.5");
 
+// x³ / |x| keys append ^3 / abs( (parser-level checks)
+eq("abs(-5)", "5");
+eq("abs(3-7)", "4");
+eq("2^3", "8");
+eq("-2^3", "-8");
+
 // Domain errors
 err("1/0");
 err("√(-1)");

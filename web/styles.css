@@ -1002,8 +1002,9 @@ button { font: inherit; cursor: pointer; }
   min-height: 94px;
   padding: 12px 14px;
   margin-bottom: 12px;
-  background: #05050c;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  /* Green LCD like a physical calculator's backlit display; errors stay red. */
+  background: linear-gradient(180deg, #04160b, #020a05);
+  border: 1px solid rgba(74, 222, 128, 0.28);
   border-radius: var(--r-lg);
   text-align: right;
   overflow: hidden;
@@ -1012,7 +1013,7 @@ button { font: inherit; cursor: pointer; }
   font-family: var(--font-mono);
   font-size: clamp(1.1rem, 4.4vw, 1.6rem);
   line-height: 1.25;
-  color: var(--text);
+  color: #9fd8b4;
   word-break: break-all;
   max-height: 4.8em;
   overflow-y: auto;
@@ -1032,11 +1033,13 @@ button { font: inherit; cursor: pointer; }
   min-height: 1.4em;
   font-family: var(--font-mono);
   font-size: clamp(0.98rem, 3.6vw, 1.3rem);
-  color: var(--accent);
+  color: #4ade80;
+  text-shadow: 0 0 9px rgba(74, 222, 128, 0.55);
   word-break: break-all;
 }
 .calc-result.is-error {
   color: var(--err);
+  text-shadow: none;
   font-size: 0.88rem;
   text-align: left;
   /* Same as .calc-expr.is-error: keep Bangla words intact. */
@@ -1090,7 +1093,7 @@ body.calc-standard .calc-row-fn { display: none; }
   touch-action: manipulation;
   transition: transform 0.08s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.15s ease, filter 0.15s ease;
 }
-.calc-key:hover { background: rgba(255, 255, 255, 0.12); }
+.calc-key:hover { filter: brightness(1.15); }
 /* LED-backlight press glow — identical for EVERY key (digits, operators,
    functions, memory, equals): same halo colour, same spread. :active covers
    touch/pointer presses; .key-lit is added by calc.js for keyboard presses
@@ -1119,17 +1122,28 @@ body.calc-standard .calc-row-fn { display: none; }
   font-weight: 700;
   text-shadow: 0 0 7px rgba(255, 180, 60, 0.5);
 }
+/* Colour coding (own palette, in the spirit of physical calculators):
+   functions blue, operators orange, equals green, clear red, digits amber
+   (see .calc-digit above), memory/plain keys neutral dark. The press glow
+   (.key-lit/:active) is identical for every key regardless of base colour. */
 .calc-op {
-  background: rgba(0, 245, 255, 0.1);
-  border-color: rgba(0, 245, 255, 0.3);
-  color: #b9fbff;
+  background: linear-gradient(180deg, #f97a1f, #e85d04);
+  border-color: rgba(255, 170, 90, 0.55);
+  color: #fff3e6;
   font-size: 1.12rem;
+  font-weight: 700;
 }
 .calc-fn {
-  background: rgba(124, 58, 237, 0.16);
-  border-color: rgba(124, 58, 237, 0.32);
-  color: #ddd6ff;
+  background: linear-gradient(180deg, rgba(59, 91, 219, 0.85), rgba(37, 64, 175, 0.85));
+  border-color: rgba(125, 155, 255, 0.35);
+  color: #dfe8ff;
   font-size: 0.78rem;
+}
+.calc-clear {
+  background: linear-gradient(180deg, #ef4444, #c81e1e);
+  border-color: rgba(255, 130, 130, 0.5);
+  color: #ffecec;
+  font-weight: 700;
 }
 .calc-mem {
   background: transparent;
@@ -1139,13 +1153,13 @@ body.calc-standard .calc-row-fn { display: none; }
 }
 .calc-equals {
   grid-column: span 2;
-  border-color: transparent;
-  background: linear-gradient(135deg, var(--accent), #7c3aed);
-  color: #03131a;
+  border-color: rgba(130, 255, 185, 0.45);
+  background: linear-gradient(135deg, #22c55e, #079a4c);
+  color: #eafff2;
   font-size: 1.15rem;
   font-weight: 800;
 }
-.calc-equals:hover { background: linear-gradient(135deg, #7ffcff, #9a72ff); }
+.calc-equals:hover { filter: brightness(1.15); }
 
 .calc-foot {
   display: flex;

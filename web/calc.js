@@ -6,7 +6,7 @@
  *
  *   +  −  ×  ÷  ^  ( )  %  !  ±
  *   sin cos tan  asin acos atan  sinh cosh tanh
- *   ln log  √  x²  1/x  π  e  EXP  Ans
+ *   ln log  √  x²  x³  |x|  π  e  Ans
  *   DEG / RAD angle mode, memory (MC MR M+ M− MS), history
  *
  * Percent follows calculator convention: `200 + 10 %` is 220, while a
@@ -78,7 +78,8 @@
       }
 
       // A number may carry an uppercase exponent: 1.5E3. Lower-case `e` is
-      // Euler's constant, so the EXP key deliberately emits an uppercase E.
+      // Euler's constant. (Typed/pasted expressions can use E notation even
+      // though there is no EXP key — xʸ followed by an exponent covers it.)
       if (/[0-9]/.test(ch) || (ch === "." && /[0-9]/.test(src[i + 1] || ""))) {
         const match = /^(?:\d+\.?\d*|\.\d+)(?:E[+-]?\d+)?/.exec(src.slice(i));
         if (!match) throw new CalcError("সংখ্যাটা বোঝা যাচ্ছে না");
@@ -478,8 +479,8 @@
     ["7", "8", "9", "÷", "C"],
     ["4", "5", "6", "×", "⌫"],
     ["1", "2", "3", "−", "%"],
-    ["0", ".", "EXP", "+", "±"],
-    ["1/x", "n!", "Ans", "="],
+    ["0", ".", "x³", "+", "±"],
+    ["|x|", "n!", "Ans", "="],
   ];
 
   const LABELS = {
@@ -499,13 +500,13 @@
     "√": "বর্গমূল",
     "x²": "বর্গ",
     "xʸ": "ঘাত",
-    "1/x": "রেসিপ্রোকাল",
+    "x³": "ঘন",
+    "|x|": "পরম মান",
     "n!": "ফ্যাক্টোরিয়াল",
     Ans: "শেষ ফলাফল",
     "=": "হিসাব করো",
     C: "সব মুছো",
     "⌫": "শেষ অক্ষর মুছো",
-    EXP: "বিজ্ঞানভিত্তিক সংখ্যা",
     "±": "চিহ্ন বদলাও",
     "%": "শতাংশ",
   };
@@ -532,6 +533,15 @@
 
     /* ---------------------------------------------------------------- render */
 
+    // Display-only thousands grouping for the result line (the stored and
+    // copied values stay raw): "1234567.5" -> "1,234,567.5". Scientific
+    // notation and non-numeric text pass through untouched.
+    function groupThousands(text) {
+      const m = /^(-?)(\d+)(\.\d+)?$/.exec(text);
+      if (!m) return text;
+      return m[1] + m[2].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (m[3] || "");
+    }
+
     function render() {
       exprNode.textContent = state.expr || "0";
       exprNode.classList.toggle("is-error", Boolean(state.error));
@@ -541,7 +551,7 @@
         resultNode.textContent = state.error;
         resultNode.classList.add("is-error");
       } else if (state.result) {
-        resultNode.textContent = "= " + state.result;
+        resultNode.textContent = "= " + groupThousands(state.result);
         resultNode.classList.remove("is-error");
       } else {
         const live = state.expr ? rawValue(state.expr, state.mode) : null;
@@ -549,7 +559,7 @@
           resultNode.textContent = state.expr ? "…" : "";
         } else {
           try {
-            resultNode.textContent = "= " + formatNumber(live);
+            resultNode.textContent = "= " + groupThousands(formatNumber(live));
           } catch (err) {
             resultNode.textContent = "";
           }
@@ -711,25 +721,6 @@
       render();
     }
 
-    function reciprocal() {
-      const value = currentValue();
-      if (value === null) {
-        state.error = "আগে একটা সংখ্যা লেখো";
-        render();
-        return;
-      }
-      if (value === 0) {
-        state.error = "শূন্যের রেসিপ্রোকাল নেই";
-        render();
-        return;
-      }
-      state.expr = "1/(" + formatNumber(value) + ")";
-      state.error = "";
-      state.result = "";
-      state.justEvaluated = false;
-      render();
-    }
-
     function memory(action) {
       const value = currentValue();
       if (action === "MC") state.memory = 0;
@@ -765,8 +756,8 @@
         case "±":
           toggleSign();
           return;
-        case "1/x":
-          reciprocal();
+        case "|x|":
+          append("abs(");
           return;
         case "x²":
           append("^2");
@@ -780,8 +771,8 @@
         case "n!":
           append("!");
           return;
-        case "EXP":
-          append("×10^");
+        case "x³":
+          append("^3");
           return;
         case "Ans":
           append(state.last !== null ? formatNumber(state.last) : "0");
@@ -830,10 +821,11 @@
         button.dataset.key = key;
         button.setAttribute("aria-label", LABELS[key] || key);
         if (key === "=") button.classList.add("calc-equals");
-        if ("+-−×÷^%()!".includes(key) && key.length === 1) button.classList.add("calc-op");
+        if (key === "C") button.classList.add("calc-clear");
+        if ("+-−×÷^".includes(key) && key.length === 1) button.classList.add("calc-op");
         if (/^[0-9.]$/.test(key)) button.classList.add("calc-digit");
         if (/^(MC|MR|M\+|M−|MS)$/.test(key)) button.classList.add("calc-mem");
-        if (/^(sin|cos|tan|asin|acos|atan|ln|log|√|x²|xʸ|1\/x|n!|Ans|EXP)$/.test(key)) {
+        if (/^(sin|cos|tan|asin|acos|atan|ln|log|√|x²|x³|xʸ|\|x\||n!|Ans)$/.test(key)) {
           button.classList.add("calc-fn");
         }
         if (key === "%") button.classList.add("calc-fn");
