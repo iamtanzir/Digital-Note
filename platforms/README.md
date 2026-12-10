@@ -18,6 +18,21 @@ native bridges: opener (allowlisted links in `capabilities/default.json`)
 and clipboard. Everything else — notes, calculator, skill packs — runs from
 the bundled files, offline, with no account and no tracking.
 
+## Versioning (when does the version change?)
+
+- **Normal pushes never bump the version and never create a release** —
+  however many commits land within a day or a week, the run only builds
+  artifacts (stamped with the last released version) and deploys Pages.
+- **To ship a new version:** Actions → *Build all platforms* → Run workflow
+  → choose `bump` = `patch` / `minor` / `major`. That run resolves the
+  next semver from the latest release tag, builds everything with it
+  (Android `versionCode` = `major*1000000 + minor*1000 + patch`, the same
+  formula the in-app updater derives from the tag), and publishes **one**
+  release whose notes list **every commit since the previous version**.
+- Between releases, download links (`/releases/latest/download/…`) keep
+  serving the last released version, and guarantee markers in the
+  per-platform table below follow the release, not individual pushes.
+
 ## Per-platform behaviour (intentional differences)
 
 The same features present differently per OS — do not "unify" these:

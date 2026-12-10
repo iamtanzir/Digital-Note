@@ -7,7 +7,7 @@ honestly.
 
 | Platform | Update check | Auto-download | Auto-install | Silent install | What ships today |
 |---|---|---|---|---|---|
-| **Android (APK, self-signed)** | ✅ vs GitHub Releases, `versionCode` | ✅ (DownloadManager) | ✅ system installer + verify (SHA-256 + **identical cert**) | ❌ OS always confirms; `REQUEST_INSTALL_PACKAGES` + once "install unknown apps"; **Play Protect** can warn | `android/.../Updater.kt`, `MainActivity`, stable `digitalnote.keystore`, per-build `versionCode` |
+| **Android (APK, self-signed)** | ✅ vs GitHub Releases, `versionCode` | ✅ (DownloadManager) | ✅ system installer + verify (SHA-256 + **identical cert**) | ❌ OS always confirms; `REQUEST_INSTALL_PACKAGES` + once "install unknown apps"; **Play Protect** can warn | `android/.../Updater.kt`, `MainActivity`, stable `digitalnote.keystore`, release-derived `versionCode` (manual bumps only — pushes don't bump) |
 | **Android via Google Play** | n/a | n/a | n/a | **✅** Play in-app updates | not configured here |
 | **iOS sideload (unsigned IPA)** | ✅ vs GitHub Releases | ➡️ opens Releases page | ❌ (re-sideload) | ❌ | `ios/DigitalNote/UpdateCheck.swift` |
 | **iOS App Store / TestFlight** | n/a | n/a | store updates | **✅** (App Store) / ✅ TestFlight | not configured |

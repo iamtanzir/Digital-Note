@@ -3,7 +3,24 @@ name: Build all platforms
 on:
   push:
     branches: [main, master]
+  # Version policy: normal pushes NEVER bump the version or create a
+  # release — they only build artifacts and deploy Pages. A new version
+  # ships only when the maintainer manually runs this workflow with a
+  # bump (patch/minor/major); that run's release notes list every commit
+  # since the previous version tag. See the `version` job below and
+  # platforms/README.md ("Versioning").
   workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version bump — none = build only (no new release)"
+        type: choice
+        options:
+          - none
+          - patch
+          - minor
+          - major
+        default: none
+        required: true
 
 permissions:
   contents: write
@@ -16,6 +33,52 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # ---------------------------------------------------------------------------
+  # Resolve the version for this run.
+  # - Push (or dispatch with bump=none): version = last released version,
+  #   is_release=false → artifacts only, no GitHub Release, no version bump
+  #   (however many commits land within the day/week).
+  # - Dispatch with bump=patch/minor/major: next semver from the latest
+  #   release tag; the release job publishes ONE release with the full
+  #   changelog since the previous tag.
+  # versionCode formula (shared with Android/iOS/updater):
+  #   major*1000000 + minor*1000 + patch   (e.g. 1.2.3 -> 1002003)
+  # ---------------------------------------------------------------------------
+  version:
+    name: Resolve version
+    runs-on: ubuntu-latest
+    outputs:
+      current_version: ${{ steps.v.outputs.current_version }}
+      version_name: ${{ steps.v.outputs.version_name }}
+      version_code: ${{ steps.v.outputs.version_code }}
+      is_release: ${{ steps.v.outputs.is_release }}
+    steps:
+      - name: Compute version
+        id: v
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUMP: ${{ inputs.bump }}
+        run: |
+          set -e
+          CURRENT="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName 2>/dev/null | sed 's/^v//' || true)"
+          if [ -z "$CURRENT" ] || [ "$CURRENT" = "null" ]; then CURRENT="1.1.0"; fi
+          IFS=. read -r MA MI PA <<< "$CURRENT"
+          case "$BUMP" in
+            major) NEXT="$((MA + 1)).0.0"; IS_RELEASE="true" ;;
+            minor) NEXT="$MA.$((MI + 1)).0"; IS_RELEASE="true" ;;
+            patch) NEXT="$MA.$MI.$((PA + 1))"; IS_RELEASE="true" ;;
+            *)     NEXT="$CURRENT";         IS_RELEASE="false" ;;
+          esac
+          IFS=. read -r NMA NMI NPA <<< "$NEXT"
+          CODE=$((NMA * 1000000 + NMI * 1000 + NPA))
+          echo "current=$CURRENT next=$NEXT code=$CODE release=$IS_RELEASE bump=${BUMP:-<push>}"
+          {
+            echo "current_version=$CURRENT"
+            echo "version_name=$NEXT"
+            echo "version_code=$CODE"
+            echo "is_release=$IS_RELEASE"
+          } >> "$GITHUB_OUTPUT"
+
   # ---------------------------------------------------------------------------
   # Native desktop: Windows, Linux, macOS — one Rust codebase, three binaries.
   # Linux is built on 22.04 so the glibc requirement stays old enough for
@@ -135,7 +198,7 @@ jobs:
   # ---------------------------------------------------------------------------
   android:
     name: Android (APK)
-    needs: web
+    needs: [web, version]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -172,12 +235,12 @@ jobs:
         working-directory: android
 
       - name: Build signed APK
-        # Per-build monotonic versionCode (CI run number on top of 1.1.0) so
-        # Android accepts in-app self-updates; versionName tracks the release
-        # tag (v1.1.X). See .github/workflows release TAG.
+        # Version comes from the `version` job: on push builds it is the last
+        # released version (no bump); on a manual release run it is the next
+        # semver. versionCode follows the shared semver formula so the
+        # in-app updater (which derives it from the release tag) agrees.
         run: |
-          N="${GITHUB_RUN_NUMBER:-1}"
-          gradle assembleRelease --no-daemon -PdnVersionCode=$((1001000 + N)) -PdnVersionName="1.1.${N}"
+          gradle assembleRelease --no-daemon "-PdnVersionCode=${{ needs.version.outputs.version_code }}" "-PdnVersionName=${{ needs.version.outputs.version_name }}"
         working-directory: android
 
       - name: Verify APK contents
@@ -232,7 +295,7 @@ jobs:
   # ---------------------------------------------------------------------------
   ios:
     name: iOS (unsigned IPA)
-    needs: web
+    needs: [web, version]
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -258,15 +321,16 @@ jobs:
 
       - name: Build (unsigned)
         run: |
-          # Inject the release version (same formula as Android:
-          # 1.1.<run> / 1001000+<run>) so UpdateCheck's semver comparison
-          # is honest instead of the static 1.0/1 from project.yml.
-          N="${GITHUB_RUN_NUMBER:-1}"
+          # Inject the resolved version (same semver formula as Android, from
+          # the `version` job) so UpdateCheck's comparison is honest instead
+          # of the static 1.0/1 from project.yml. Push builds carry the last
+          # released version; manual release runs carry the next one.
           xcodebuild -project DigitalNote.xcodeproj -scheme DigitalNote \
             -configuration Release -sdk iphoneos \
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
-            MARKETING_VERSION="1.1.${N}" CURRENT_PROJECT_VERSION="$((1001000 + N))" \
+            MARKETING_VERSION="${{ needs.version.outputs.version_name }}" \
+            CURRENT_PROJECT_VERSION="${{ needs.version.outputs.version_code }}" \
             build
         working-directory: ios
 
@@ -282,11 +346,9 @@ jobs:
           test -f "$APP/dist/fonts/noto-sans-bengali-400.woff2"
           # The injected version must have landed in the plist (guards the
           # UpdateCheck phantom-update bug regressing).
-          VERSION="$(plutil -extract CFBundleShortVersionString raw "$APP/Info.plist")"
-          case "$VERSION" in
-            1.1.*) echo "CFBundleShortVersionString=$VERSION" ;;
-            *) echo "unexpected CFBundleShortVersionString: $VERSION"; exit 1 ;;
-          esac
+          EXPECTED="${{ needs.version.outputs.version_name }}"
+          ACTUAL="$(plutil -extract CFBundleShortVersionString raw "$APP/Info.plist")"
+          test "$ACTUAL" = "$EXPECTED" && echo "CFBundleShortVersionString=$ACTUAL"
           # Springboard icon: compiled from Assets.xcassets/AppIcon.appiconset.
           # Without it the home screen and the .ipa file icon are blank.
           test -f "$APP/Assets.car"
@@ -487,15 +549,19 @@ jobs:
           force_orphan: true
 
   # ---------------------------------------------------------------------------
-  # Release — publishes human-friendly downloads on the GitHub Releases page
-  # so anyone can grab the right file for their OS without touching Actions.
+  # Release — publishes human-friendly downloads on the GitHub Releases page.
+  # Runs ONLY on a manual version bump (workflow_dispatch patch/minor/major);
+  # ordinary push builds skip it entirely and create no new version.
   # ---------------------------------------------------------------------------
   release:
     name: Publish release
-    needs: [native, web, android, ios, tauri-desktop]
+    if: needs.version.outputs.is_release == 'true'
+    needs: [version, native, web, android, ios, tauri-desktop]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Download all artifacts
         uses: actions/download-artifact@v4
@@ -529,22 +595,51 @@ jobs:
           (cd release && sha256sum DigitalNote-* LICENSE > SHA256SUMS.txt)
           ls -lh release
 
+      - name: Generate release notes (all work since previous version)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG="v${{ needs.version.outputs.version_name }}"
+          PREV="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName 2>/dev/null || true)"
+          if [ -z "$PREV" ] || [ "$PREV" = "$TAG" ]; then
+            PREV="$(git tag --sort=-v:refname | grep -v "^${TAG}$" | head -n 1 || true)"
+          fi
+          {
+            echo "Digital Note $TAG"
+            echo
+            echo "## Changes since ${PREV:-the first release}"
+            echo
+            if [ -n "$PREV" ] && git rev-parse "$PREV" >/dev/null 2>&1; then
+              git log --no-merges --date=short --pretty=format:'- %s (%ad, %h)' "$PREV..HEAD"
+            else
+              git log --no-merges --date=short --pretty=format:'- %s (%ad, %h)' HEAD
+            fi
+            echo
+            echo "---"
+            echo "GPL-3.0 licence · 20 skill packs · offline-first (no account, no tracking) · CI-verified artifacts (SHA256SUMS.txt)."
+            if [ -n "$PREV" ]; then
+              echo "Full diff: https://github.com/$GITHUB_REPOSITORY/compare/$PREV...$TAG"
+            fi
+          } > RELEASE-NOTES.md
+          cat RELEASE-NOTES.md
+
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          # Per-build release: every push is its own v1.1.X tag. This is what
-          # makes in-app self-update work — versionCode (1001000 + X) must
-          # strictly increase for Android to accept replacing the installed
-          # app, and `/releases/latest` must point at the newest build.
-          N="${GITHUB_RUN_NUMBER:-1}"
-          TAG="v1.1.${N}"
+          # One release per manual version bump (see the `version` job):
+          # tag and versionCode both derive from the resolved semver, so
+          # Android in-app update (versionCode must strictly increase and
+          # /releases/latest must point at the newest version) keeps working.
+          TAG="v${{ needs.version.outputs.version_name }}"
           # Create release if it doesn't exist, or update if it does
           if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            echo "Release exists, updating assets..."
+            echo "Release exists, updating assets and notes..."
+            gh release edit "$TAG" --repo "${{ github.repository }}" --title "Digital Note ${TAG}" --notes-file RELEASE-NOTES.md
           else
-            gh release create "$TAG" --repo "${{ github.repository }}" --title "Digital Note ${TAG}" --notes "Release ${TAG} — offline scientific calculator, accurate age calculator, stable sticky header/footer, Android in-app self-update, GPL-3.0 licence, 20 skill packs, GPG verification, CI integrity checks, Tauri desktop installers (Windows Setup/Portable, macOS DMG, Linux AppImage/deb)"
+            gh release create "$TAG" --repo "${{ github.repository }}" --target "$GITHUB_SHA" --title "Digital Note ${TAG}" --notes-file RELEASE-NOTES.md
           fi
           # Upload all release files (overwrite if exists) with retry
           for f in release/*; do
