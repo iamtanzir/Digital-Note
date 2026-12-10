@@ -1274,6 +1274,12 @@ body.calc-standard .calc-row-fn { display: none; }
 }
 
 /* ------------------------------------------------- calculator fullscreen */
+/* Mobile apps ONLY (Android APK / iOS shell): switchTab() adds this class
+   only when a native updater bridge exists. Web/PWA and the Tauri PC shell
+   never get it — they keep the normal inline/windowed calculator layout.
+   Per-platform behaviour is intentional: same calculator, OS-appropriate
+   presentation (see platforms/README.md). */
+
 /* Like a real calculator: opening the Calc tab hides the title banner and
    the footer, and the keypad stretches to fill the whole viewport height
    (keys grow instead of leaving a dead gradient below). The tab bar stays

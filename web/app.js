@@ -3288,10 +3288,13 @@
 
   function switchTab(name) {
     if (name !== "tools") stopToolTimers();
-    // Calculator opens fullscreen like a real calculator (banner/footer
-    // hidden, keypad fills the screen — see body.calc-fullscreen in
-    // styles.css); every other tab restores the normal page chrome.
-    document.body.classList.toggle("calc-fullscreen", name === "calc");
+    // Per-platform calculator behaviour (remember this distinction):
+    //  - Mobile apps (Android APK / iOS shell, detected via their updater
+    //    bridges): calculator goes FULLSCREEN like a real pocket calculator.
+    //  - Web/PWA (incl. a phone browser): normal inline card in the page.
+    //  - Tauri desktop (PC): windowed card, keyboard-first — no fullscreen.
+    // The egui desktop build has its own native PC-style calculator tab.
+    document.body.classList.toggle("calc-fullscreen", name === "calc" && !!androidUpdater());
     for (const tab of document.querySelectorAll(".tab")) {
       const active = tab.dataset.tab === name;
       tab.classList.toggle("is-active", active);
