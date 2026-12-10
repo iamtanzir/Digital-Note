@@ -98,6 +98,20 @@
     { file: "computer.json", icon: "💻" },
   ];
 
+  // Category cards shown above the entry list (directory-style grid).
+  // Our own grouping of the 20 packs above — every pack appears exactly
+  // once. Rendered by renderCategoryCards(); hidden while searching.
+  const PACK_GROUPS = [
+    { icon: "🧮", title: "গণিত ও পদার্থবিজ্ঞান", color: "#2563eb", files: ["math.json", "physics.json"] },
+    { icon: "⚗️", title: "রসায়ন", color: "#9333ea", files: ["chemistry.json", "chemical.json"] },
+    { icon: "⚡", title: "ইলেকট্রিক্যাল ও ইলেকট্রনিক্স", color: "#d97706", files: ["electrical.json", "electronics.json"] },
+    { icon: "🏗️", title: "সিভিল, পরিবেশ ও কৃষি", color: "#059669", files: ["civil.json", "environmental.json", "agricultural.json"] },
+    { icon: "⚙️", title: "যন্ত্রশিল্প ও টেক্সটাইল", color: "#0891b2", files: ["mechanical.json", "industrial.json", "textile.json"] },
+    { icon: "💻", title: "কম্পিউটার ও Excel", color: "#4f46e5", files: ["computer.json", "excel_formulas.json"] },
+    { icon: "🛢️", title: "জ্বালানি, খনি, মেরিন ও অ্যারোস্পেস", color: "#b45309", files: ["petroleum.json", "mining.json", "marine.json", "aerospace.json"] },
+    { icon: "🩺", title: "বায়োমেডিক্যাল ও নিউক্লিয়ার", color: "#db2777", files: ["biomedical.json", "nuclear.json"] },
+  ];
+
   const $ = (id) => document.getElementById(id);
 
   /* ------------------------------------------------------------ helpers */
@@ -556,7 +570,7 @@
           const response = await fetch(`./data/${meta.file}`, { cache: "no-cache" });
           if (!response.ok) throw new Error(String(response.status));
           const pack = await response.json();
-          return { ...pack, icon: pack.icon || meta.icon };
+          return { ...pack, file: meta.file, icon: pack.icon || meta.icon };
         } catch (_) {
           return null;
         }
@@ -599,18 +613,72 @@
       button.setAttribute("role", "tab");
       button.setAttribute("aria-selected", index === skills.pack ? "true" : "false");
       button.addEventListener("click", () => {
-        skills.pack = index;
-        skills.query = "";
-        skills.category = null;
-        skills.selected = null;
-        $("search").value = "";
-        renderSkills();
+        selectPack(index);
         // The pack row scrolls horizontally on phones; keep the chosen chip
         // in view instead of leaving it half cut off at the edge.
         try { button.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (_) {}
       });
       box.append(button);
     });
+  }
+
+  // Switch the active pack and reset filters (shared by the pack chips
+  // and the category cards below).
+  function selectPack(index) {
+    skills.pack = index;
+    skills.query = "";
+    skills.category = null;
+    skills.selected = null;
+    $("search").value = "";
+    renderSkills();
+  }
+
+  function selectPackByFile(file) {
+    const index = skills.packs.findIndex((p) => p.file === file);
+    if (index < 0) return;
+    selectPack(index);
+  }
+
+  // Directory-style category cards (PACK_GROUPS): coloured icon + title,
+  // each pack name clickable, footer jumps to the category's first pack.
+  // Hidden while searching so results stay uncluttered.
+  function renderCategoryCards() {
+    const box = $("cat-cards");
+    if (!box) return;
+    box.hidden = skills.query.trim().length > 0 || !skills.packs.length;
+    box.textContent = "";
+    if (box.hidden) return;
+
+    for (const group of PACK_GROUPS) {
+      const packs = group.files
+        .map((f) => skills.packs.find((p) => p.file === f))
+        .filter(Boolean);
+      if (!packs.length) continue;
+
+      const card = el("article", "cat-card");
+      const head = el("div", "cat-head");
+      const icon = el("span", "cat-icon", group.icon);
+      icon.style.background = group.color;
+      head.append(icon, el("h3", "", group.title));
+
+      const list = el("ul", "cat-list");
+      for (const pack of packs) {
+        const li = document.createElement("li");
+        const btn = el("button", "cat-item", `${pack.icon} ${pack.name}`);
+        btn.type = "button";
+        btn.addEventListener("click", () => selectPackByFile(pack.file));
+        li.append(btn);
+        list.append(li);
+      }
+
+      const total = packs.reduce((n, p) => n + (p.entries || []).length, 0);
+      const more = el("button", "cat-more", `সব ${total}টি এন্ট্রি ›`);
+      more.type = "button";
+      more.addEventListener("click", () => selectPackByFile(packs[0].file));
+
+      card.append(head, list, more);
+      box.append(card);
+    }
   }
 
   function renderCategories() {
@@ -698,6 +766,7 @@
 
   function renderSkills() {
     renderPacks();
+    renderCategoryCards();
     renderCategories();
 
     const entries = filteredEntries();
