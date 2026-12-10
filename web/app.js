@@ -271,9 +271,18 @@
   // ate vertical space pinned to the bottom of the screen, so drop it there;
   // the licence file still ships inside every package and the Download panel
   // still links to the releases.
+  // The Download TAB is likewise web-only: inside an installed app the user
+  // already has their build, so download links for other platforms are
+  // pointless chrome (Android updates still arrive via the update modal
+  // above, which does not depend on this panel). See platforms/README.md
+  // per-platform behaviour table.
   if (androidUpdater() || tauriGlobal()) {
     const foot = document.querySelector(".foot");
     if (foot) foot.remove();
+    const dlTab = document.getElementById("tab-download");
+    if (dlTab) dlTab.remove();
+    const dlPanel = document.getElementById("panel-download");
+    if (dlPanel) dlPanel.hidden = true;
   }
 
   function androidVersion() {

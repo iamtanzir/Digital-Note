@@ -26,6 +26,7 @@ The same features present differently per OS — do not "unify" these:
 |---|---|---|---|---|
 | Calculator | **Fullscreen** pocket-calculator layout (banner/footer hidden, keypad fills the screen, LED-glow keys, haptic tick on Android) | Inline card in the page flow | Windowed card, keyboard-first | Native window tab |
 | Footer (developer/support links) | hidden | shown | hidden | hidden |
+| Download tab (other platforms' files) | hidden | shown | hidden | hidden (removed) |
 | Safe-area padding | native insets pushed to CSS variables | CSS `env(safe-area-inset-*)` | desktop chrome, env() is 0 | n/a (native window) |
 | Updates | Android: in-app download+install; iOS: notify + re-sideload | silent service-worker reload | download new installer | download new binary |
 

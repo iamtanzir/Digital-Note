@@ -169,7 +169,6 @@ enum Tab {
     Notes,
     Skills,
     Calculator,
-    Download,
 }
 
 // ---------------------------------------------------------------------------
@@ -788,10 +787,8 @@ impl NotesApp {
 }
 
 // ---------------------------------------------------------------------------
-// Download tab — the same links the README and the web build use.
-// ---------------------------------------------------------------------------
-
-const RELEASES: &str = "https://github.com/iamtanzir/Digital-Note/releases/latest/download/";
+// (No Download tab in the desktop app: download links live in the
+// web/PWA only — see platforms/README.md per-platform behaviour.)
 
 const CALC_KEYS: &[&[&str]] = &[
     &["MC", "MR", "M+", "M−", "MS"],
@@ -804,86 +801,6 @@ const CALC_KEYS: &[&[&str]] = &[
     &["0", ".", "EXP", "+", "±"],
     &["1/x", "n!", "Ans", "="],
 ];
-
-fn download_ui(ui: &mut egui::Ui) {
-    ui.heading("তোমার ডিভাইসের জন্য");
-    ui.label("নিচের ফাইলটা নামিয়ে সোজা চালাও — কোনো অ্যাকাউন্ট বা সার্ভার লাগবে না।");
-    ui.add_space(6.0);
-
-    let items = [
-        (
-            "🌐 যেকোনো OS / iPhone / iPad",
-            "https://iamtanzir.github.io/Digital-Note/",
-            "ব্রাউজারে খোলো → Install / Add to Home Screen → অফলাইনে অ্যাপের মতো চলে।",
-        ),
-        (
-            "🪟 Windows 10/11 (64-bit)",
-            "DigitalNote-Windows-x64.exe",
-            "ডাবল-ক্লিক করো। SmartScreen সতর্কতা দেখালে More info → Run anyway।",
-        ),
-        (
-            "🪟 Windows ডেস্কটপ অ্যাপ (Tauri ইনস্টলার)",
-            "DigitalNote-Setup.exe",
-            "আসল installer (WebView2 লাগে)। Portable চাইলে DigitalNote-Portable.exe নাও।",
-        ),
-        (
-            "🐧 Linux (64-bit)",
-            "DigitalNote-Linux-x64",
-            "chmod +x DigitalNote-Linux-x64 && ./DigitalNote-Linux-x64",
-        ),
-        (
-            "🐧 Linux ডেস্কটপ অ্যাপ (Tauri AppImage)",
-            "DigitalNote-Linux-x86_64.AppImage",
-            "chmod +x DigitalNote-Linux-x86_64.AppImage && ./DigitalNote-Linux-x86_64.AppImage — অথবা .deb নাও।",
-        ),
-        (
-            "🍎 macOS (Intel + Apple Silicon)",
-            "DigitalNote-macOS-universal",
-            "প্রথমবার right-click → Open; অথবা chmod +x করে চালাও।",
-        ),
-        (
-            "🍎 macOS ডেস্কটপ অ্যাপ (Tauri) — Apple Silicon",
-            "DigitalNote-macOS-arm64.dmg",
-            "DMG খুলে Digital Note অ্যাপটি Applications-এ টানো।",
-        ),
-        (
-            "🍎 macOS ডেস্কটপ অ্যাপ (Tauri) — Intel",
-            "DigitalNote-macOS-x64.dmg",
-            "DMG খুলে Digital Note অ্যাপটি Applications-এ টানো।",
-        ),
-        (
-            "🤖 Android (APK)",
-            "DigitalNote-Android.apk",
-            "অজানা সোর্স থেকে ইনস্টলের অনুমতি দিয়ে ইনস্টল করো।",
-        ),
-        (
-            "📱 iOS (unsigned IPA)",
-            "DigitalNote-iOS-unsigned.ipa",
-            "নিজের Apple অ্যাকাউন্ট দিয়ে সাইন করতে হবে — সহজ পথ হলো উপরের ওয়েব অ্যাপ।",
-        ),
-    ];
-
-    egui::ScrollArea::vertical().show(ui, |ui| {
-        for (label, target, hint) in items {
-            ui.horizontal_wrapped(|ui| {
-                ui.label(label);
-                let url = if target.starts_with("https://") {
-                    target.to_owned()
-                } else {
-                    format!("{RELEASES}{target}")
-                };
-                ui.hyperlink_to("⬇️ ডাউনলোড", url);
-            });
-            ui.small(hint);
-            ui.separator();
-        }
-
-        ui.hyperlink_to(
-            "সব ফাইলের চেকসাম (SHA256SUMS.txt)",
-            format!("{RELEASES}SHA256SUMS.txt"),
-        );
-    });
-}
 
 impl eframe::App for NotesApp {
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
@@ -918,12 +835,6 @@ impl eframe::App for NotesApp {
                 {
                     self.status = "ক্যালকুলেটর · DEG/RAD · ১০০% অফলাইন".to_owned();
                 }
-                if ui
-                    .selectable_value(&mut self.tab, Tab::Download, "⬇️ ডাউনলোড")
-                    .clicked()
-                {
-                    self.status = "ডাউনলোড · অন্য ডিভাইসের জন্য ফাইল".to_owned();
-                }
             });
 
             ui.add_space(2.0);
@@ -934,7 +845,6 @@ impl eframe::App for NotesApp {
                 Tab::Notes => self.notes_ui(ui),
                 Tab::Skills => self.skills_ui(ui),
                 Tab::Calculator => self.calculator_ui(ui),
-                Tab::Download => download_ui(ui),
             }
         });
 
