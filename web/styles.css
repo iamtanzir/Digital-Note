@@ -501,33 +501,6 @@ button { font: inherit; cursor: pointer; }
 
 /* ---------------------------------------------------------------- skills */
 
-.packs {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-}
-
-.pack {
-  border: 1px solid var(--border);
-  background: var(--bg3);
-  color: var(--muted);
-  border-radius: var(--r-pill);
-  padding: 7px 14px;
-  font-size: 0.86rem;
-  white-space: nowrap;
-  transition: border-color var(--tx), color var(--tx), background var(--tx);
-}
-
-.pack:hover { color: var(--text); border-color: var(--border-h); }
-
-.pack.is-active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 600;
-}
-
 .search {
   display: flex;
   align-items: center;
@@ -632,6 +605,11 @@ button { font: inherit; cursor: pointer; }
 }
 .cat-item::before { content: "• "; opacity: 0.6; }
 .cat-item:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+.cat-item.is-active {
+  color: var(--accent);
+  font-weight: 700;
+  background: rgba(0, 229, 176, 0.1);
+}
 .cat-more {
   border: 0;
   border-top: 1px solid rgba(255, 255, 255, 0.08);

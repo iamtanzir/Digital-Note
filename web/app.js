@@ -603,27 +603,9 @@
     });
   }
 
-  function renderPacks() {
-    const box = $("packs");
-    box.textContent = "";
-
-    skills.packs.forEach((pack, index) => {
-      const button = el("button", "pack" + (index === skills.pack ? " is-active" : ""), `${pack.icon} ${pack.name}`);
-      button.type = "button";
-      button.setAttribute("role", "tab");
-      button.setAttribute("aria-selected", index === skills.pack ? "true" : "false");
-      button.addEventListener("click", () => {
-        selectPack(index);
-        // The pack row scrolls horizontally on phones; keep the chosen chip
-        // in view instead of leaving it half cut off at the edge.
-        try { button.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (_) {}
-      });
-      box.append(button);
-    });
-  }
-
-  // Switch the active pack and reset filters (shared by the pack chips
-  // and the category cards below).
+  // Switch the active pack and reset filters. The category cards are the
+  // pack picker (there is no separate pack chip row anymore — it duplicated
+  // the cards and looked cluttered).
   function selectPack(index) {
     skills.pack = index;
     skills.query = "";
@@ -664,7 +646,7 @@
       const list = el("ul", "cat-list");
       for (const pack of packs) {
         const li = document.createElement("li");
-        const btn = el("button", "cat-item", `${pack.icon} ${pack.name}`);
+        const btn = el("button", "cat-item" + (pack.file === (currentPack() || {}).file ? " is-active" : ""), `${pack.icon} ${pack.name}`);
         btn.type = "button";
         btn.addEventListener("click", () => selectPackByFile(pack.file));
         li.append(btn);
@@ -765,7 +747,6 @@
   }
 
   function renderSkills() {
-    renderPacks();
     renderCategoryCards();
     renderCategories();
 
@@ -774,7 +755,10 @@
       skills.selected = null;
     }
 
-    $("result-count").textContent = `${entries.length} টি এন্ট্রি পাওয়া গেছে`;
+    const pack = currentPack();
+    $("result-count").textContent = pack
+      ? `${pack.icon} ${pack.name} · ${entries.length} টি এন্ট্রি পাওয়া গেছে`
+      : `${entries.length} টি এন্ট্রি পাওয়া গেছে`;
     renderSkillList(entries);
     enforceFooterLayout();
   }
