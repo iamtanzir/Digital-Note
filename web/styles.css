@@ -149,15 +149,16 @@ h1, h2, h3, h4 {
 
 .context-bar {
   position: sticky;
-  top: 0;
+  /* Stick BELOW the status bar/notch (not at viewport top): the safe-area
+     offset lives here in `top`, NOT in padding-top — padding it in both
+     places (.app top padding + this bar) stacked two safe-areas into one
+     big empty black band above the tabs on phones. 0px on desktop. */
+  top: max(env(safe-area-inset-top), var(--dn-sat));
   z-index: 60;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  /* Sticky at the very top of the viewport: when stuck, the bar's own opaque
-     background covers the status-bar strip, and this padding keeps the tabs
-     themselves below the clock/notch in standalone edge-to-edge mode. */
-  padding: calc(8px + max(env(safe-area-inset-top), var(--dn-sat))) max(env(safe-area-inset-left), var(--dn-sal)) 10px max(env(safe-area-inset-right), var(--dn-sar));
+  padding: 8px max(env(safe-area-inset-left), var(--dn-sal)) 10px max(env(safe-area-inset-right), var(--dn-sar));
   background: rgba(10, 10, 26, 0.98);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--r-lg);
@@ -1234,7 +1235,7 @@ body.calc-standard .calc-row-fn { display: none; }
 @media (max-width: 640px) {
   .skills-grid { grid-template-columns: 1fr; }
   .skill-list { max-height: none; height: auto; overflow: visible; }
-  .context-bar { gap: 7px; padding: calc(6px + max(env(safe-area-inset-top), var(--dn-sat))) max(env(safe-area-inset-left), var(--dn-sal)) 8px max(env(safe-area-inset-right), var(--dn-sar)); }
+  .context-bar { gap: 7px; padding: 6px max(env(safe-area-inset-left), var(--dn-sal)) 8px max(env(safe-area-inset-right), var(--dn-sar)); }
   .banner { padding: 8px 12px; }
   .banner h1 { font-size: 1.16rem; }
   .banner .sub { font-size: 0.76rem; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1302,7 +1303,13 @@ body.calc-standard .calc-row-fn { display: none; }
 body.calc-fullscreen .site-header,
 body.calc-fullscreen .foot,
 body.calc-fullscreen .status { display: none; }
-body.calc-fullscreen .app { gap: 10px; }
+body.calc-fullscreen .app {
+  gap: 10px;
+  /* Banner is hidden here, so the single safe-area inset lives on .app
+     (not also on the context-bar — that double-counted into the big
+     empty band above the tabs on phones). */
+  padding-top: calc(8px + max(env(safe-area-inset-top), var(--dn-sat)));
+}
 body.calc-fullscreen .calc-history,
 body.calc-fullscreen .calc-history-head { display: none; }
 /* Title/description text is redundant in fullscreen (the Calc tab already
