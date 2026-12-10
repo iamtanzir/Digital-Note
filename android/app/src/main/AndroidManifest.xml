@@ -9,6 +9,9 @@
     <!-- Required on API 28+ to let the app fire the install intent; still
          gated by the per-app "install unknown apps" user toggle. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Short haptic tick when a calculator key is pressed (web app calls
+         navigator.vibrate); harmless no-op on devices without a vibrator. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:allowBackup="true"

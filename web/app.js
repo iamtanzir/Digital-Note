@@ -3288,6 +3288,10 @@
 
   function switchTab(name) {
     if (name !== "tools") stopToolTimers();
+    // Calculator opens fullscreen like a real calculator (banner/footer
+    // hidden, keypad fills the screen — see body.calc-fullscreen in
+    // styles.css); every other tab restores the normal page chrome.
+    document.body.classList.toggle("calc-fullscreen", name === "calc");
     for (const tab of document.querySelectorAll(".tab")) {
       const active = tab.dataset.tab === name;
       tab.classList.toggle("is-active", active);

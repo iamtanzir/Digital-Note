@@ -440,6 +440,7 @@
     result: "",
     error: "",
     mode: saved.mode === "RAD" ? "RAD" : "DEG",
+    layout: saved.layout === "standard" ? "standard" : "scientific",
     memory: Number.isFinite(Number(saved.memory)) ? Number(saved.memory) : 0,
     history: Array.isArray(saved.history)
       ? saved.history
@@ -456,6 +457,7 @@
         STORE_KEY,
         JSON.stringify({
           mode: state.mode,
+          layout: state.layout,
           memory: state.memory,
           history: state.history.slice(0, 30),
           last: state.last,
@@ -808,7 +810,18 @@
 
     /* ---------------------------------------------------------------- buttons */
 
-    for (const row of LAYOUT) {
+    // LED-backlight press glow (styles.css .key-lit): same light for every
+    // key. Pointer presses toggle it directly; keyboard presses flash the
+    // matching button for 180ms via keyHandler below.
+    const lightTimers = new WeakMap();
+    function lightButton(button) {
+      button.classList.add("key-lit");
+      clearTimeout(lightTimers.get(button));
+      lightTimers.set(button, setTimeout(() => button.classList.remove("key-lit"), 180));
+    }
+
+    for (let rowIndex = 0; rowIndex < LAYOUT.length; rowIndex++) {
+      const row = LAYOUT[rowIndex];
       for (const key of row) {
         const button = document.createElement("button");
         button.type = "button";
@@ -824,7 +837,20 @@
           button.classList.add("calc-fn");
         }
         if (key === "%") button.classList.add("calc-fn");
+        // Memory/trig/constant rows exist only in Scientific mode; Standard
+        // hides them via body.calc-standard (styles.css), like a real
+        // Standard/Scientific calculator toggle.
+        if (rowIndex < 4) button.classList.add("calc-row-fn");
         button.addEventListener("click", () => handle(key));
+        button.addEventListener("pointerdown", () => {
+          button.classList.add("key-lit");
+          // Haptic tick like a physical calculator (Android WebView/Chrome;
+          // silently unsupported on iOS/desktop).
+          try { if (navigator.vibrate) navigator.vibrate(6); } catch (_) {}
+        });
+        for (const ev of ["pointerup", "pointerleave", "pointercancel"]) {
+          button.addEventListener(ev, () => button.classList.remove("key-lit"));
+        }
         pad.append(button);
       }
     }
@@ -865,6 +891,26 @@
       render();
     });
 
+    // Standard/Scientific layout toggle (persisted): Standard hides the
+    // memory/trig/constant rows via body.calc-standard in styles.css.
+    function applyLayout() {
+      document.body.classList.toggle("calc-standard", state.layout === "standard");
+      const std = document.getElementById("calc-std");
+      const sci = document.getElementById("calc-sci");
+      if (std && sci) {
+        const standard = state.layout === "standard";
+        std.classList.toggle("is-active", standard);
+        sci.classList.toggle("is-active", !standard);
+        std.setAttribute("aria-pressed", String(standard));
+        sci.setAttribute("aria-pressed", String(!standard));
+      }
+    }
+    const stdNode = document.getElementById("calc-std");
+    const sciNode = document.getElementById("calc-sci");
+    if (stdNode) stdNode.addEventListener("click", () => { state.layout = "standard"; save(); applyLayout(); });
+    if (sciNode) sciNode.addEventListener("click", () => { state.layout = "scientific"; save(); applyLayout(); });
+    applyLayout();
+
     const clearHistory = document.getElementById("calc-history-clear");
     if (clearHistory) {
       clearHistory.addEventListener("click", () => {
@@ -885,6 +931,13 @@
       }
 
       const key = event.key;
+      // Flash the matching physical button with the same LED glow a tap
+      // gives (all keys, uniform light — see .key-lit in styles.css).
+      const litKey = { "*": "×", "/": "÷", "-": "−", Enter: "=", "=": "=", Backspace: "⌫", Escape: "C", Delete: "C", p: "π", P: "π" }[key] || key;
+      try {
+        const btn = pad.querySelector(`button[data-key="${CSS.escape(litKey)}"]`);
+        if (btn) lightButton(btn);
+      } catch (_) { /* CSS.escape unavailable: glow is decorative only */ }
       if (key === "Enter" || key === "=") {
         event.preventDefault();
         evaluate();

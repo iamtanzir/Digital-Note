@@ -1052,6 +1052,20 @@ button { font: inherit; cursor: pointer; }
   text-overflow: ellipsis;
 }
 
+.calc-layout {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.04);
+  flex: 0 0 auto;
+}
+.calc-layout .calc-mode { flex: 1 1 0; }
+
+/* Standard mode: only the basic pad remains (see calc.js LAYOUT rows 5-9). */
+body.calc-standard .calc-row-fn { display: none; }
+
 .calc-pad {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -1074,16 +1088,36 @@ button { font: inherit; cursor: pointer; }
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
-  transition: transform 0.08s ease, background 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.08s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.15s ease, filter 0.15s ease;
 }
 .calc-key:hover { background: rgba(255, 255, 255, 0.12); }
-.calc-key:active { transform: scale(0.96); }
+/* LED-backlight press glow — identical for EVERY key (digits, operators,
+   functions, memory, equals): same halo colour, same spread. :active covers
+   touch/pointer presses; .key-lit is added by calc.js for keyboard presses
+   and pointerdown so the light is visible even before :active paints. */
+.calc-key:active,
+.calc-key.key-lit {
+  transform: scale(0.955);
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.35),
+    0 0 18px 2px rgba(255, 214, 140, 0.55),
+    0 0 36px 8px rgba(255, 255, 255, 0.28),
+    inset 0 0 14px rgba(255, 255, 255, 0.38);
+  filter: brightness(1.35);
+}
 .calc-key:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
+/* Digit keys (0-9 and ".") get their own warm amber LED tint, clearly
+   distinct from the cyan operators / violet functions / grey memory keys,
+   and a faint idle backlight on the glyph itself. */
 .calc-digit {
-  background: rgba(255, 255, 255, 0.09);
-  font-size: 1.08rem;
+  background: linear-gradient(180deg, rgba(255, 176, 32, 0.18), rgba(255, 140, 0, 0.1));
+  border-color: rgba(255, 176, 32, 0.38);
+  color: #ffd9a0;
+  font-size: 1.12rem;
   font-weight: 700;
+  text-shadow: 0 0 7px rgba(255, 180, 60, 0.5);
 }
 .calc-op {
   background: rgba(0, 245, 255, 0.1);
@@ -1238,6 +1272,60 @@ button { font: inherit; cursor: pointer; }
   .calc-mem { font-size: 0.68rem; }
   .calc-equals { font-size: 1rem; }
 }
+
+/* ------------------------------------------------- calculator fullscreen */
+/* Like a real calculator: opening the Calc tab hides the title banner and
+   the footer, and the keypad stretches to fill the whole viewport height
+   (keys grow instead of leaving a dead gradient below). The tab bar stays
+   so the user can switch away. Toggled by switchTab() in app.js. */
+.panel[hidden] { display: none !important; }
+body.calc-fullscreen .site-header,
+body.calc-fullscreen .foot,
+body.calc-fullscreen .status { display: none; }
+body.calc-fullscreen .app { gap: 10px; }
+body.calc-fullscreen .calc-history,
+body.calc-fullscreen .calc-history-head { display: none; }
+/* Title/description text is redundant in fullscreen (the Calc tab already
+   says where we are); the layout toggle stretches across the head row like
+   a real Standard/Scientific switch. */
+body.calc-fullscreen .calc-head > div:first-child { display: none; }
+body.calc-fullscreen .calc-layout { flex: 1 1 auto; }
+body.calc-fullscreen .calc-shell {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 10px 2px 2px;
+}
+body.calc-fullscreen #panel-calc {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+body.calc-fullscreen .calc-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+body.calc-fullscreen .calc-display { min-height: 88px; }
+body.calc-fullscreen .calc-pad {
+  flex: 1 1 auto;
+  min-height: 0;
+  /* 38px floor: rows never collapse into each other on short screens —
+     the page simply scrolls a little instead of crushing the keys. */
+  grid-auto-rows: minmax(38px, 1fr);
+}
+body.calc-fullscreen .calc-key {
+  min-height: 0;
+  overflow: hidden;
+  font-size: clamp(1rem, 4.6vw, 1.3rem);
+}
+body.calc-fullscreen .calc-fn { font-size: clamp(0.72rem, 3.4vw, 0.95rem); }
+body.calc-fullscreen .calc-mem { font-size: clamp(0.72rem, 3.4vw, 0.9rem); }
+body.calc-fullscreen .calc-history { max-height: 12vh; flex: 0 1 auto; min-height: 0; }
+body.calc-fullscreen .calc-history-head { margin-top: 8px; }
+body.calc-fullscreen .calc-foot { margin-top: 6px; }
 
 
 
