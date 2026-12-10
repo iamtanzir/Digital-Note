@@ -956,9 +956,10 @@ button { font: inherit; cursor: pointer; }
   flex-wrap: wrap;
 }
 .calc-head h2 { margin: 0 0 2px; font-size: 1.15rem; }
-.calc-head p { margin: 0; font-size: 0.82rem; }
 
-.calc-modes {
+/* Shared pill-toggle container: DEG/RAD modes and Standard/Scientific layout. */
+.calc-modes,
+.calc-layout {
   display: flex;
   gap: 4px;
   padding: 4px;
@@ -1056,15 +1057,6 @@ button { font: inherit; cursor: pointer; }
   text-overflow: ellipsis;
 }
 
-.calc-layout {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.04);
-  flex: 0 0 auto;
-}
 .calc-layout .calc-mode { flex: 1 1 0; }
 
 /* Standard mode: only the basic pad remains (see calc.js LAYOUT rows 5-9). */
@@ -1275,7 +1267,6 @@ body.calc-standard .calc-row-fn { display: none; }
   .banner h1 { font-size: 1.04rem; }
   .banner .sub { display: none; }
   .calc-head h2 { font-size: 1.02rem; }
-  .calc-head p { font-size: 0.76rem; }
   .calc-mode { padding: 5px 10px; }
   .calc-shell { padding: 10px; }
   .calc-display { padding: 10px 11px; min-height: 86px; }
@@ -1350,8 +1341,6 @@ body.calc-fullscreen .calc-key {
 }
 body.calc-fullscreen .calc-fn { font-size: clamp(0.72rem, 3.4vw, 0.95rem); }
 body.calc-fullscreen .calc-mem { font-size: clamp(0.72rem, 3.4vw, 0.9rem); }
-body.calc-fullscreen .calc-history { max-height: 12vh; flex: 0 1 auto; min-height: 0; }
-body.calc-fullscreen .calc-history-head { margin-top: 8px; }
 body.calc-fullscreen .calc-foot { margin-top: 6px; }
 
 

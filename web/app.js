@@ -230,7 +230,6 @@
   // Native self-update bridge: Android (silent-capable) or iOS (check +
   // re-sideload; iOS can't silently install). Null on web/PWA (SW updates).
   const androidUpdater = () => window.AndroidUpdater || window.IOSUpdater || null;
-  const nativeUpdater = androidUpdater;
   const isIOSUpdater = () => !!window.IOSUpdater && !window.AndroidUpdater;
 
   /* ------------------------------------------------- tauri desktop bridge */
