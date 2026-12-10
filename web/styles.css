@@ -623,6 +623,34 @@ button { font: inherit; cursor: pointer; }
 }
 .cat-more:hover { color: var(--text); }
 
+/* Card title is the "enter this category" tap target on the home screen. */
+.cat-head-btn {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+}
+.cat-head-btn:hover h3 { color: var(--accent); }
+
+/* Inside-a-category view (replaces the cards — see #skill-home): back
+   button + category title on one row. */
+#skill-home[hidden],
+.skill-view[hidden],
+.cats[hidden] { display: none !important; }
+.skill-view-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 2px 0 10px;
+}
+.skill-view-head h2 { margin: 0; font-size: 1.15rem; }
+.skill-back { flex: 0 0 auto; }
+
 .skills-grid {
   display: grid;
   grid-template-columns: 1fr;

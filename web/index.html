@@ -60,14 +60,28 @@
         <input id="search" type="search" placeholder="ফরমুলা / ধারণা / কীওয়ার্ড খুঁজো…" aria-label="খুঁজো" />
       </div>
 
-      <div class="cat-grid" id="cat-cards"></div>
+      <!-- Home view: only the category cards. Tapping a card (or a pack
+           inside it) opens that category's own view below — there is no
+           entry list sitting under the cards on this screen. -->
+      <div id="skill-home">
+        <div class="cat-grid" id="cat-cards"></div>
+      </div>
 
-      <div class="cats" id="cats"></div>
-      <p class="muted" id="result-count"></p>
+      <!-- Inside-a-category view: hidden until a card/pack is opened (or a
+           search is typed on the home screen). -->
+      <div class="skill-view" id="skill-view" hidden>
+        <div class="skill-view-head">
+          <button class="ghost skill-back" type="button" id="skill-back" hidden>‹ সব ক্যাটাগরি</button>
+          <h2 id="skill-view-title"></h2>
+        </div>
 
-      <div class="skills-grid">
-        <ul class="skill-list" id="skill-list"></ul>
-        <article class="detail" id="skill-detail"></article>
+        <div class="cats" id="cats"></div>
+        <p class="muted" id="result-count"></p>
+
+        <div class="skills-grid">
+          <ul class="skill-list" id="skill-list"></ul>
+          <article class="detail" id="skill-detail"></article>
+        </div>
       </div>
     </section>
 

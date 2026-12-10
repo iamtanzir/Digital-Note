@@ -98,9 +98,10 @@
     { file: "computer.json", icon: "💻" },
   ];
 
-  // Category cards shown above the entry list (directory-style grid).
+  // Category cards on the Skills home screen (directory-style grid) — the
+  // home screen shows ONLY these cards; tapping one opens its own view.
   // Our own grouping of the 20 packs above — every pack appears exactly
-  // once. Rendered by renderCategoryCards(); hidden while searching.
+  // once. Rendered by renderCategoryCards().
   const PACK_GROUPS = [
     { icon: "🧮", title: "গণিত ও পদার্থবিজ্ঞান", color: "#2563eb", files: ["math.json", "physics.json"] },
     { icon: "⚗️", title: "রসায়ন", color: "#9333ea", files: ["chemistry.json", "chemical.json"] },
@@ -555,9 +556,17 @@
 
   /* ------------------------------------------------------------ skills */
 
+  // Two screens inside the Skills tab:
+  //  - home (view === null): only the category cards (PACK_GROUPS). No entry
+  //    list underneath — the cards ARE the screen.
+  //  - inside a category (view = { kind: "pack", file } for one pack, or
+  //    { kind: "group", index } for a whole card): that category's entries,
+  //    reached by tapping the card / a pack name / "সব Nটি এন্ট্রি ›".
+  // Typing in the search box from home shows a flat result list over every
+  // pack in the same inside-view container.
   const skills = {
     packs: [],
-    pack: 0,
+    view: null,
     query: "",
     category: null,
     selected: null,
@@ -570,6 +579,10 @@
           const response = await fetch(`./data/${meta.file}`, { cache: "no-cache" });
           if (!response.ok) throw new Error(String(response.status));
           const pack = await response.json();
+          // Remember which pack each entry came from: ids are only unique
+          // inside a pack (4 collide across packs), and group/search results
+          // mix packs, so selection keys and labels need the source pack.
+          (pack.entries || []).forEach((entry) => { entry._packFile = meta.file; });
           return { ...pack, file: meta.file, icon: pack.icon || meta.icon };
         } catch (_) {
           return null;
@@ -580,16 +593,43 @@
     skills.packs = loaded.filter(Boolean);
   }
 
-  function currentPack() {
-    return skills.packs[skills.pack] || null;
+  const entryKey = (entry) => `${entry._packFile || ""}:${entry.id}`;
+
+  const packByFile = (file) => skills.packs.find((p) => p.file === file) || null;
+
+  const packForEntry = (entry) => packByFile(entry._packFile);
+
+  // Packs whose entries the inside view shows. Null on the home screen.
+  function viewPacks() {
+    if (!skills.view) return [];
+    if (skills.view.kind === "pack") {
+      const pack = packByFile(skills.view.file);
+      return pack ? [pack] : [];
+    }
+    return PACK_GROUPS[skills.view.index].files.map(packByFile).filter(Boolean);
   }
 
-  function filteredEntries() {
-    const pack = currentPack();
-    if (!pack) return [];
+  function viewEntries() {
+    return viewPacks().flatMap((pack) => pack.entries || []);
+  }
 
+  function viewTitle() {
+    if (!skills.view) return "";
+    if (skills.view.kind === "pack") {
+      const pack = packByFile(skills.view.file);
+      return pack ? `${pack.icon} ${pack.name}` : "";
+    }
+    const group = PACK_GROUPS[skills.view.index];
+    return `${group.icon} ${group.title}`;
+  }
+
+  // Inside a category: its own entries. Searching from home: every pack.
+  function filteredEntries() {
     const query = skills.query.trim().toLowerCase();
-    return (pack.entries || []).filter((entry) => {
+    const base = skills.view
+      ? viewEntries()
+      : skills.packs.flatMap((pack) => pack.entries || []);
+    return base.filter((entry) => {
       const categoryOk = !skills.category || entry.category === skills.category;
       if (!categoryOk) return false;
       if (!query) return true;
@@ -603,52 +643,67 @@
     });
   }
 
-  // Switch the active pack and reset filters. The category cards are the
-  // pack picker (there is no separate pack chip row anymore — it duplicated
-  // the cards and looked cluttered).
-  function selectPack(index) {
-    skills.pack = index;
-    skills.query = "";
+  // Enter one pack's view (tapping a pack name inside a card).
+  function openPack(file) {
+    if (!packByFile(file)) return;
+    skills.view = { kind: "pack", file };
     skills.category = null;
     skills.selected = null;
-    $("search").value = "";
     renderSkills();
+    window.scrollTo(0, 0);
   }
 
-  function selectPackByFile(file) {
-    const index = skills.packs.findIndex((p) => p.file === file);
-    if (index < 0) return;
-    selectPack(index);
+  // Enter a whole card's view (tapping the card title or its footer):
+  // every pack in the group, so the footer count is the real entry count.
+  function openGroup(index) {
+    skills.view = { kind: "group", index };
+    skills.category = null;
+    skills.selected = null;
+    renderSkills();
+    window.scrollTo(0, 0);
+  }
+
+  // Back to the card grid (also clears any search typed inside the view).
+  function closeView() {
+    skills.view = null;
+    skills.category = null;
+    skills.selected = null;
+    skills.query = "";
+    $("search").value = "";
+    renderSkills();
+    window.scrollTo(0, 0);
   }
 
   // Directory-style category cards (PACK_GROUPS): coloured icon + title,
-  // each pack name clickable, footer jumps to the category's first pack.
-  // Hidden while searching so results stay uncluttered.
+  // each pack name clickable, footer jump link. Tapping the title or the
+  // footer opens the whole category's view; tapping a pack name opens just
+  // that pack. The grid itself never changes here — entering a category
+  // swaps the home screen for the inside view (see renderSkills).
   function renderCategoryCards() {
     const box = $("cat-cards");
     if (!box) return;
-    box.hidden = skills.query.trim().length > 0 || !skills.packs.length;
     box.textContent = "";
-    if (box.hidden) return;
+    if (!skills.packs.length) return;
 
-    for (const group of PACK_GROUPS) {
-      const packs = group.files
-        .map((f) => skills.packs.find((p) => p.file === f))
-        .filter(Boolean);
-      if (!packs.length) continue;
+    PACK_GROUPS.forEach((group, groupIndex) => {
+      const packs = group.files.map(packByFile).filter(Boolean);
+      if (!packs.length) return;
 
       const card = el("article", "cat-card");
-      const head = el("div", "cat-head");
+
+      const head = el("button", "cat-head cat-head-btn");
+      head.type = "button";
       const icon = el("span", "cat-icon", group.icon);
       icon.style.background = group.color;
       head.append(icon, el("h3", "", group.title));
+      head.addEventListener("click", () => openGroup(groupIndex));
 
       const list = el("ul", "cat-list");
       for (const pack of packs) {
         const li = document.createElement("li");
-        const btn = el("button", "cat-item" + (pack.file === (currentPack() || {}).file ? " is-active" : ""), `${pack.icon} ${pack.name}`);
+        const btn = el("button", "cat-item", `${pack.icon} ${pack.name}`);
         btn.type = "button";
-        btn.addEventListener("click", () => selectPackByFile(pack.file));
+        btn.addEventListener("click", () => openPack(pack.file));
         li.append(btn);
         list.append(li);
       }
@@ -656,20 +711,23 @@
       const total = packs.reduce((n, p) => n + (p.entries || []).length, 0);
       const more = el("button", "cat-more", `সব ${total}টি এন্ট্রি ›`);
       more.type = "button";
-      more.addEventListener("click", () => selectPackByFile(packs[0].file));
+      more.addEventListener("click", () => openGroup(groupIndex));
 
       card.append(head, list, more);
       box.append(card);
-    }
+    });
   }
 
+  // Category chips for the opened category only. On the home screen (and
+  // for a from-home search) there is no category context, so the row is
+  // hidden instead of showing some other pack's chips.
   function renderCategories() {
-    const pack = currentPack();
     const box = $("cats");
     box.textContent = "";
-    if (!pack) return;
+    box.hidden = !skills.view;
+    if (!skills.view) return;
 
-    const categories = [...new Set((pack.entries || []).map((e) => e.category))].sort();
+    const categories = [...new Set(viewEntries().map((e) => e.category))].sort();
 
     const all = el("button", "cat" + (skills.category === null ? " is-active" : ""), "সব");
     all.type = "button";
@@ -699,19 +757,27 @@
       return;
     }
 
+    // In a group view or a from-home search, entries come from several
+    // packs — label each row with its pack so same-named entries from
+    // different packs stay tellable apart.
+    const showPack = !skills.view || skills.view.kind === "group";
+
     for (const entry of entries) {
+      const key = entryKey(entry);
       const li = document.createElement("li");
-      const button = el("button", "skill-item" + (entry.id === skills.selected ? " is-active" : ""));
+      const button = el("button", "skill-item" + (key === skills.selected ? " is-active" : ""));
       button.type = "button";
-      button.append(el("span", "", entry.title), el("small", "", entry.category));
+      const pack = showPack ? packForEntry(entry) : null;
+      const sub = pack ? `${entry.category} · ${pack.name}` : entry.category;
+      button.append(el("span", "", entry.title), el("small", "", sub));
       button.addEventListener("click", () => {
-        skills.selected = skills.selected === entry.id ? null : entry.id;
+        skills.selected = skills.selected === key ? null : key;
         renderSkills();
       });
       li.append(button);
 
       // Inline accordion detail — same layout on PC and mobile
-      if (skills.selected === entry.id) {
+      if (skills.selected === key) {
         const inline = el("div", "skill-inline-detail detail");
         fillSkillDetail(inline, entry);
         li.append(inline);
@@ -722,7 +788,11 @@
 
   function fillSkillDetail(box, entry) {
     box.textContent = "";
-    box.append(el("h3", "", entry.title), el("p", "cat-name", entry.category));
+    const pack = packForEntry(entry);
+    const sub = pack && (!skills.view || skills.view.kind === "group")
+      ? `${entry.category} · ${pack.name}`
+      : entry.category;
+    box.append(el("h3", "", entry.title), el("p", "cat-name", sub));
 
     if (entry.syntax) {
       box.append(el("h4", "", "সিনট্যাক্স / ফরম্যাট"));
@@ -748,18 +818,41 @@
 
   function renderSkills() {
     renderCategoryCards();
-    renderCategories();
+
+    const searching = skills.query.trim().length > 0;
+    const inView = !!skills.view;
+
+    // Home = cards only. The entry list lives in the inside view, which
+    // replaces the cards once a category is opened; a search typed on the
+    // home screen reuses that same container for flat results.
+    $("skill-home").hidden = inView || searching;
+    $("skill-view").hidden = !inView && !searching;
+    $("skill-back").hidden = !inView;
 
     const entries = filteredEntries();
-    if (skills.selected && !entries.some((e) => e.id === skills.selected)) {
+    if (skills.selected && !entries.some((e) => entryKey(e) === skills.selected)) {
       skills.selected = null;
     }
 
-    const pack = currentPack();
-    $("result-count").textContent = pack
-      ? `${pack.icon} ${pack.name} · ${entries.length} টি এন্ট্রি পাওয়া গেছে`
-      : `${entries.length} টি এন্ট্রি পাওয়া গেছে`;
-    renderSkillList(entries);
+    if (inView) {
+      $("skill-view-title").textContent = viewTitle();
+      $("result-count").textContent = searching
+        ? `"${skills.query.trim()}" খুঁজে ${entries.length}টি এন্ট্রি পাওয়া গেছে`
+        : `${viewTitle()} · ${entries.length} টি এন্ট্রি পাওয়া গেছে`;
+    } else if (searching) {
+      $("skill-view-title").textContent = "খোঁজের ফলাফল";
+      $("result-count").textContent = `"${skills.query.trim()}" খুঁজে ${entries.length}টি এন্ট্রি পাওয়া গেছে`;
+    } else {
+      $("result-count").textContent = "";
+    }
+
+    renderCategories();
+
+    if (inView || searching) {
+      renderSkillList(entries);
+    } else {
+      $("skill-list").textContent = "";
+    }
     enforceFooterLayout();
   }
 
@@ -3459,6 +3552,8 @@
       tab.addEventListener("click", () => switchTab(tab.dataset.tab));
     }
 
+    $("skill-back").addEventListener("click", closeView);
+
     let searchTimer = 0;
     $("search").addEventListener("input", (event) => {
       clearTimeout(searchTimer);
@@ -3472,7 +3567,12 @@
     loadPacks().then(() => {
       if (skills.packs.length) renderSkills();
       else {
-        // #skill-detail is display:none, so the old message was never visible.
+        // The list lives inside the (hidden) inside view now — surface the
+        // failure there instead of appending to an invisible <ul>.
+        $("skill-home").hidden = true;
+        $("skill-view").hidden = false;
+        $("skill-back").hidden = true;
+        $("skill-view-title").textContent = "স্কিলস";
         $("skill-list").append(el("li", "muted", "নলেজ প্যাক লোড হয়নি — পেজটা একবার রিফ্রেশ করো।"));
         setStatus("নলেজ প্যাক লোড হয়নি");
       }
