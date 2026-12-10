@@ -87,6 +87,23 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Solid strip behind the status bar (edge-to-edge shells): the sticky
+   context-bar parks BELOW this strip (top = safe-area inset), so without
+   this, scrolling content would show through the transparent strip under
+   the clock/notch and look garbled. Same colour as the bar, so when stuck
+   the two read as one surface. Height is 0 on desktop. */
+body::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: max(env(safe-area-inset-top), var(--dn-sat));
+  background: rgba(10, 10, 26, 0.98);
+  z-index: 55;
+  pointer-events: none;
+}
+
 /* Subtle noise overlay for texture. */
 body::before {
   content: "";
