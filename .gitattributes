@@ -1,0 +1,4 @@
+# Installed Impeccable shell launcher must stay LF (executed via sh on
+# macOS/Linux); the Windows .cmd twin stays CRLF.
+.opencode/skills/impeccable/scripts/impeccable text eol=lf
+.opencode/skills/impeccable/scripts/impeccable.cmd text eol=crlf
