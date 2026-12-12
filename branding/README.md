@@ -2,9 +2,9 @@
 
 Master artwork for Digital Note:
 
-- `digital-note.svg` — 1600×900 vector banner (title, Bengali tagline,
-  platform/artifact chips, app-icon motif, developer credit). This file
-  is used **directly** in the README (`<img src="branding/digital-note.svg"
+- `digital-note.svg` — 1200×630 vector hero banner (logo lockup, badge,
+  two-line headline, proof card with real pack counts, platform strip).
+  This file is used **directly** in the README (`<img src="branding/digital-note.svg"`
   width="720">`), so edits to the SVG are the edits to the banner — no
   export/raster step.
 
