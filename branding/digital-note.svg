@@ -69,8 +69,8 @@
       <text x="812" y="416" fill="#101418">Electronics</text>
       <text x="1112" y="416" text-anchor="end" fill="#5b6670">34</text>
     </g>
-    <rect x="782" y="442" width="330" height="44" rx="22" fill="url(#cardBtn)"/>
-    <text x="947" y="470" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="20" font-weight="700" fill="#052e22">Works offline · no account</text>
+    <rect x="782" y="434" width="330" height="44" rx="22" fill="url(#cardBtn)"/>
+    <text x="947" y="462" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="20" font-weight="700" fill="#052e22">Works offline · no account</text>
   </g>
 
   <!-- Bottom strip -->
