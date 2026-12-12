@@ -1,0 +1,276 @@
+{
+  "name": "অ্যারোস্পেস ইঞ্জিনিয়ারিং",
+  "icon": "✈️",
+  "entries": [
+    {
+      "id": "lift-equation",
+      "title": "Lift Equation",
+      "category": "এরোডাইনামিক্স",
+      "syntax": "L = ½ ρ V² S CL",
+      "description": "Wing বা airfoil-এর lift। ρ = air density, V = airspeed, S = wing area, CL = lift coefficient।",
+      "example": "ρ = 1.225, V = 60 m/s, S = 16 m², CL = 0.5 → L = 17.6 kN",
+      "tags": ["lift", "airfoil", "aerodynamics"]
+    },
+    {
+      "id": "drag-equation",
+      "title": "Drag Equation",
+      "category": "এরোডাইনামিক্স",
+      "syntax": "D = ½ ρ V² S CD",
+      "description": "Aerodynamic drag force। CD = drag coefficient, যা shape ও Reynolds number-এর উপর নির্ভর করে।",
+      "example": "ρ = 1.225, V = 60, S = 16, CD = 0.03 → D = 1.06 kN",
+      "tags": ["drag", "aerodynamics", "cd"]
+    },
+    {
+      "id": "lift-coefficient",
+      "title": "Lift Coefficient",
+      "category": "এরোডাইনামিক্স",
+      "syntax": "CL = L/(½ ρ V² S)",
+      "description": "Dimensionless lift measure। Angle of attack বাড়লে CL বাড়ে, stall-এর পরে হঠাৎ কমে।",
+      "example": "L = 20 kN, q = 2 kPa, S = 15 m² → CL = 0.67",
+      "tags": ["cl", "lift", "angle of attack"]
+    },
+    {
+      "id": "drag-polar",
+      "title": "Drag Polar",
+      "category": "এরোডাইনামিক্স",
+      "syntax": "CD = CD0 + K CL² · K = 1/(π e AR)",
+      "description": "Total drag = parasite drag + induced drag। e = Oswald efficiency factor, AR = aspect ratio।",
+      "example": "CD0 = 0.02, K = 0.05, CL = 1.0 → CD = 0.07",
+      "tags": ["drag polar", "induced drag", "oswald"]
+    },
+    {
+      "id": "aspect-ratio",
+      "title": "Aspect Ratio",
+      "category": "এরোডাইনামিক্স",
+      "syntax": "AR = b²/S",
+      "description": "Wing span ও area-এর অনুপাত। High AR (glider) কম induced drag দেয়।",
+      "example": "b = 30 m, S = 60 m² → AR = 15",
+      "tags": ["aspect ratio", "wing", "span"]
+    },
+    {
+      "id": "mach-number",
+      "title": "Mach Number",
+      "category": "এরোডাইনামিক্স",
+      "syntax": "M = V/a",
+      "description": "Speed of sound-এর সাপেক্ষে speed। M < 1 subsonic, M ≈ 1 transonic, M > 1 supersonic।",
+      "example": "V = 250 m/s, a = 340 m/s → M = 0.735",
+      "tags": ["mach", "supersonic", "speed"]
+    },
+    {
+      "id": "speed-of-sound",
+      "title": "Speed of Sound",
+      "category": "এরোডাইনামিক্স",
+      "syntax": "a = √(γ R T)",
+      "description": "Ideal gas-এ sound-এর speed। γ = 1.4 (air), R = 287 J/kgK, T = absolute temperature।",
+      "example": "T = 288 K → a = 340.3 m/s",
+      "tags": ["speed of sound", "gamma", "temperature"]
+    },
+    {
+      "id": "reynolds-aero",
+      "title": "Reynolds Number (Aero)",
+      "category": "এরোডাইনামিক্স",
+      "syntax": "Re = ρ V c/μ",
+      "description": "Flow-এর viscous force ও inertial force-এর অনুপাত। c = chord length। Boundary layer behavior নির্ধারণ করে।",
+      "example": "ρ = 1.225, V = 50, c = 2, μ = 1.8×10⁻⁵ → Re = 6.8×10⁶",
+      "tags": ["reynolds", "boundary layer", "chord"]
+    },
+    {
+      "id": "thrust-equation",
+      "title": "Jet Thrust",
+      "category": "প্রপালশন",
+      "syntax": "T = ṁ (Ve − V0) + (Pe − P0) Ae",
+      "description": "Jet engine-এর thrust। ṁ = mass flow, Ve = exhaust velocity, V0 = flight velocity।",
+      "example": "ṁ = 50 kg/s, Ve = 600, V0 = 200 → T = 20 kN (pressure term বাদে)",
+      "tags": ["thrust", "jet", "exhaust"]
+    },
+    {
+      "id": "tsfc",
+      "title": "Thrust Specific Fuel Consumption",
+      "category": "প্রপালশন",
+      "syntax": "TSFC = ṁf/T",
+      "description": "প্রতি unit thrust-এ fuel consumption। কম TSFC মানে efficient engine।",
+      "example": "Fuel flow 0.5 kg/s, thrust 20 kN → TSFC = 2.5×10⁻⁵ kg/(N·s)",
+      "tags": ["tsfc", "fuel", "engine"]
+    },
+    {
+      "id": "propulsive-efficiency",
+      "title": "Propulsive Efficiency",
+      "category": "প্রপালশন",
+      "syntax": "ηp = 2 V0/(Ve + V0)",
+      "description": "Useful thrust power ও jet kinetic power-এর অনুপাত। Ve ≈ V0 হলে efficiency সর্বোচ্চ।",
+      "example": "V0 = 200, Ve = 600 → ηp = 50%",
+      "tags": ["propulsive efficiency", "jet", "thrust"]
+    },
+    {
+      "id": "rocket-equation",
+      "title": "Tsiolkovsky Rocket Equation",
+      "category": "প্রপালশন",
+      "syntax": "Δv = Isp g0 ln(m0/mf)",
+      "description": "Rocket-এর achievable velocity change। Isp = specific impulse, m0/mf = mass ratio।",
+      "example": "Isp = 300 s, m0/mf = 10 → Δv = 6.77 km/s",
+      "tags": ["rocket equation", "delta v", "isp"]
+    },
+    {
+      "id": "specific-impulse",
+      "title": "Specific Impulse",
+      "category": "প্রপালশন",
+      "syntax": "Isp = Ve/g0 · Isp = T/(ṁ g0)",
+      "description": "Rocket engine-এর efficiency measure। Vacuum-এ chemical engine ≈ 300–450 s।",
+      "example": "Ve = 3000 m/s → Isp = 306 s",
+      "tags": ["isp", "specific impulse", "rocket"]
+    },
+    {
+      "id": "orbital-velocity",
+      "title": "Circular Orbital Velocity",
+      "category": "অরবিট মেকানিক্স",
+      "syntax": "v = √(μ/r)",
+      "description": "Circular orbit-এ required speed। μ = GM (Earth ≈ 3.986×10¹⁴ m³/s²)।",
+      "example": "r = 6,771 km → v = 7.67 km/s",
+      "tags": ["orbital velocity", "circular", "orbit"]
+    },
+    {
+      "id": "orbital-period",
+      "title": "Orbital Period",
+      "category": "অরবিট মেকানিক্স",
+      "syntax": "T = 2π √(r³/μ)",
+      "description": "একবার orbit complete করতে সময়। Low Earth orbit ≈ 90 min।",
+      "example": "r = 6,771 km → T = 5,543 s ≈ 92 min",
+      "tags": ["orbital period", "orbit", "kepler"]
+    },
+    {
+      "id": "escape-velocity",
+      "title": "Escape Velocity",
+      "category": "অরবিট মেকানিক্স",
+      "syntax": "ve = √(2μ/r) = √2 × vcirc",
+      "description": "Gravity থেকে সম্পূর্ণ বের হতে required speed। Earth surface-এ ≈ 11.2 km/s।",
+      "example": "r = 6,371 km → ve = 11.19 km/s",
+      "tags": ["escape velocity", "gravity", "orbit"]
+    },
+    {
+      "id": "vis-viva",
+      "title": "Vis-Viva Equation",
+      "category": "অরবিট মেকানিক্স",
+      "syntax": "v² = μ (2/r − 1/a)",
+      "description": "যেকোনো orbit-এ যেকোনো point-এ speed। a = semi-major axis; r = current distance।",
+      "example": "r = 7,000 km, a = 8,000 km → v ≈ 8.0 km/s",
+      "tags": ["vis viva", "orbit", "speed"]
+    },
+    {
+      "id": "hohmann-transfer",
+      "title": "Hohmann Transfer Δv",
+      "category": "অরবিট মেকানিক্স",
+      "syntax": "Δv1 = √(μ/r1)(√(2r2/(r1+r2)) − 1) · Δv2 = √(μ/r2)(1 − √(2r1/(r1+r2)))",
+      "description": "দুই circular orbit-এর মধ্যে সবচেয়ে efficient transfer-এর velocity change।",
+      "example": "LEO 300 km → GEO: মোট Δv ≈ 3.9 km/s",
+      "tags": ["hohmann", "transfer", "delta v"]
+    },
+    {
+      "id": "kepler-third",
+      "title": "Kepler's Third Law",
+      "category": "অরবিট মেকানিক্স",
+      "syntax": "T² = 4π² a³/μ",
+      "description": "Orbital period ও semi-major axis-এর সম্পর্ক। দূরের orbit-এ period অনেক বেশি।",
+      "example": "a = 42,164 km (GEO) → T = 86,164 s ≈ 24 h",
+      "tags": ["kepler", "period", "orbit"]
+    },
+    {
+      "id": "wing-loading",
+      "title": "Wing Loading",
+      "category": "ফ্লাইট মেকানিক্স",
+      "syntax": "W/S = ½ ρ V² CL",
+      "description": "Aircraft weight per unit wing area। কম wing loading মানে কম গতিতে ভালো performance।",
+      "example": "W = 50 kN, S = 20 m² → 2,500 N/m²",
+      "tags": ["wing loading", "weight", "area"]
+    },
+    {
+      "id": "load-factor",
+      "title": "Load Factor",
+      "category": "ফ্লাইট মেকানিক্স",
+      "syntax": "n = L/W = 1/cos φ (level turn)",
+      "description": "Lift ও weight-এর অনুপাত। Bank angle বাড়লে load factor বাড়ে।",
+      "example": "φ = 60° → n = 2 (2g turn)",
+      "tags": ["load factor", "bank", "turn"]
+    },
+    {
+      "id": "turn-radius",
+      "title": "Turn Radius",
+      "category": "ফ্লাইট মেকানিক্স",
+      "syntax": "R = V²/(g √(n² − 1))",
+      "description": "Level turn-এর radius। Speed কম বা load factor বেশি হলে turn tight হয়।",
+      "example": "V = 100 m/s, n = 2 → R ≈ 589 m",
+      "tags": ["turn radius", "bank", "maneuver"]
+    },
+    {
+      "id": "turn-rate",
+      "title": "Turn Rate",
+      "category": "ফ্লাইট মেকানিক্স",
+      "syntax": "ω = g √(n² − 1)/V",
+      "description": "কত দ্রুত direction বদলায় (rad/s)। Dogfight performance-এর measure।",
+      "example": "V = 100 m/s, n = 2 → ω = 0.17 rad/s ≈ 9.8°/s",
+      "tags": ["turn rate", "maneuver", "bank"]
+    },
+    {
+      "id": "climb-rate",
+      "title": "Rate of Climb",
+      "category": "ফ্লাইট মেকানিক্স",
+      "syntax": "ROC = (T − D) V/W",
+      "description": "Excess thrust থেকে climb speed। T = thrust, D = drag।",
+      "example": "Excess thrust 5 kN, V = 80 m/s, W = 50 kN → ROC = 8 m/s",
+      "tags": ["climb rate", "excess thrust", "performance"]
+    },
+    {
+      "id": "breguet-range",
+      "title": "Breguet Range Equation",
+      "category": "ফ্লাইট মেকানিক্স",
+      "syntax": "R = (V/c)(L/D) ln(W0/W1)",
+      "description": "Jet aircraft-এর maximum range। c = TSFC, L/D = lift-to-drag ratio।",
+      "example": "V = 250 m/s, c = 2.5×10⁻⁴, L/D = 18, mass ratio 1.5 → R ≈ 7,300 km",
+      "tags": ["breguet", "range", "endurance"]
+    },
+    {
+      "id": "breguet-endurance",
+      "title": "Breguet Endurance",
+      "category": "ফ্লাইট মেকানিক্স",
+      "syntax": "E = (1/c)(L/D) ln(W0/W1)",
+      "description": "Jet aircraft কতক্ষণ উড়তে পারবে। Range-এর মতোই mass ratio ও L/D-এর উপর নির্ভর করে।",
+      "example": "c = 2.5×10⁻⁴, L/D = 18, ratio 1.5 → E ≈ 8.1 h",
+      "tags": ["endurance", "breguet", "flight time"]
+    },
+    {
+      "id": "static-stability",
+      "title": "Static Margin",
+      "category": "স্ট্যাবিলিটি",
+      "syntax": "Static margin = (xNP − xCG)/c",
+      "description": "Aircraft-এর longitudinal static stability। Center of gravity neutral point-এর সামনে থাকলে stable।",
+      "example": "xNP − xCG = 0.15c → 15% static margin",
+      "tags": ["static margin", "stability", "cg"]
+    },
+    {
+      "id": "aileron-control",
+      "title": "Control Surface Moment",
+      "category": "স্ট্যাবিলিটি",
+      "syntax": "M = ½ ρ V² S c Cm",
+      "description": "Elevator/aileron-এর aerodynamic moment। Cm = moment coefficient, c = reference chord।",
+      "example": "q = 5 kPa, S = 16, c = 2, Cm = 0.05 → M = 8 kN·m",
+      "tags": ["control surface", "moment", "aileron"]
+    },
+    {
+      "id": "buckling-aero",
+      "title": "Column Buckling (Airframe)",
+      "category": "স্ট্রাকচার",
+      "syntax": "Pcr = π² E I/(K L)²",
+      "description": "Thin airframe member-এর buckling load। K = effective length factor।",
+      "example": "E = 70 GPa, I = 2×10⁵ mm⁴, L = 1 m, K = 1 → Pcr = 138 kN",
+      "tags": ["buckling", "airframe", "structure"]
+    },
+    {
+      "id": "skin-friction",
+      "title": "Skin Friction Drag",
+      "category": "স্ট্রাকচার",
+      "syntax": "Df = Cf × ½ ρ V² × Swet",
+      "description": "Surface-এর skin friction drag। Cf = friction coefficient, Swet = wetted area।",
+      "example": "Cf = 0.003, q = 5 kPa, Swet = 40 m² → Df = 600 N",
+      "tags": ["skin friction", "drag", "wetted area"]
+    }
+  ]
+}

@@ -1,0 +1,312 @@
+{
+  "name": "ইন্ডাস্ট্রিয়াল ও প্রোডাকশন",
+  "icon": "🏭",
+  "entries": [
+    {
+      "id": "productivity",
+      "title": "Productivity",
+      "category": "ওয়ার্ক স্টাডি",
+      "syntax": "Productivity = Output / Input",
+      "description": "একই resource দিয়ে কত output পাওয়া যাচ্ছে তার পরিমাপ। Output ও input একই unit-এ হতে হয়।",
+      "example": "১০০০ unit / ৫০০ labour-hour = 2 unit/hour",
+      "tags": ["productivity", "output", "input"]
+    },
+    {
+      "id": "takt-time",
+      "title": "Takt Time",
+      "category": "ওয়ার্ক স্টাডি",
+      "syntax": "Takt time = Available production time / Customer demand",
+      "description": "Customer demand মেটাতে প্রতিটি unit কত সময়ে produce করতে হবে। Line balancing-এর ভিত্তি।",
+      "example": "৪২০ min available, demand ২১০ unit → ২ min/unit",
+      "tags": ["takt", "lean", "demand"]
+    },
+    {
+      "id": "cycle-time",
+      "title": "Cycle Time",
+      "category": "ওয়ার্ক স্টাডি",
+      "syntax": "Cycle time = Total time / Number of units",
+      "description": "একটি unit complete করতে actual সময়। Takt time-এর চেয়ে কম হলে capacity আছে।",
+      "example": "৪০০ min-এ ২০০ unit → ২ min/unit",
+      "tags": ["cycle time", "production", "capacity"]
+    },
+    {
+      "id": "line-balance-efficiency",
+      "title": "Line Balancing Efficiency",
+      "category": "ওয়ার্ক স্টাডি",
+      "syntax": "Efficiency = Σ task times / (Number of stations × Cycle time) × 100%",
+      "description": "Assembly line-এ কাজের ভাগ কতটা সমান হয়েছে। Idle time = (stations × CT) − Σ task times।",
+      "example": "Σ task = 12 min, 5 station, CT = 3 min → 80%",
+      "tags": ["line balancing", "efficiency", "assembly"]
+    },
+    {
+      "id": "standard-time",
+      "title": "Standard Time",
+      "category": "ওয়ার্ক স্টাডি",
+      "syntax": "ST = Normal time × (1 + Allowance)",
+      "description": "একজন trained worker-এর জন্য নির্ধারিত সময়। Normal time = observed time × rating factor।",
+      "example": "Normal 8 min, allowance 15% → ST = 9.2 min",
+      "tags": ["standard time", "allowance", "rating"]
+    },
+    {
+      "id": "performance-rating",
+      "title": "Normal Time",
+      "category": "ওয়ার্ক স্টাডি",
+      "syntax": "Normal time = Observed time × Performance rating",
+      "description": "Observed time-কে standard worker-এর speed-এ রূপান্তর। Rating 100% = normal pace।",
+      "example": "Observed 10 min, rating 120% → normal 12 min",
+      "tags": ["normal time", "rating", "work study"]
+    },
+    {
+      "id": "learning-curve",
+      "title": "Learning Curve",
+      "category": "ওয়ার্ক স্টাডি",
+      "syntax": "Yx = a x^b · b = log(learning rate)/log 2",
+      "description": "বারবার কাজ করলে per-unit time কমে। 80% learning curve মানে unit দ্বিগুণ হলে সময় 80% হয়।",
+      "example": "a = 100 h, x = 4, 80% curve → Y = 100×4^(−0.322) = 64 h",
+      "tags": ["learning curve", "experience", "cost"]
+    },
+    {
+      "id": "eoq",
+      "title": "Economic Order Quantity (EOQ)",
+      "category": "ইনভেন্টরি",
+      "syntax": "EOQ = √(2 D S / H)",
+      "description": "Ordering cost ও holding cost-এর যোগফল সর্বনিম্ন করার order size। D = annual demand, S = order cost, H = holding cost/unit/year।",
+      "example": "D = 10,000, S = 50, H = 2 → EOQ = 707 units",
+      "tags": ["eoq", "inventory", "ordering"]
+    },
+    {
+      "id": "eoq-total-cost",
+      "title": "Inventory Total Cost",
+      "category": "ইনভেন্টরি",
+      "syntax": "TC = (D/Q)S + (Q/2)H",
+      "description": "Annual ordering cost + holding cost। EOQ-তে দুটো সমান হয়।",
+      "example": "D = 10,000, Q = 707, S = 50, H = 2 → TC ≈ 1,414",
+      "tags": ["total cost", "inventory", "holding"]
+    },
+    {
+      "id": "reorder-point",
+      "title": "Reorder Point",
+      "category": "ইনভেন্টরি",
+      "syntax": "ROP = Demand during lead time + Safety stock",
+      "description": "কখন নতুন order দিতে হবে। Lead time-এর demand-এর চেয়ে কম stock থাকলে stockout হয়।",
+      "example": "Daily demand 50, lead time 5 day, SS 100 → ROP = 350",
+      "tags": ["reorder point", "lead time", "stock"]
+    },
+    {
+      "id": "safety-stock",
+      "title": "Safety Stock",
+      "category": "ইনভেন্টরি",
+      "syntax": "SS = Z × σd × √LT",
+      "description": "Demand variability ও lead time-এর জন্য buffer stock। Z = service level factor (95% → 1.65)।",
+      "example": "Z = 1.65, σd = 10/day, LT = 4 day → SS = 33",
+      "tags": ["safety stock", "service level", "buffer"]
+    },
+    {
+      "id": "inventory-turnover",
+      "title": "Inventory Turnover",
+      "category": "ইনভেন্টরি",
+      "syntax": "Turnover = COGS / Average inventory",
+      "description": "এক বছরে stock কতবার ঘুরে যায়। বেশি turnover মানে efficient inventory management।",
+      "example": "COGS 500,000, avg inventory 50,000 → 10 times/year",
+      "tags": ["turnover", "cogs", "inventory"]
+    },
+    {
+      "id": "little-law",
+      "title": "Little's Law",
+      "category": "কিউয়িং",
+      "syntax": "L = λ × W",
+      "description": "System-এ average item সংখ্যা = arrival rate × average time in system। WIP, queue ও throughput-এর সম্পর্ক।",
+      "example": "λ = 20/min, W = 5 min → L = 100 items",
+      "tags": ["little law", "wip", "queue"]
+    },
+    {
+      "id": "utilization",
+      "title": "Server Utilization",
+      "category": "কিউয়িং",
+      "syntax": "ρ = λ/μ",
+      "description": "Service system কতটা busy। λ = arrival rate, μ = service rate। ρ ≥ 1 হলে queue অসীমভাবে বাড়ে।",
+      "example": "λ = 8/h, μ = 10/h → ρ = 0.8 (80%)",
+      "tags": ["utilization", "queue", "arrival"]
+    },
+    {
+      "id": "mm1-queue-length",
+      "title": "M/M/1 Queue Length",
+      "category": "কিউয়িং",
+      "syntax": "L = ρ/(1−ρ) · Lq = ρ²/(1−ρ)",
+      "description": "Single server queue-এ average number in system ও in queue। ρ 1-এর কাছে গেলে দ্রুত বাড়ে।",
+      "example": "ρ = 0.8 → L = 4, Lq = 3.2",
+      "tags": ["mm1", "queue length", "waiting"]
+    },
+    {
+      "id": "mm1-wait",
+      "title": "M/M/1 Waiting Time",
+      "category": "কিউয়িং",
+      "syntax": "W = 1/(μ−λ) · Wq = λ/(μ(μ−λ))",
+      "description": "System-এ ও queue-তে average সময়। Service rate বাড়ালে waiting কমে।",
+      "example": "λ = 8/h, μ = 10/h → W = 0.5 h, Wq = 0.4 h",
+      "tags": ["waiting time", "mm1", "service"]
+    },
+    {
+      "id": "oee",
+      "title": "Overall Equipment Effectiveness (OEE)",
+      "category": "কোয়ালিটি",
+      "syntax": "OEE = Availability × Performance × Quality",
+      "description": "Equipment-এর effective utilization। World-class OEE ≈ 85%।",
+      "example": "0.90 × 0.95 × 0.99 = 84.6%",
+      "tags": ["oee", "availability", "performance", "quality"]
+    },
+    {
+      "id": "process-capability",
+      "title": "Process Capability (Cp)",
+      "category": "কোয়ালিটি",
+      "syntax": "Cp = (USL − LSL)/(6σ)",
+      "description": "Process spread specification-এর তুলনায় কতটা ছোট। Cp ≥ 1.33 ভালো ধরা হয়।",
+      "example": "USL = 10.2, LSL = 9.8, σ = 0.05 → Cp = 1.33",
+      "tags": ["cp", "capability", "specification"]
+    },
+    {
+      "id": "cpk",
+      "title": "Process Capability Index (Cpk)",
+      "category": "কোয়ালিটি",
+      "syntax": "Cpk = min[(USL − μ), (μ − LSL)]/(3σ)",
+      "description": "Process centering-সহ capability। Cp সমান হলেও mean offset থাকলে Cpk কমে।",
+      "example": "USL = 10.2, LSL = 9.8, μ = 10.05, σ = 0.05 → Cpk = 1.0",
+      "tags": ["cpk", "centering", "capability"]
+    },
+    {
+      "id": "dpmo",
+      "title": "DPMO ও Sigma Level",
+      "category": "কোয়ালিটি",
+      "syntax": "DPMO = (Defects/opportunities) × 10⁶",
+      "description": "Six Sigma-তে defect rate। 3.4 DPMO ≈ 6 sigma।",
+      "example": "20 defects, 10,000 opportunities → 2,000 DPMO",
+      "tags": ["dpmo", "six sigma", "defect"]
+    },
+    {
+      "id": "control-limits",
+      "title": "Control Chart Limits",
+      "category": "কোয়ালিটি",
+      "syntax": "UCL = μ + 3σ · LCL = μ − 3σ",
+      "description": "Statistical process control-এর 3-sigma limit। Point limit-এর বাইরে গেলে process out of control।",
+      "example": "μ = 50, σ = 2 → UCL = 56, LCL = 44",
+      "tags": ["control chart", "ucl", "lcl", "spc"]
+    },
+    {
+      "id": "moving-average",
+      "title": "Moving Average Forecast",
+      "category": "ফোরকাস্টিং",
+      "syntax": "Ft+1 = (Dt + Dt−1 + … + Dt−n+1)/n",
+      "description": "শেষ n period-এর average দিয়ে পরের period-এর forecast। n বাড়লে smooth হয়, কমলে responsive।",
+      "example": "Last 3 demand: 100, 110, 120 → forecast = 110",
+      "tags": ["moving average", "forecast", "demand"]
+    },
+    {
+      "id": "exponential-smoothing",
+      "title": "Exponential Smoothing",
+      "category": "ফোরকাস্টিং",
+      "syntax": "Ft+1 = α Dt + (1−α) Ft",
+      "description": "সাম্প্রতিক data-কে বেশি weight দেওয়া forecast। α = smoothing constant (0–1)।",
+      "example": "α = 0.3, D = 120, F = 100 → Fnext = 106",
+      "tags": ["exponential smoothing", "forecast", "alpha"]
+    },
+    {
+      "id": "mad",
+      "title": "Mean Absolute Deviation (MAD)",
+      "category": "ফোরকাস্টিং",
+      "syntax": "MAD = Σ|Actual − Forecast|/n",
+      "description": "Forecast error-এর average absolute value। কম MAD মানে ভালো forecast।",
+      "example": "Errors 2, 4, 0, 6 → MAD = 3",
+      "tags": ["mad", "forecast error", "accuracy"]
+    },
+    {
+      "id": "mape",
+      "title": "MAPE",
+      "category": "ফোরকাস্টিং",
+      "syntax": "MAPE = (1/n) Σ |(Actual − Forecast)/Actual| × 100%",
+      "description": "Percentage error-এর average। Actual শূন্য হলে ব্যবহার করা যায় না।",
+      "example": "Errors 5% ও 15% → MAPE = 10%",
+      "tags": ["mape", "percentage error", "forecast"]
+    },
+    {
+      "id": "break-even",
+      "title": "Break-Even Quantity",
+      "category": "কস্ট ও ফিন্যান্স",
+      "syntax": "Q = Fixed cost/(Price − Variable cost per unit)",
+      "description": "কত unit বিক্রি করলে total cost = total revenue। এর বেশি বিক্রি হলে profit।",
+      "example": "FC = 100,000, P = 50, VC = 30 → Q = 5,000 units",
+      "tags": ["break even", "fixed cost", "profit"]
+    },
+    {
+      "id": "npv",
+      "title": "Net Present Value (NPV)",
+      "category": "কস্ট ও ফিন্যান্স",
+      "syntax": "NPV = Σ CFt/(1+r)^t − Initial investment",
+      "description": "Project-এর future cash flow-এর present value। NPV > 0 হলে project গ্রহণযোগ্য।",
+      "example": "CF 50,000/year × 3 yr, r = 10%, investment 100,000 → NPV ≈ 24,343",
+      "tags": ["npv", "cash flow", "investment"]
+    },
+    {
+      "id": "payback-period",
+      "title": "Payback Period",
+      "category": "কস্ট ও ফিন্যান্স",
+      "syntax": "Payback = Initial investment / Annual cash inflow",
+      "description": "Investment ফিরে পেতে কত বছর লাগে। সহজ কিন্তু time value of money উপেক্ষা করে।",
+      "example": "Investment 100,000, annual inflow 25,000 → 4 years",
+      "tags": ["payback", "investment", "return"]
+    },
+    {
+      "id": "roi",
+      "title": "Return on Investment (ROI)",
+      "category": "কস্ট ও ফিন্যান্স",
+      "syntax": "ROI = (Net profit/Investment) × 100%",
+      "description": "Investment-এর উপর return-এর হার। Different project তুলনা করতে ব্যবহৃত।",
+      "example": "Profit 20,000, investment 100,000 → ROI = 20%",
+      "tags": ["roi", "profit", "investment"]
+    },
+    {
+      "id": "center-of-gravity",
+      "title": "Facility Location (Center of Gravity)",
+      "category": "লেআউট",
+      "syntax": "X = Σ wi xi/Σ wi · Y = Σ wi yi/Σ wi",
+      "description": "Transportation cost minimize করতে ideal facility location। wi = weight/volume, xi yi = location।",
+      "example": "(2,3) weight 100, (6,7) weight 300 → (5,6)",
+      "tags": ["center of gravity", "location", "facility"]
+    },
+    {
+      "id": "mtbf",
+      "title": "MTBF ও MTTR",
+      "category": "মেইনটেন্যান্স",
+      "syntax": "MTBF = Total uptime/Number of failures · MTTR = Total repair time/Number of repairs",
+      "description": "Reliability ও maintainability-এর measure। MTBF বেশি ও MTTR কম হলে ভালো।",
+      "example": "Uptime 900 h, 3 failures → MTBF = 300 h",
+      "tags": ["mtbf", "mttr", "reliability"]
+    },
+    {
+      "id": "availability",
+      "title": "Equipment Availability",
+      "category": "মেইনটেন্যান্স",
+      "syntax": "Availability = MTBF/(MTBF + MTTR)",
+      "description": "Equipment কত শতাংশ সময় available থাকে। Preventive maintenance-এ MTBF বাড়ে।",
+      "example": "MTBF = 300 h, MTTR = 5 h → 98.4%",
+      "tags": ["availability", "maintenance", "uptime"]
+    },
+    {
+      "id": "capacity-utilization",
+      "title": "Capacity Utilization",
+      "category": "প্রোডাকশন প্ল্যানিং",
+      "syntax": "Utilization = Actual output/Design capacity × 100%",
+      "description": "Plant-এর capacity কতটা ব্যবহৃত হচ্ছে। 100%-এর কাছে গেলে bottleneck ও breakdown risk বাড়ে।",
+      "example": "Actual 4,500 unit, design 5,000 → 90%",
+      "tags": ["capacity", "utilization", "plant"]
+    },
+    {
+      "id": "mps",
+      "title": "Material Requirement (MRP)",
+      "category": "প্রোডাকশন প্ল্যানিং",
+      "syntax": "Net requirement = Gross requirement − On-hand − Scheduled receipts",
+      "description": "MRP-তে প্রতিটি component-এর প্রয়োজনীয় পরিমাণ। Lead time ধরে order release date ঠিক করা হয়।",
+      "example": "Gross 500, on-hand 100, scheduled 50 → net 350",
+      "tags": ["mrp", "requirement", "planning"]
+    }
+  ]
+}
