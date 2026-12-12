@@ -1,4 +1,4 @@
-# Digital Note — অফলাইন নোট ও স্কিলস
+# <img src="branding/logo.svg" width="38" height="38" align="absmiddle" alt="Digital Note logo"> Digital Note — অফলাইন নোট ও স্কিলস
 
 <p align="center">
   <img src="branding/digital-note.svg" alt="Digital Note" width="720">
