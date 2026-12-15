@@ -3,9 +3,11 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
-// Android refuses to install unsigned APKs, so CI generates a throwaway
-// keystore (android/app/digitalnote.keystore) before building. Without that
-// file the release build still works, it is just unsigned.
+// Android refuses to install unsigned APKs, so a STABLE keystore is committed
+// at android/app/digitalnote.keystore (alias digitalnote, well-known passwords).
+// Every release must carry the SAME certificate or Android rejects replacing
+// the installed app and in-app self-update stops working. Without the file the
+// release build still works, it is just unsigned.
 def signingKeystore = file('digitalnote.keystore')
 def hasSigningKey = signingKeystore.exists()
 
@@ -21,7 +23,8 @@ android {
         versionName '1.0.0'
 
         // Android's own "update" concept requires versionCode to INCREASE.
-        // CI can pass a build number (e.g. -PdnVersionCode=${GITHUB_RUN_NUMBER}).
+        // CI passes the semver-derived code for the resolved version
+        // (-PdnVersionCode / -PdnVersionName, see .github/workflows).
         if (project.hasProperty('dnVersionCode')) versionCode = project.dnVersionCode.toInteger()
         if (project.hasProperty('dnVersionName')) versionName = project.dnVersionName
     }

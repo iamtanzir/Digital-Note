@@ -24,7 +24,9 @@ android/
    ├─ proguard-rules.pro
    └─ src/main/
       ├─ AndroidManifest.xml
-      ├─ java/com/example/digitalnote/MainActivity.kt
+      ├─ java/com/example/digitalnote/
+      │  ├─ MainActivity.kt      <- WebView + self-update bridge + safe-area insets
+      │  └─ Updater.kt          <- GitHub Releases check → download → verify → install
       ├─ res/
       │  ├─ mipmap-*/ic_launcher.png       <- লঞ্চার আইকন (৫ ডেনসিটি)
       │  ├─ mipmap-*/ic_launcher_round.png
@@ -38,6 +40,7 @@ ios/
 ├─ project.yml              # XcodeGen spec
 └─ DigitalNote/
    ├─ DigitalNoteApp.swift  # SwiftUI @main + WKWebView
+   ├─ UpdateCheck.swift    # latest-release check + window.IOSUpdater bridge
    ├─ LocalSchemeHandler.swift  # app:// URL scheme -> bundle dist/
    ├─ Assets.xcassets/AppIcon.appiconset/   <- আইকন (iPhone/iPad/1024)
    ├─ Info.plist
@@ -82,17 +85,20 @@ IPA-তে `Assets.car` + `AppIcon` আছে কিনা।
 
 | Job | Runner | Output |
 |---|---|---|
+| `version` | ubuntu-latest | resolves semver + versionCode (a release only on a manual bump) |
 | `native (windows)` | windows-latest | `DigitalNote-Windows-x64.exe` |
 | `native (linux)` | ubuntu-22.04 | `DigitalNote-Linux-x64` |
 | `native (macos)` | macos-latest | `DigitalNote-macOS-universal` |
+| `tauri-desktop` | windows / macOS / ubuntu | `DigitalNote-Setup.exe`, DMGs, AppImage/deb |
 | `web` | ubuntu-latest | `web/dist` (PWA) |
 | `pages` | ubuntu-latest | GitHub Pages-এ ডিপ্লয় |
 | `android` | ubuntu-latest | signed `DigitalNote-Android.apk` |
 | `ios` | macos-latest | `DigitalNote-iOS-unsigned.ipa` |
-| `release` | ubuntu-latest | সব ফাইল এক Release-এ |
+| `release` | ubuntu-latest | সব ফাইল এক Release-এ (manual bump-এ) |
 
-`android` ও `ios` job `needs: web` — আগে PWA তৈরি হয়, তারপর সেটা শেলের ভেতরে কপি হয়।
-তাই মোবাইল অ্যাপ আর ওয়েবসাইট কখনো আলাদা কোড চালায় না।
+`android` ও `ios` job `needs: [web, version]` — আগে PWA তৈরি হয়, তারপর সেটা
+শেলের ভেতরে কপি হয়, আর version ট্যাগ থেকে ইনজেক্ট হয়। তাই মোবাইল অ্যাপ আর
+ওয়েবসাইট কখনো আলাদা কোড চালায় না।
 
 ### লোকালি মোবাইল শেল বানাতে
 
@@ -105,7 +111,9 @@ cd ios; brew install xcodegen; xcodegen generate; xcodebuild ...
 
 ## সৎ কথা (limitations)
 
-- APK-টা CI-র নিজের তৈরি একটা keystore দিয়ে সাইন করা — Play Store-এ দিতে চাইলে নিজের
+- APK-টা রিপোতে কমিট করা **স্থায়ী keystore** দিয়ে সাইন করা (`android/app/digitalnote.keystore`)
+  — প্রতিটা রিলিজের সার্টিফিকেট একই থাকতে হয়, নাহলে Android installed app-কে replace
+  করতে দেয় না আর in-app self-update ভেঙে যায়। Play Store-এ দিতে চাইলে নিজের
   signing key ও Developer account লাগবে।
 - iOS IPA **unsigned**; ইনস্টল করতে নিজের Apple signing identity লাগে। সাধারণ ব্যবহারকারীর
   জন্য সহজ পথ হলো Safari-তে সাইটটা খুলে **Add to Home Screen** — তখনই অফলাইন অ্যাপ।
