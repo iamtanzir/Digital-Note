@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Windows">
+  <!-- Windows 11 four-pane mark. Microsoft and Windows are trademarks of Microsoft. -->
+  <title>Windows</title>
+  <g fill="#0078D4">
+    <rect x="2.4" y="2.4" width="9.2" height="9.2" rx="0.6"/>
+    <rect x="12.4" y="2.4" width="9.2" height="9.2" rx="0.6"/>
+    <rect x="2.4" y="12.4" width="9.2" height="9.2" rx="0.6"/>
+    <rect x="12.4" y="12.4" width="9.2" height="9.2" rx="0.6"/>
+  </g>
+</svg>

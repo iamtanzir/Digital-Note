@@ -1,0 +1,294 @@
+{
+  "name": "সিভিল ইঞ্জিনিয়ারিং",
+  "icon": "🏗️",
+  "entries": [
+    {
+      "id": "concrete-mix-ratio",
+      "title": "Concrete Mix Ratio",
+      "category": "কংক্রিট",
+      "syntax": "Cement : Sand : Aggregate = 1 : 1.5 : 3 (M20 nominal)",
+      "description": "Nominal mix-এ cement, fine aggregate ও coarse aggregate-এর আয়তন অনুপাত। M20 ≈ 1:1.5:3, M15 ≈ 1:2:4, M10 ≈ 1:3:6।",
+      "example": "M20-এ ১ ব্যাগ cement → ১.৫ ব্যাগ sand → ৩ ব্যাগ stone",
+      "tags": ["concrete", "mix", "m20"]
+    },
+    {
+      "id": "water-cement-ratio",
+      "title": "Water-Cement Ratio",
+      "category": "কংক্রিট",
+      "syntax": "w/c = Weight of water / Weight of cement",
+      "description": "Strength ও durability-এর প্রধান নিয়ন্ত্রক। সাধারণত 0.40–0.55; w/c বাড়লে workability বাড়ে কিন্তু strength কমে।",
+      "example": "Cement 400 kg, water 180 kg → w/c = 0.45",
+      "tags": ["water cement", "ratio", "durability"]
+    },
+    {
+      "id": "target-mean-strength",
+      "title": "Target Mean Strength",
+      "category": "কংক্রিট",
+      "syntax": "fcm = fck + 1.65 σ",
+      "description": "Mix design-এ target strength। fck = characteristic cube strength, σ = standard deviation (M20-এ ≈ 4 N/mm²)।",
+      "example": "fck = 20, σ = 4 → fcm = 26.6 N/mm²",
+      "tags": ["strength", "mix design", "standard deviation"]
+    },
+    {
+      "id": "rebar-weight",
+      "title": "Rebar Unit Weight",
+      "category": "কংক্রিট",
+      "syntax": "W = d²/162 kg/m (d in mm)",
+      "description": "Steel bar-এর প্রতি metre ওজন। diameter-এর বর্গের সমানুপাতিক। Estimate ও BBS-এ বহুল ব্যবহৃত।",
+      "example": "12 mm bar → 144/162 = 0.889 kg/m; 10 m = 8.89 kg",
+      "tags": ["rebar", "steel", "weight", "bbs"]
+    },
+    {
+      "id": "bar-cutting-length",
+      "title": "Bar Cutting Length",
+      "category": "কংক্রিট",
+      "syntax": "Cutting length = Clear span + 2×hook − 2×bend deduction",
+      "description": "Bar bending schedule-এ actual required length। 90° bend-এ সাধারণত 2d, 135° hook-এ 9d ধরা হয়।",
+      "example": "Clear 4 m, 2 hook (9d×2 = 216 mm for 12 mm) → ~4.22 m",
+      "tags": ["bbs", "cutting length", "hook"]
+    },
+    {
+      "id": "bending-stress",
+      "title": "Bending Stress",
+      "category": "বিম ও স্ট্রাকচার",
+      "syntax": "σ = M y / I · M/I = σ/y = E/R",
+      "description": "Beam-এর cross-section-এ bending stress। M = bending moment, y = neutral axis থেকে দূরত্ব, I = moment of inertia।",
+      "example": "M = 50 kNm, y = 150 mm, I = 8×10⁷ mm⁴ → σ = 93.75 N/mm²",
+      "tags": ["bending", "beam", "stress", "moment"]
+    },
+    {
+      "id": "section-modulus",
+      "title": "Section Modulus",
+      "category": "বিম ও স্ট্রাকচার",
+      "syntax": "Z = I/ymax · M = σ × Z",
+      "description": "Beam-এর bending capacity-র geometric measure। Rectangular section-এ Z = bd²/6।",
+      "example": "b = 250 mm, d = 500 mm → Z = 250×500²/6 = 1.04×10⁷ mm³",
+      "tags": ["section modulus", "beam", "bending"]
+    },
+    {
+      "id": "shear-stress",
+      "title": "Shear Stress in Beam",
+      "category": "বিম ও স্ট্রাকচার",
+      "syntax": "τ = V Q / (I b)",
+      "description": "Transverse shear-এর কারণে cross-section-এ shear stress। Q = area above/below-এর first moment। Rectangular-এ সর্বোচ্চ τ = 1.5V/(bd)।",
+      "example": "V = 100 kN, b = 250 mm, d = 500 mm → τmax = 1.5×100000/(250×500) = 1.2 N/mm²",
+      "tags": ["shear", "beam", "stress"]
+    },
+    {
+      "id": "beam-deflection-udl",
+      "title": "Simply Supported Beam Deflection (UDL)",
+      "category": "বিম ও স্ট্রাকচার",
+      "syntax": "δmax = 5 w L⁴ / (384 E I)",
+      "description": "Uniformly distributed load-এ mid-span deflection। Deflection limit সাধারণত span/250 বা span/360।",
+      "example": "w = 10 kN/m, L = 6 m, E = 200 GPa, I = 8×10⁷ mm⁴ → δ ≈ 10.5 mm",
+      "tags": ["deflection", "udl", "beam"]
+    },
+    {
+      "id": "euler-buckling",
+      "title": "Euler Buckling Load",
+      "category": "বিম ও স্ট্রাকচার",
+      "syntax": "Pcr = π² E I / (K L)²",
+      "description": "Slender column-এর buckling load। K = effective length factor (pinned-pinned 1.0, fixed-fixed 0.5, cantilever 2.0)।",
+      "example": "E = 200 GPa, I = 5×10⁷ mm⁴, L = 3 m, K = 1 → Pcr = 10,966 kN",
+      "tags": ["buckling", "column", "euler"]
+    },
+    {
+      "id": "axial-stress",
+      "title": "Axial Stress ও Strain",
+      "category": "বিম ও স্ট্রাকচার",
+      "syntax": "σ = P/A · ε = ΔL/L · E = σ/ε",
+      "description": "Tension বা compression member-এর basic stress-strain সম্পর্ক। Design-এ allowable stress-এর সঙ্গে তুলনা করা হয়।",
+      "example": "P = 200 kN, A = 1000 mm² → σ = 200 N/mm²",
+      "tags": ["axial", "stress", "strain"]
+    },
+    {
+      "id": "terzaghi-bearing",
+      "title": "Terzaghi Bearing Capacity",
+      "category": "সয়েল মেকানিক্স",
+      "syntax": "qu = cNc + γDfNq + 0.5γBNγ",
+      "description": "Shallow foundation-এর ultimate bearing capacity। Nc, Nq, Nγ = bearing capacity factors (φ-এর ফাংশন)।",
+      "example": "c = 20 kPa, φ = 30°, γ = 18 kN/m³, Df = 1.5 m, B = 2 m → qu ≈ 1,700 kPa",
+      "tags": ["bearing", "foundation", "terzaghi"]
+    },
+    {
+      "id": "soil-settlement",
+      "title": "Consolidation Settlement",
+      "category": "সয়েল মেকানিক্স",
+      "syntax": "S = Cc H /(1 + e0) × log10((σ0 + Δσ)/σ0)",
+      "description": "Clay layer-এর primary consolidation settlement। Cc = compression index, e0 = initial void ratio, H = layer thickness।",
+      "example": "Cc = 0.3, e0 = 0.9, H = 4 m, σ0 = 100 kPa, Δσ = 50 kPa → S ≈ 111 mm",
+      "tags": ["settlement", "consolidation", "clay"]
+    },
+    {
+      "id": "darcy-law",
+      "title": "Darcy's Law (Seepage)",
+      "category": "সয়েল মেকানিক্স",
+      "syntax": "q = k i A · v = k i",
+      "description": "Soil-এর মধ্যে water flow। k = permeability, i = hydraulic gradient (h/L), A = cross-section area।",
+      "example": "k = 1×10⁻⁵ m/s, i = 0.5, A = 2 m² → q = 1×10⁻⁵ m³/s",
+      "tags": ["darcy", "seepage", "permeability"]
+    },
+    {
+      "id": "dry-density",
+      "title": "Dry Density ও Compaction",
+      "category": "সয়েল মেকানিক্স",
+      "syntax": "γd = γ/(1 + w) · γd,max = γ/(1 + wopt)",
+      "description": "Compaction control-এ field dry density বের করার সূত্র। Relative compaction = γd,field/γd,max × 100%।",
+      "example": "γ = 20 kN/m³, w = 10% → γd = 18.18 kN/m³",
+      "tags": ["compaction", "dry density", "soil"]
+    },
+    {
+      "id": "lateral-earth-pressure",
+      "title": "Lateral Earth Pressure (Rankine)",
+      "category": "সয়েল মেকানিক্স",
+      "syntax": "Ka = (1 − sin φ)/(1 + sin φ) · Pa = 0.5 γ H² Ka",
+      "description": "Retaining wall-এর উপর active earth pressure। φ বাড়লে Ka কমে। Passive-এ Kp = 1/Ka।",
+      "example": "φ = 30°, γ = 18 kN/m³, H = 4 m → Ka = 0.333, Pa = 48 kN/m",
+      "tags": ["earth pressure", "retaining wall", "rankine"]
+    },
+    {
+      "id": "pile-capacity",
+      "title": "Pile Capacity",
+      "category": "সয়েল মেকানিক্স",
+      "syntax": "Qu = Qp + Qs = qp Ap + Σ fs As",
+      "description": "Pile-এর ultimate bearing capacity = end bearing + skin friction। Factor of safety দিয়ে allowable capacity পাওয়া যায়।",
+      "example": "Qp = 500 kN, Qs = 300 kN → Qu = 800 kN; FS 2.5 → 320 kN",
+      "tags": ["pile", "foundation", "capacity"]
+    },
+    {
+      "id": "survey-leveling",
+      "title": "Leveling (HI Method)",
+      "category": "সার্ভেয়িং",
+      "syntax": "HI = RL + BS · RL = HI − FS/IS",
+      "description": "Dumpy level দিয়ে reduced level বের করার পদ্ধতি। BS = back sight, FS = fore sight, IS = intermediate sight।",
+      "example": "RL = 100.000, BS = 1.500 → HI = 101.500; FS = 2.300 → RL = 99.200",
+      "tags": ["leveling", "survey", "rl", "hi"]
+    },
+    {
+      "id": "traverse-lat-dep",
+      "title": "Traverse Latitude ও Departure",
+      "category": "সার্ভেয়িং",
+      "syntax": "Latitude = L cos θ · Departure = L sin θ",
+      "description": "Closed traverse-এ প্রতিটি line-এর north-south ও east-west component। ΣLat = 0, ΣDep = 0 হলে traverse closed।",
+      "example": "L = 100 m, θ = 30° → Lat = 86.6 m, Dep = 50 m",
+      "tags": ["traverse", "latitude", "departure"]
+    },
+    {
+      "id": "prismoidal-volume",
+      "title": "Prismoidal Earthwork Volume",
+      "category": "সার্ভেয়িং",
+      "syntax": "V = L/6 × (A1 + 4Am + A2)",
+      "description": "দুই cross-section-এর মধ্যে earthwork volume-এর নির্ভুল সূত্র। Am = mid-section area।",
+      "example": "A1 = 10 m², Am = 12 m², A2 = 14 m², L = 20 m → V = 240 m³",
+      "tags": ["earthwork", "volume", "prismoidal"]
+    },
+    {
+      "id": "manning-equation",
+      "title": "Manning's Equation",
+      "category": "হাইড্রলিক্স",
+      "syntax": "V = (1/n) R^(2/3) S^(1/2) · Q = A V",
+      "description": "Open channel flow-এর velocity। n = roughness coefficient, R = hydraulic radius (A/P), S = bed slope।",
+      "example": "n = 0.013, R = 0.8 m, S = 0.001 → V = 2.10 m/s",
+      "tags": ["manning", "channel", "open flow"]
+    },
+    {
+      "id": "weir-flow",
+      "title": "Broad-Crested Weir Flow",
+      "category": "হাইড্রলিক্স",
+      "syntax": "Q = 1.84 L H^(3/2)  (SI, sharp-crested)",
+      "description": "Weir-এর উপর দিয়ে discharge। H = head over crest, L = crest length। Coefficient weir type অনুযায়ী বদলায়।",
+      "example": "L = 2 m, H = 0.3 m → Q = 1.84×2×0.164 = 0.604 m³/s",
+      "tags": ["weir", "discharge", "flow"]
+    },
+    {
+      "id": "orifice-flow",
+      "title": "Orifice Flow",
+      "category": "হাইড্রলিক্স",
+      "syntax": "Q = Cd A √(2 g H)",
+      "description": "Tank বা pipe-এর orifice দিয়ে flow। Cd ≈ 0.6–0.65 (sharp-edged)।",
+      "example": "Cd = 0.62, A = 0.01 m², H = 2 m → Q = 0.0388 m³/s",
+      "tags": ["orifice", "flow", "discharge"]
+    },
+    {
+      "id": "bernoulli",
+      "title": "Bernoulli's Equation",
+      "category": "হাইড্রলিক্স",
+      "syntax": "P/γ + V²/(2g) + z = constant",
+      "description": "Ideal fluid-এর energy conservation। Pressure head + velocity head + elevation head সব point-এ একই।",
+      "example": "Point 1: 20 m + 2 m + 5 m = Point 2: 22 m + 3 m + 2 m",
+      "tags": ["bernoulli", "energy", "fluid"]
+    },
+    {
+      "id": "road-superelevation",
+      "title": "Road Superelevation",
+      "category": "রোড ও ট্রাফিক",
+      "syntax": "e + f = V²/(127 R)",
+      "description": "Horizontal curve-এ centrifugal force সামলাতে road-এর banking। V = km/h, R = curve radius (m), f = lateral friction।",
+      "example": "V = 80 km/h, R = 300 m, f = 0.15 → e = 0.018 (1.8%)",
+      "tags": ["superelevation", "curve", "road"]
+    },
+    {
+      "id": "stopping-sight-distance",
+      "title": "Stopping Sight Distance",
+      "category": "রোড ও ট্রাফিক",
+      "syntax": "SSD = 0.278 V t + V²/(254 f)",
+      "description": "Driver দেখে ব্রেক করে থামার মোট দূরত্ব = reaction distance + braking distance।",
+      "example": "V = 80 km/h, t = 2.5 s, f = 0.35 → SSD = 55.6 + 72 = 127.6 m",
+      "tags": ["ssd", "sight distance", "road"]
+    },
+    {
+      "id": "traffic-flow",
+      "title": "Traffic Flow Relationship",
+      "category": "রোড ও ট্রাফিক",
+      "syntax": "q = k × v",
+      "description": "Flow (veh/h) = density (veh/km) × speed (km/h)। Traffic capacity ও congestion analysis-এ ব্যবহৃত।",
+      "example": "k = 40 veh/km, v = 50 km/h → q = 2000 veh/h",
+      "tags": ["traffic", "flow", "density"]
+    },
+    {
+      "id": "asphalt-quantity",
+      "title": "Asphalt Quantity",
+      "category": "রোড ও ট্রাফিক",
+      "syntax": "Volume = Length × Width × Thickness · Mass = Volume × Density",
+      "description": "Road paving-এ asphalt-এর আয়তন ও ওজন। Compacted density সাধারণত 2.3–2.4 t/m³।",
+      "example": "1 km × 7 m × 0.05 m = 350 m³; ×2.35 = 822.5 t",
+      "tags": ["asphalt", "paving", "quantity"]
+    },
+    {
+      "id": "sewer-flow",
+      "title": "Sewer Design Flow",
+      "category": "এনভায়রনমেন্টাল সিভিল",
+      "syntax": "Q = P × q × peak factor + infiltration",
+      "description": "Sewer line-এর design discharge। P = population, q = per capita flow (lpcd)। Peak factor সাধারণত 2–3।",
+      "example": "P = 50,000, q = 150 lpcd, peak 2.5 → Q = 18,750 m³/day",
+      "tags": ["sewer", "wastewater", "flow"]
+    },
+    {
+      "id": "water-demand",
+      "title": "Water Demand",
+      "category": "এনভায়রনমেন্টাল সিভিল",
+      "syntax": "Qavg = P × q / 1000 (m³/day) · Qpeak = Qavg × peak factor",
+      "description": "Municipal water supply-এর average ও peak demand। q = per capita demand (lpcd)।",
+      "example": "P = 100,000, q = 135 lpcd → 13,500 m³/day; peak 1.8 → 24,300 m³/day",
+      "tags": ["water demand", "supply", "population"]
+    },
+    {
+      "id": "concrete-volume",
+      "title": "Concrete Quantity",
+      "category": "কংক্রিট",
+      "syntax": "V = L × W × D · Dry volume = Wet volume × 1.54",
+      "description": "Cast-in-situ concrete-এর আয়তন ও material estimate। Dry volume factor 1.52–1.54 (bulking ও voids-এর জন্য)।",
+      "example": "5 m × 4 m × 0.15 m = 3 m³ wet → 4.62 m³ dry",
+      "tags": ["concrete", "volume", "estimate"]
+    },
+    {
+      "id": "brick-quantity",
+      "title": "Brick Quantity (Masonry)",
+      "category": "কংক্রিট",
+      "syntax": "Bricks = Masonry volume / Volume of one brick with mortar",
+      "description": "Standard brick 190×90×90 mm; mortar joint 10 mm ধরে 200×100×100 mm হিসেবে হিসাব করা হয়।",
+      "example": "1 m³ → 1/(0.2×0.1×0.1) = 500 bricks (approx)",
+      "tags": ["brick", "masonry", "quantity"]
+    }
+  ]
+}

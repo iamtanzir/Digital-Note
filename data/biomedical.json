@@ -1,0 +1,258 @@
+{
+  "name": "বায়োমেডিক্যাল ইঞ্জিনিয়ারিং",
+  "icon": "🩺",
+  "entries": [
+    {
+      "id": "blood-flow-poiseuille",
+      "title": "Poiseuille Blood Flow",
+      "category": "বায়োমেকানিক্স",
+      "syntax": "Q = π ΔP r⁴/(8 μ L)",
+      "description": "Vessel-এ laminar blood flow। Radius চতুর্থ ঘাতে থাকায় সামান্য সংকোচনে flow অনেক কমে।",
+      "example": "r = 2 mm, ΔP = 100 Pa, L = 0.1 m, μ = 0.004 → Q ≈ 1.57 mL/s",
+      "tags": ["blood flow", "poiseuille", "vessel"]
+    },
+    {
+      "id": "vascular-resistance",
+      "title": "Vascular Resistance",
+      "category": "বায়োমেকানিক্স",
+      "syntax": "R = ΔP/Q = 8 μ L/(π r⁴)",
+      "description": "Blood vessel-এর flow resistance। Radius কমলে resistance দ্রুত বাড়ে।",
+      "example": "r অর্ধেক হলে resistance ১৬ গুণ বাড়ে",
+      "tags": ["resistance", "blood vessel", "flow"]
+    },
+    {
+      "id": "reynolds-blood",
+      "title": "Reynolds Number (Blood)",
+      "category": "বায়োমেকানিক্স",
+      "syntax": "Re = ρ V D/μ",
+      "description": "Blood flow laminar না turbulent তা নির্ধারণ। Large artery-তে Re > 2000 হলে turbulence ও murmur হতে পারে।",
+      "example": "ρ = 1060, V = 0.5, D = 0.01, μ = 0.004 → Re = 1,325",
+      "tags": ["reynolds", "blood", "turbulence"]
+    },
+    {
+      "id": "cardiac-output",
+      "title": "Cardiac Output",
+      "category": "কার্ডিওভাসকুলার",
+      "syntax": "CO = HR × SV",
+      "description": "Heart প্রতি minute-এ কত blood pump করে। HR = heart rate, SV = stroke volume।",
+      "example": "HR = 70 bpm, SV = 70 mL → CO = 4.9 L/min",
+      "tags": ["cardiac output", "heart rate", "stroke volume"]
+    },
+    {
+      "id": "cardiac-index",
+      "title": "Cardiac Index",
+      "category": "কার্ডিওভাসকুলার",
+      "syntax": "CI = CO/BSA",
+      "description": "Body size-এর সাপেক্ষে cardiac output। Normal ≈ 3.0–4.0 L/min/m²।",
+      "example": "CO = 5 L/min, BSA = 1.7 m² → CI = 2.94 L/min/m²",
+      "tags": ["cardiac index", "bsa", "output"]
+    },
+    {
+      "id": "mean-arterial-pressure",
+      "title": "Mean Arterial Pressure",
+      "category": "কার্ডিওভাসকুলার",
+      "syntax": "MAP ≈ DBP + (SBP − DBP)/3",
+      "description": "Organ perfusion-এর গড় pressure। Normal ≈ 70–100 mmHg।",
+      "example": "SBP 120, DBP 80 → MAP = 93.3 mmHg",
+      "tags": ["map", "blood pressure", "perfusion"]
+    },
+    {
+      "id": "windkessel",
+      "title": "Arterial Compliance",
+      "category": "কার্ডিওভাসকুলার",
+      "syntax": "C = ΔV/ΔP",
+      "description": "Artery-এর volume change ও pressure change-এর অনুপাত। Compliance কমলে systolic pressure বাড়ে।",
+      "example": "ΔV = 2 mL, ΔP = 10 mmHg → C = 0.2 mL/mmHg",
+      "tags": ["compliance", "artery", "pressure"]
+    },
+    {
+      "id": "pulse-wave-velocity",
+      "title": "Pulse Wave Velocity",
+      "category": "কার্ডিওভাসকুলার",
+      "syntax": "PWV = √(E h/(2 ρ r))",
+      "description": "Arterial stiffness-এর measure। PWV বাড়লে cardiovascular risk বাড়ে।",
+      "example": "E = 1 MPa, h = 1 mm, r = 3 mm, ρ = 1060 → PWV ≈ 12.5 m/s",
+      "tags": ["pwv", "stiffness", "artery"]
+    },
+    {
+      "id": "lung-compliance",
+      "title": "Lung Compliance",
+      "category": "রেসপিরেটরি",
+      "syntax": "C = ΔV/ΔP",
+      "description": "Lung-এর expandability। Normal ≈ 0.2 L/cmH2O। কমpliance কমলে breathing কঠিন হয়।",
+      "example": "ΔV = 0.5 L, ΔP = 2.5 cmH2O → C = 0.2 L/cmH2O",
+      "tags": ["lung compliance", "respiratory", "volume"]
+    },
+    {
+      "id": "minute-ventilation",
+      "title": "Minute Ventilation",
+      "category": "রেসপিরেটরি",
+      "syntax": "VE = TV × RR",
+      "description": "প্রতি minute-এ ফুসফুসে যাওয়া air। TV = tidal volume, RR = respiratory rate।",
+      "example": "TV = 500 mL, RR = 12/min → VE = 6 L/min",
+      "tags": ["ventilation", "tidal volume", "respiration"]
+    },
+    {
+      "id": "alveolar-ventilation",
+      "title": "Alveolar Ventilation",
+      "category": "রেসপিরেটরি",
+      "syntax": "VA = (TV − VD) × RR",
+      "description": "Gas exchange-এ অংশ নেওয়া air। VD = dead space volume।",
+      "example": "TV = 500 mL, VD = 150 mL, RR = 12 → VA = 4.2 L/min",
+      "tags": ["alveolar", "dead space", "ventilation"]
+    },
+    {
+      "id": "oxygen-consumption",
+      "title": "Oxygen Consumption (Fick)",
+      "category": "রেসপিরেটরি",
+      "syntax": "VO2 = CO × (CaO2 − CvO2)",
+      "description": "Fick principle-এ tissue-এর oxygen use। CaO2 ও CvO2 = arterial/venous oxygen content।",
+      "example": "CO = 5 L/min, difference 50 mL/L → VO2 = 250 mL/min",
+      "tags": ["fick", "oxygen", "consumption"]
+    },
+    {
+      "id": "oxygen-content",
+      "title": "Arterial Oxygen Content",
+      "category": "রেসপিরেটরি",
+      "syntax": "CaO2 = 1.34 × Hb × SaO2 + 0.003 × PaO2",
+      "description": "Blood-এ মোট oxygen। Hb = hemoglobin (g/dL), SaO2 = saturation।",
+      "example": "Hb = 15, SaO2 = 0.98, PaO2 = 100 → CaO2 ≈ 20 mL/dL",
+      "tags": ["oxygen content", "hemoglobin", "saturation"]
+    },
+    {
+      "id": "creatinine-clearance",
+      "title": "Creatinine Clearance",
+      "category": "রেনাল",
+      "syntax": "CrCl = (Ucr × V)/Pcr",
+      "description": "Kidney-এর filtration capacity। Ucr = urine creatinine, V = urine flow, Pcr = plasma creatinine।",
+      "example": "Ucr = 100 mg/dL, V = 1 mL/min, Pcr = 1 mg/dL → 100 mL/min",
+      "tags": ["creatinine", "clearance", "kidney"]
+    },
+    {
+      "id": "gfr",
+      "title": "Glomerular Filtration Rate (Cockcroft-Gault)",
+      "category": "রেনাল",
+      "syntax": "CrCl = [(140 − age) × weight]/(72 × Scr) × (0.85 if female)",
+      "description": "Estimated kidney function। Scr = serum creatinine (mg/dL)।",
+      "example": "Age 60, weight 70 kg, Scr 1.2 → 64.8 mL/min (male)",
+      "tags": ["gfr", "cockcroft", "renal"]
+    },
+    {
+      "id": "drug-half-life",
+      "title": "Drug Half-Life ও Clearance",
+      "category": "ফার্মাকোকাইনেটিক্স",
+      "syntax": "t½ = 0.693 Vd/CL",
+      "description": "Plasma concentration অর্ধেক হতে সময়। Vd = volume of distribution, CL = clearance।",
+      "example": "Vd = 50 L, CL = 5 L/h → t½ = 6.93 h",
+      "tags": ["half life", "clearance", "pharmacokinetics"]
+    },
+    {
+      "id": "steady-state-concentration",
+      "title": "Steady-State Drug Concentration",
+      "category": "ফার্মাকোকাইনেটিক্স",
+      "syntax": "Css = (F × Dose)/(CL × τ)",
+      "description": "Repeated dosing-এ average steady-state concentration। F = bioavailability, τ = dosing interval।",
+      "example": "F = 0.8, dose 100 mg, CL 5 L/h, τ 8 h → Css = 2 mg/L",
+      "tags": ["steady state", "dose", "clearance"]
+    },
+    {
+      "id": "loading-dose",
+      "title": "Loading Dose",
+      "category": "ফার্মাকোকাইনেটিক্স",
+      "syntax": "LD = (Vd × target concentration)/F",
+      "description": "দ্রুত therapeutic level-এ পৌঁছাতে প্রথম বড় dose।",
+      "example": "Vd = 50 L, target 2 mg/L, F = 0.8 → 125 mg",
+      "tags": ["loading dose", "vd", "bioavailability"]
+    },
+    {
+      "id": "beer-lambert",
+      "title": "Beer-Lambert Law",
+      "category": "বায়োইনস্ট্রুমেন্টেশন",
+      "syntax": "A = ε × c × l · T = 10^(−A)",
+      "description": "Light absorption ও concentration-এর সম্পর্ক। Pulse oximeter ও spectrophotometer-এ ব্যবহৃত।",
+      "example": "ε = 15,000 M⁻¹cm⁻¹, c = 1×10⁻⁵ M, l = 1 cm → A = 0.15",
+      "tags": ["beer lambert", "absorbance", "optics"]
+    },
+    {
+      "id": "ecg-heart-rate",
+      "title": "ECG Heart Rate",
+      "category": "বায়োইনস্ট্রুমেন্টেশন",
+      "syntax": "HR = 60/(R-R interval in seconds) · HR = 300/large squares",
+      "description": "ECG-এর R-R interval থেকে heart rate। Irregular rhythm-এ multiple interval গড় করতে হয়।",
+      "example": "R-R = 0.8 s → HR = 75 bpm",
+      "tags": ["ecg", "heart rate", "rr interval"]
+    },
+    {
+      "id": "ultrasound-depth",
+      "title": "Ultrasound Imaging Depth",
+      "category": "মেডিক্যাল ইমেজিং",
+      "syntax": "d = c × t/2",
+      "description": "Echo return time থেকে tissue depth। Factor 2 = round trip। c ≈ 1540 m/s in soft tissue।",
+      "example": "t = 26 µs → d = 20 mm",
+      "tags": ["ultrasound", "depth", "echo"]
+    },
+    {
+      "id": "ultrasound-resolution",
+      "title": "Ultrasound Axial Resolution",
+      "category": "মেডিক্যাল ইমেজিং",
+      "syntax": "Resolution = SPL/2 = (n λ)/2",
+      "description": "Axial resolution pulse length-এর অর্ধেক। Frequency বাড়লে resolution ভালো কিন্তু penetration কমে।",
+      "example": "λ = 0.5 mm, n = 2 → 0.5 mm resolution",
+      "tags": ["resolution", "ultrasound", "pulse"]
+    },
+    {
+      "id": "ct-hounsfield",
+      "title": "Hounsfield Unit (CT)",
+      "category": "মেডিক্যাল ইমেজিং",
+      "syntax": "HU = 1000 × (μtissue − μwater)/μwater",
+      "description": "CT image-এ tissue density scale। Water = 0 HU, air = −1000 HU, bone = +1000 HU।",
+      "example": "μtissue = 1.05 μwater → HU = 50",
+      "tags": ["ct", "hounsfield", "density"]
+    },
+    {
+      "id": "mri-larmor",
+      "title": "Larmor Frequency (MRI)",
+      "category": "মেডিক্যাল ইমেজিং",
+      "syntax": "f = γ B0/(2π)",
+      "description": "MRI-তে proton-এর resonance frequency। γ/2π ≈ 42.58 MHz/T for hydrogen।",
+      "example": "B0 = 1.5 T → f = 63.9 MHz",
+      "tags": ["mri", "larmor", "resonance"]
+    },
+    {
+      "id": "defibrillator-energy",
+      "title": "Defibrillator Energy",
+      "category": "মেডিক্যাল ডিভাইস",
+      "syntax": "E = ½ C V²",
+      "description": "Defibrillator capacitor-এ stored energy। Typical 150–360 J।",
+      "example": "C = 100 µF, V = 2,000 V → E = 200 J",
+      "tags": ["defibrillator", "energy", "capacitor"]
+    },
+    {
+      "id": "infusion-rate",
+      "title": "IV Infusion Rate",
+      "category": "মেডিক্যাল ডিভাইস",
+      "syntax": "mL/h = Total volume/Total hours · drops/min = (mL/h × drop factor)/60",
+      "description": "IV fluid administration rate। Drop factor = drops/mL (typically 15 or 20)।",
+      "example": "500 mL over 4 h → 125 mL/h; drop factor 20 → 41.7 drops/min",
+      "tags": ["infusion", "iv", "flow rate"]
+    },
+    {
+      "id": "implant-stress",
+      "title": "Implant Stress",
+      "category": "বায়োমেটেরিয়াল",
+      "syntax": "σ = F/A · ε = ΔL/L",
+      "description": "Bone implant বা prosthesis-এ stress-strain। Stress shielding এড়াতে modulus মিলতে হয়।",
+      "example": "F = 1,000 N, A = 100 mm² → σ = 10 MPa",
+      "tags": ["implant", "stress", "biomaterial"]
+    },
+    {
+      "id": "osseointegration",
+      "title": "Implant Fatigue Life",
+      "category": "বায়োমেটেরিয়াল",
+      "syntax": "Nf ∝ (σa)^(−m)  (Basquin)",
+      "description": "Cyclic loading-এ implant-এর fatigue life। σa = stress amplitude, m = fatigue exponent।",
+      "example": "Stress দ্বিগুণ হলে life অনেক কমে",
+      "tags": ["fatigue", "implant", "life"]
+    }
+  ]
+}
